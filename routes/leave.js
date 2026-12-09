@@ -360,14 +360,21 @@ router.post('/entitlements/bulk', (req, res) => {
 router.post('/entitlements/recalc', (req, res) => {
   if (req.session?.user?.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
   const year  = String(req.body.year || new Date().getFullYear());
-  const since = req.body.since || (year + '-07-29');
+  // Types whose opening balances were imported at the 29 Jul migration baseline
+  // count only from that date (pre-migration usage is already in the opening
+  // balance). Types defaulted at import with zero usage (e.g. Medical Leave)
+  // count from 1 Jan — the full entitlement year.
+  const migratedSince = req.body.since || (year + '-07-29');
+  const fullYearSince = req.body.sinceFull || (year + '-01-01');
   try {
     const sums = db.all(
       `SELECT staff_id, leave_type, SUM(days) AS d
          FROM leave_applications
         WHERE status='approved' AND leave_type<>'Unpaid Leave'
-          AND substr(start_date,1,4)=? AND start_date>=?
-        GROUP BY staff_id, leave_type`, [year, since]);
+          AND substr(start_date,1,4)=?
+          AND start_date >= (CASE WHEN leave_type IN ('Annual Leave','Off in Lieu')
+                                  THEN ? ELSE ? END)
+        GROUP BY staff_id, leave_type`, [year, migratedSince, fullYearSince]);
     // Reset all used for the year, then apply the recomputed totals.
     db.run(`UPDATE leave_entitlements SET used_days=0 WHERE year=?`, [year]);
     let groups = 0;
@@ -378,8 +385,8 @@ router.post('/entitlements/recalc', (req, res) => {
       groups++;
     }
     db.saveDB();
-    writeLog(req.session.user.username, 'recalc_leave_used', 'leave_entitlement', null, '', { year, since, groups });
-    res.json({ success: true, year, since, groups });
+    writeLog(req.session.user.username, 'recalc_leave_used', 'leave_entitlement', null, '', { year, migratedSince, fullYearSince, groups });
+    res.json({ success: true, year, migratedSince, fullYearSince, groups });
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
