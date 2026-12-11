@@ -608,8 +608,6 @@ function setGeoStatus(state, title, sub) {
     icon.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B7791F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
     document.getElementById('actionBtn').disabled = false;
     document.getElementById('actionBtn').style.opacity = '1';
-    document.getElementById('actionBtn').textContent = 'Clock In Anyway';
-    document.getElementById('actionBtn').style.background = '#B7791F';
   } else {
     el.style.display = 'none';
     document.getElementById('actionBtn').disabled = false;
@@ -655,9 +653,9 @@ async function detectLocation(outletId) {
       }
     },
     err => {
-      // Location denied or unavailable — proceed without geo check
-      setGeoStatus('hidden');
-      geoFlagged = false;
+      // Location denied/unavailable — now required to clock in (server enforces).
+      geoFlagged = true; geoDistanceM = null;
+      setGeoStatus('warn', 'Location is off', 'Required to clock in — turn it on, then tap');
     },
     { timeout: 8000, maximumAge: 60000 }
   );
@@ -699,27 +697,63 @@ async function doBreak(){
   btn.disabled=false;
 }
 
-async function doAction(){
+async function doAction(override){
   const btn=document.getElementById('actionBtn'); btn.disabled=true;
   document.getElementById('errMsg').style.display='none';
   const orig = btn.textContent;
   btn.textContent = 'Checking location…';
   const coords = await getCoords();   // {lat,lng} or null (denied/unavailable)
   btn.textContent = orig;
+  const extra = override ? { overrideUser: override.user, overridePassword: override.pw } : {};
   try{
     if(isIn){
-      const r=await fetch('/api/attendance/clock-out',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId,breakMinutes:breakMins,lat:coords?coords.lat:null,lng:coords?coords.lng:null})});
+      const r=await fetch('/api/attendance/clock-out',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId,breakMinutes:breakMins,lat:coords?coords.lat:null,lng:coords?coords.lng:null,...extra})});
       const d=await r.json();
       if(d.success) showSuccess('Clocked out',`${now12()} · ${d.totalHours?d.totalHours.toFixed(2):'—'} hrs worked.\nGreat shift!`);
+      else if(d.error==='location_required'||d.error==='too_far') showGeoBlock(d.error, d.message, !!override);
       else showErr(d.error||'Error');
     } else {
-      const r=await fetch('/api/attendance/clock-in',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId,outletId,lat:coords?coords.lat:null,lng:coords?coords.lng:null})});
+      const r=await fetch('/api/attendance/clock-in',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId,outletId,lat:coords?coords.lat:null,lng:coords?coords.lng:null,...extra})});
       const d=await r.json();
       if(d.success) showSuccess('Clocked in',`Time: ${now12()}.\nSee you on the floor!`);
+      else if(d.error==='location_required'||d.error==='too_far') showGeoBlock(d.error, d.message, !!override);
       else showErr(d.error||'Error');
     }
   }catch(e){ showErr('Network error. Try again.'); }
   btn.disabled=false;
+}
+
+function closeGeoBlock(){ const e=document.getElementById('geoBlockOv'); if(e) e.remove(); }
+function showGeoBlock(kind, message, hadOverride){
+  closeGeoBlock();
+  const steps = kind==='location_required' ? `<div style="background:#F7F5EF;border-radius:12px;padding:12px 14px;font-size:12px;color:#555;line-height:1.55;margin-top:12px;text-align:left"><b>How to turn location on</b><br>• <b>iPhone:</b> Settings → Privacy &amp; Security → Location Services → On, then Settings → your browser → Location → While Using.<br>• <b>In the browser bar:</b> tap the <b>aA</b> or lock icon → Location → Allow, then reload.<br>• <b>Android:</b> Settings → Location → On, and allow location for your browser.</div>` : '';
+  const ov=document.createElement('div');
+  ov.id='geoBlockOv';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(26,35,24,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';
+  ov.innerHTML=`<div style="background:#fff;border-radius:20px;padding:22px;max-width:360px;width:100%;text-align:center">
+    <div style="font-size:34px">📍</div>
+    <div style="font-weight:700;font-size:17px;margin:6px 0 4px">${kind==='too_far'?'Too far from the outlet':'Location needed'}</div>
+    <div style="font-size:13px;color:#666;line-height:1.5">${message||''}</div>
+    ${hadOverride?'<div style="font-size:12px;color:#C0392B;margin-top:8px">Override not accepted — check the manager username and password.</div>':''}
+    ${steps}
+    <button id="gbRetry" style="width:100%;margin-top:14px;padding:12px;border:none;border-radius:12px;background:#2E6B3E;color:#fff;font-weight:700;font-size:14px;cursor:pointer">Try again</button>
+    <button id="gbToggle" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ddd;border-radius:12px;background:#fff;color:#333;font-weight:600;font-size:13px;cursor:pointer">Manager override</button>
+    <div id="gbForm" style="display:none;margin-top:10px;text-align:left">
+      <input id="gbUser" placeholder="Manager username" autocomplete="off" autocapitalize="off" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-bottom:8px;font-size:14px;box-sizing:border-box">
+      <input id="gbPw" type="password" placeholder="Password" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:14px;box-sizing:border-box">
+      <button id="gbConfirm" style="width:100%;margin-top:10px;padding:12px;border:none;border-radius:12px;background:#C4552D;color:#fff;font-weight:700;font-size:14px;cursor:pointer">Confirm override</button>
+    </div>
+    <button id="gbCancel" style="width:100%;margin-top:8px;padding:10px;border:none;background:none;color:#999;font-size:13px;cursor:pointer">Cancel</button>
+  </div>`;
+  document.body.appendChild(ov);
+  document.getElementById('gbRetry').onclick=()=>{ closeGeoBlock(); doAction(); };
+  document.getElementById('gbToggle').onclick=()=>{ document.getElementById('gbForm').style.display='block'; };
+  document.getElementById('gbCancel').onclick=closeGeoBlock;
+  document.getElementById('gbConfirm').onclick=()=>{
+    const u=document.getElementById('gbUser').value.trim(), pw=document.getElementById('gbPw').value;
+    if(!u||!pw) return;
+    closeGeoBlock(); doAction({user:u, pw:pw});
+  };
 }
 
 function showErr(m){ document.getElementById('errText').textContent=m; document.getElementById('errMsg').style.display='flex'; }
