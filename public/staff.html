@@ -583,7 +583,7 @@ function useMyLocation(id) {
   navigator.geolocation.getCurrentPosition(pos=>{
     document.getElementById('edit-lat-'+id).value=pos.coords.latitude.toFixed(6);
     document.getElementById('edit-lng-'+id).value=pos.coords.longitude.toFixed(6);
-  },()=>alert('Could not get location'));
+  },()=>alert('Could not get location'),{ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
 }
 
 async function saveOutlet(id) {

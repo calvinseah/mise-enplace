@@ -733,7 +733,7 @@ async function detectLocation(outletId) {
       geoFlagged = true; geoDistanceM = null;
       setGeoStatus('warn', 'Location is off', 'Required to clock in — turn it on, then tap');
     },
-    { timeout: 8000, maximumAge: 60000 }
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
   );
 }
 
@@ -744,7 +744,7 @@ async function getCoords(){
     navigator.geolocation.getCurrentPosition(
       pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
       ()  => resolve(null),
-      { timeout: 8000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   });
 }
