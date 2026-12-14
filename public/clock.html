@@ -805,14 +805,14 @@ function showGeoBlock(kind, message){
   const steps = kind==='location_required' ? `<div style="background:#F7F5EF;border-radius:12px;padding:12px 14px;font-size:12px;color:#555;line-height:1.55;margin-top:12px;text-align:left"><b>How to turn location on</b><br>• <b>iPhone:</b> Settings → Privacy &amp; Security → Location Services → On, then Settings → your browser → Location → While Using.<br>• <b>In the browser bar:</b> tap the <b>aA</b> or lock icon → Location → Allow, then reload.<br>• <b>Android:</b> Settings → Location → On, and allow location for your browser.</div>` : '';
   const ov=document.createElement('div');
   ov.id='geoBlockOv';
-  ov.style.cssText='position:fixed;inset:0;background:rgba(62,54,46,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';
-  ov.innerHTML=`<div style="background:#fff;border-radius:20px;padding:22px;max-width:360px;width:100%;text-align:center">
+  ov.style.cssText='position:fixed;inset:0;background:rgba(62,54,46,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';
+  ov.innerHTML=`<div style="background:radial-gradient(170px 170px at 112% -12%,rgba(134,93,54,.16),transparent 66%),radial-gradient(150px 150px at -10% 114%,rgba(147,120,91,.13),transparent 70%),#FAF7F0;border-radius:24px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(60,45,30,.3),inset 0 1px 0 rgba(255,255,255,.6)">
     <div style="font-size:34px">📍</div>
-    <div style="font-weight:700;font-size:17px;margin:6px 0 4px">${kind==='too_far'?'Too far from the outlet':'Location needed'}</div>
-    <div style="font-size:13px;color:#666;line-height:1.5">${message||''}</div>
+    <div style="font-weight:800;text-transform:uppercase;letter-spacing:.01em;font-size:16px;margin:6px 0 4px;color:#3E362E">${kind==='too_far'?'Too far from the outlet':'Location needed'}</div>
+    <div style="font-size:13px;color:#6B6257;line-height:1.5">${message||''}</div>
     ${steps}
-    <button id="gbRetry" style="width:100%;margin-top:14px;padding:12px;border:none;border-radius:12px;background:#2E6B3E;color:#fff;font-weight:700;font-size:14px;cursor:pointer">Try again</button>
-    <button id="gbCancel" style="width:100%;margin-top:8px;padding:10px;border:none;background:none;color:#999;font-size:13px;cursor:pointer">Cancel</button>
+    <button id="gbRetry" style="width:100%;margin-top:16px;padding:13px;border:none;border-radius:14px;background:#865D36;color:#fff;font-weight:800;font-size:14px;cursor:pointer">Try again</button>
+    <button id="gbCancel" style="width:100%;margin-top:8px;padding:10px;border:none;background:none;color:#6B6257;font-size:13px;font-weight:600;cursor:pointer">Cancel</button>
   </div>`;
   document.body.appendChild(ov);
   document.getElementById('gbRetry').onclick=()=>{ closeGeoBlock(); doAction(); };

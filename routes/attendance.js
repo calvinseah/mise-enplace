@@ -41,7 +41,7 @@ router.get('/holiday-check', (req, res) => {
 // Active outlets for clock-in
 router.get('/outlets', (req, res) => {
   try {
-    res.json(db.all(`SELECT id, name FROM outlets WHERE is_active=1 ORDER BY name`));
+    res.json(db.all(`SELECT id, name FROM outlets WHERE is_active=1 AND name NOT LIKE '%Novena%' ORDER BY name`));
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
