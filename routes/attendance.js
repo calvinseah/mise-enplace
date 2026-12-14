@@ -117,7 +117,7 @@ const REQUIRE_LOCATION = true;
 // Returns null when geo isn't enforced (logged-in manager/admin, or outlet has no
 // pin), otherwise { within, distance, radius } or { noLocation:true }.
 function geoCheck(req, outletId, lat, lng) {
-  if (req.session?.user) return null;              // managers/admins bypass geo-fencing
+  // Geofence applies to EVERYONE incl. managers (2026-12-14): session bypass removed.
   if (!outletId) return null;
   const o = db.get('SELECT lat, lng, COALESCE(radius_m,1000) AS radius_m FROM outlets WHERE id=?', [outletId]);
   if (!o || o.lat == null || o.lng == null) return null;   // outlet not pinned → can't enforce
