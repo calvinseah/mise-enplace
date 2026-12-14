@@ -7,15 +7,16 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#F0F2EC">
+<meta name="theme-color" content="#EAE3D9">
 <title>Mise — Clock In / Out</title>
 <style>
 :root {
-  --bg: #F0F2EC; --green: #3D5240; --green-l: #C8D5B9; --green-m: #7A9E7E;
-  --card: #ffffff; --card2: #E8EDE3;
-  --text: #1A2318; --muted: rgba(26,35,24,.5);
+  --bg: #EAE3D9; --green: #865D36; --green-l: rgba(134,93,54,.14); --green-m: #AC8968;
+  --card: rgba(255,255,255,.62); --card2: rgba(255,255,255,.42);
+  --text: #3E362E; --muted: rgba(62,54,46,.55);
   --danger: #C0392B; --success: #2E6B3E;
-  --font: 'Inter', sans-serif; --font-d: 'DM Serif Display', serif;
+  --font: 'Plus Jakarta Sans', system-ui, sans-serif; --font-d: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --accent: #865D36; --ink: #3E362E; --ivory: #EDE7DE;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
@@ -31,7 +32,7 @@ body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-h
   width: 38px; height: 38px; border-radius: 50%;
   background: var(--card); border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 1px 4px rgba(26,35,24,.1); flex-shrink: 0; text-decoration: none;
+  box-shadow: 0 1px 4px rgba(62,54,46,.1); flex-shrink: 0; text-decoration: none;
   transition: transform .12s;
 }
 .back-btn:active { transform: scale(.93); }
@@ -42,7 +43,7 @@ body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-h
 /* PH banner */
 .ph-banner {
   margin: 0 20px 4px;
-  background: rgba(61,82,64,.08); border: 1px solid rgba(61,82,64,.15);
+  background: rgba(134,93,54,.08); border: 1px solid rgba(134,93,54,.15);
   border-radius: 14px; padding: 10px 16px;
   font-size: 13px; font-weight: 500; color: var(--green);
   display: none; align-items: center; gap: 8px;
@@ -72,7 +73,7 @@ body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-h
 .card {
   background: var(--card); border-radius: 24px;
   padding: 22px 20px; margin-bottom: 12px;
-  box-shadow: 0 2px 16px rgba(26,35,24,.06), 0 1px 4px rgba(26,35,24,.04);
+  box-shadow: 0 2px 16px rgba(62,54,46,.06), 0 1px 4px rgba(62,54,46,.04);
 }
 .card-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
 
@@ -130,7 +131,7 @@ select {
 .action-btn svg { width: 20px; height: 20px; }
 .action-btn:active { transform: scale(.97); }
 .action-btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-in { background: var(--green); color: #fff; box-shadow: 0 4px 16px rgba(61,82,64,.3); }
+.btn-in { background: var(--green); color: #fff; box-shadow: 0 4px 16px rgba(134,93,54,.3); }
 .btn-out { background: var(--danger); color: #fff; box-shadow: 0 4px 16px rgba(192,57,43,.25); }
 
 /* Error */
@@ -161,7 +162,68 @@ select {
   transition: transform .12s;
 }
 .back-home:active { transform: scale(.96); }
+
+/* ===== Kōzōwood glass + big round button ===== */
+body{background:var(--bg);position:relative}
+body::before{content:"";position:fixed;inset:-12%;z-index:-1;filter:blur(10px);pointer-events:none;
+  background:
+   radial-gradient(46% 46% at 10% 12%,rgba(134,93,54,.50),transparent 62%),
+   radial-gradient(42% 42% at 92% 8%,rgba(172,137,104,.52),transparent 62%),
+   radial-gradient(48% 48% at 88% 92%,rgba(147,120,91,.46),transparent 64%),
+   radial-gradient(48% 48% at 12% 94%,rgba(166,144,128,.50),transparent 62%),
+   linear-gradient(135deg,#E7DFD4,#EAE3D9 55%,#EDE7DE);}
+.header{background:transparent}
+.header-title{font-family:var(--font);font-weight:800;letter-spacing:-.01em}
+.back-btn{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.65);
+  backdrop-filter:blur(12px) saturate(135%);-webkit-backdrop-filter:blur(12px) saturate(135%)}
+.header div[style*="--green"]{background:var(--ink)!important}
+.card{background:rgba(255,255,255,.55);backdrop-filter:blur(12px) saturate(135%);-webkit-backdrop-filter:blur(12px) saturate(135%);
+  border:1px solid rgba(255,255,255,.65);box-shadow:0 6px 20px rgba(60,45,30,.08),inset 0 1px 0 rgba(255,255,255,.7)}
+.card-label{text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:var(--muted)}
+select,#staffSearch,#nricInput{background:rgba(255,255,255,.5)!important;border:1px solid rgba(255,255,255,.6)!important}
+.steps-pill{background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.6)}
+.step-seg{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.step-seg.active{background:var(--accent);color:#fff}
+.step-seg.done{color:var(--accent)}
+/* big round clock-in / out button */
+.action-btn{width:206px;height:206px;border-radius:50%;flex-direction:column;gap:6px;margin:20px auto 6px;
+  font-size:23px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+  box-shadow:0 14px 34px rgba(134,93,54,.3),inset 0 2px 0 rgba(255,255,255,.3)}
+.action-btn svg{width:30px;height:30px}
+.btn-in{background:rgba(255,255,255,.5);background:color-mix(in srgb, var(--accent) 30%, rgba(255,255,255,.55));
+  color:var(--accent);border:1.5px solid rgba(255,255,255,.72);
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 12px 30px rgba(60,45,30,.18),inset 0 2px 0 rgba(255,255,255,.78)}
+.btn-out{background:rgba(255,255,255,.5);background:color-mix(in srgb, var(--danger) 28%, rgba(255,255,255,.55));
+  color:var(--danger);border:1.5px solid rgba(255,255,255,.72);
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 12px 30px rgba(120,40,30,.16),inset 0 2px 0 rgba(255,255,255,.78)}
+.confirm-card{background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.55)}
+.break-btn{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.55);font-weight:700}
+.break-btn.sel{background:var(--accent);color:#fff}
+.status-chip{backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(255,255,255,.55)}
+.chip-in{background:rgba(46,107,62,.12);color:var(--success)}
+.chip-out{background:rgba(255,255,255,.32);color:var(--muted)}
+.success-title{font-family:var(--font);font-weight:800}
+.back-home{background:rgba(255,255,255,.5);color:var(--accent)}
+.bigclock{text-align:center;font-weight:800;font-size:44px;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums;color:var(--text)}
+.bigdate{text-align:center;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:10px}
+/* clean, open confirm screen (no step pills / no confirm card) */
+.steps-pill{display:none}
+#mainCard{background:transparent!important;box-shadow:none!important;border:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:6px 4px}
+.ci-who{text-align:center;font-weight:800;font-size:22px;letter-spacing:-.01em;color:var(--text);margin-top:2px}
+.ci-role{text-align:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:3px}
+.ci-outlet{text-align:center;margin-top:12px}
+.ci-outlet span{display:inline-block;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.32);
+  border:1px solid rgba(255,255,255,.68);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.bigclock{margin-top:22px}
+#statusChip{text-align:center;margin-top:2px}
+.status-chip{display:inline-flex}
+.err-msg{justify-content:center}
 </style>
+  <link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
 
@@ -201,7 +263,7 @@ select {
           oninput="filterStaff()"
           onfocus="document.getElementById('staffResults').style.display='block'"
           style="width:100%;height:52px;padding:0 16px;background:var(--card2);border:none;border-radius:14px;font-size:16px;font-family:var(--font);color:var(--text);outline:none;transition:box-shadow .15s">
-        <div id="staffResults" style="display:none;margin-top:6px;background:var(--card);border-radius:12px;border:1px solid var(--ink-08);overflow:hidden;box-shadow:0 4px 16px rgba(26,35,24,.1);max-height:220px;overflow-y:auto"></div>
+        <div id="staffResults" style="display:none;margin-top:6px;background:var(--card);border-radius:12px;border:1px solid var(--ink-08);overflow:hidden;box-shadow:0 4px 16px rgba(62,54,46,.1);max-height:220px;overflow-y:auto"></div>
       </div>
 
       <!-- Step 2 -->
@@ -230,20 +292,12 @@ select {
       </div>
 
       <div id="confirmSection" style="display:none;margin-top:16px">
-        <div class="confirm-card">
-          <div class="confirm-row">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-            <span><strong id="confirmName"></strong></span>
-          </div>
-          <div class="confirm-row" id="confirmOutletRow">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span><strong id="confirmOutlet"></strong></span>
-          </div>
-          <div class="confirm-row">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span id="confirmTime"></span>
-          </div>
-        </div>
+        <div class="ci-who"><strong id="confirmName"></strong></div>
+        <div class="ci-role" id="confirmRole"></div>
+        <div class="ci-outlet" id="confirmOutletRow"><span id="confirmOutlet"></span></div>
+        <span id="confirmTime" style="display:none"></span>
+        <div class="bigclock" id="bigClock"></div>
+        <div class="bigdate" id="bigDate"></div>
 
         <div id="statusChip" style="display:none"></div>
 
@@ -292,9 +346,29 @@ select {
 let staffId=null, outletId=null, isIn=false, breakMins=0, multiOutlet=false;
 const icDot=(c)=>`<svg width="9" height="9" viewBox="0 0 24 24" fill="${c}" stroke="none"><circle cx="12" cy="12" r="8"/></svg>`;
 
-function tick(){ document.getElementById('topTime').textContent=new Date().toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:true}); }
+function tick(){
+  const d=new Date();
+  document.getElementById('topTime').textContent=d.toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:true});
+  const bc=document.getElementById('bigClock'); if(bc) bc.textContent=d.toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:true});
+  const bd=document.getElementById('bigDate'); if(bd) bd.textContent=d.toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
 tick(); setInterval(tick,15000);
 function now12(){ return new Date().toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:true}); }
+
+// Per-outlet accent colour (Kōzōwood family)
+function outletAccent(name){
+  const n=(name||'').toLowerCase();
+  if(n.includes('ela')||n.includes('éla')) return '#6E7149';           // Ela — olive
+  if(n.includes('sailor')) return '#3C5A6E';                            // Mad Sailors — slate blue
+  if(n.includes('small batch')||n.includes('batch')) return '#8A5A4E';  // Small Batch — clay
+  if(n.includes('granary')) return '#9A7B3F';                           // Granary — wheat
+  if(n.includes('strada')) return '#A6553A';                            // Tipo Strada — terracotta
+  if(n.includes('tipo')) return '#865D36';                              // Tipo Pasta Bar — caramel
+  return '#865D36';
+}
+function applyOutletColor(name){
+  document.documentElement.style.setProperty('--accent', outletAccent(name));
+}
 
 async function init(){
   try{
@@ -304,7 +378,7 @@ async function init(){
   }catch(e){}
   try{
     const r=await fetch('/api/attendance/outlets'); const outlets=await r.json();
-    if(outlets.length===1){ outletId=outlets[0].id; multiOutlet=false; document.getElementById('sp2').style.display='none'; document.getElementById('confirmOutletRow').style.display='none'; }
+    if(outlets.length===1){ outletId=outlets[0].id; multiOutlet=false; applyOutletColor(outlets[0].name); document.getElementById('sp2').style.display='none'; document.getElementById('confirmOutletRow').style.display='none'; }
     else{ multiOutlet=true; const sel=document.getElementById('outletSel'); outlets.forEach(o=>{const opt=document.createElement('option');opt.value=o.id;opt.textContent=o.name;sel.appendChild(opt);}); }
   }catch(e){}
   try{
@@ -335,7 +409,7 @@ function filterStaff(){
   res.innerHTML=filtered.map(s=>{
     const esc=s.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     return `<div onclick="selectStaff(${s.id},'${esc}')"
-      style="padding:14px 16px;font-size:15px;font-weight:500;color:var(--text);cursor:pointer;border-bottom:1px solid var(--card2);-webkit-tap-highlight-color:rgba(61,82,64,.1)"
+      style="padding:14px 16px;font-size:15px;font-weight:500;color:var(--text);cursor:pointer;border-bottom:1px solid var(--card2);-webkit-tap-highlight-color:rgba(134,93,54,.1)"
       onmousedown="event.preventDefault()"
       onmouseover="this.style.background='var(--card2)'" onmouseout="this.style.background=''">
       ${s.name}
@@ -362,11 +436,13 @@ async function onStaffSelect(){
 function onOutletSelect(){
   outletId=document.getElementById('outletSel').value;
   if(!outletId){ document.getElementById('confirmSection').style.display='none'; setStep(2); return; }
+  const os=document.getElementById('outletSel'); applyOutletColor(os.options[os.selectedIndex]?.text||'');
   showConfirm();
 }
 
 function showConfirm(){
   document.getElementById('confirmName').textContent=document.getElementById('staffSearch').value||'';
+  try{ const st=(window._allStaff||[]).find(s=>String(s.id)===String(staffId)); document.getElementById('confirmRole').textContent = st&&st.role ? st.role : ''; }catch(e){}
   if(multiOutlet){ const os=document.getElementById('outletSel'); document.getElementById('confirmOutlet').textContent=os.options[os.selectedIndex]?.text||''; }
   document.getElementById('confirmTime').textContent=now12();
   const chip=document.getElementById('statusChip'); chip.style.display='block';
@@ -592,8 +668,8 @@ function setGeoStatus(state, title, sub) {
   subEl.textContent = sub || '';
   if (state === 'checking') {
     el.style.background = 'var(--card2)'; el.style.border = '1px solid var(--ink-08)'; el.style.color = 'var(--ink-60)';
-    icon.style.background = 'rgba(26,35,24,.08)';
-    icon.innerHTML = '<div style="width:12px;height:12px;border:2px solid rgba(26,35,24,.2);border-top-color:var(--ink-60);border-radius:50%;animation:spin .8s linear infinite"></div>';
+    icon.style.background = 'rgba(62,54,46,.08)';
+    icon.innerHTML = '<div style="width:12px;height:12px;border:2px solid rgba(62,54,46,.2);border-top-color:var(--ink-60);border-radius:50%;animation:spin .8s linear infinite"></div>';
     document.getElementById('actionBtn').disabled = true;
     document.getElementById('actionBtn').style.opacity = '.5';
   } else if (state === 'ok') {
@@ -729,7 +805,7 @@ function showGeoBlock(kind, message){
   const steps = kind==='location_required' ? `<div style="background:#F7F5EF;border-radius:12px;padding:12px 14px;font-size:12px;color:#555;line-height:1.55;margin-top:12px;text-align:left"><b>How to turn location on</b><br>• <b>iPhone:</b> Settings → Privacy &amp; Security → Location Services → On, then Settings → your browser → Location → While Using.<br>• <b>In the browser bar:</b> tap the <b>aA</b> or lock icon → Location → Allow, then reload.<br>• <b>Android:</b> Settings → Location → On, and allow location for your browser.</div>` : '';
   const ov=document.createElement('div');
   ov.id='geoBlockOv';
-  ov.style.cssText='position:fixed;inset:0;background:rgba(26,35,24,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(62,54,46,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';
   ov.innerHTML=`<div style="background:#fff;border-radius:20px;padding:22px;max-width:360px;width:100%;text-align:center">
     <div style="font-size:34px">📍</div>
     <div style="font-weight:700;font-size:17px;margin:6px 0 4px">${kind==='too_far'?'Too far from the outlet':'Location needed'}</div>

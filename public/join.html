@@ -7,12 +7,12 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#F0F2EC">
+<meta name="theme-color" content="#EAE3D9">
 <title>Mise — Join the Team</title>
 <style>
 :root {
-  --bg: #F0F2EC; --green: #3D5240; --green-l: #C8D5B9; --green-m: #7A9E7E;
-  --card: #fff; --card2: #E8EDE3; --text: #1A2318; --muted: rgba(26,35,24,.5);
+  --bg: #EAE3D9; --green: #865D36; --green-l: #E7D9C8; --green-m: #AC8968;
+  --card: #fff; --card2: #EDE7DE; --text: #3E362E; --muted: rgba(62,54,46,.5);
   --danger: #C0392B; --font: 'Inter',sans-serif; --font-d: 'DM Serif Display',serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -28,7 +28,7 @@ body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-h
   width: 38px; height: 38px; border-radius: 50%;
   background: var(--card); border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 1px 4px rgba(26,35,24,.1); flex-shrink: 0; text-decoration: none;
+  box-shadow: 0 1px 4px rgba(62,54,46,.1); flex-shrink: 0; text-decoration: none;
 }
 .back-btn:active { transform: scale(.93); }
 .back-btn svg { width: 18px; height: 18px; stroke: var(--text); }
@@ -46,7 +46,7 @@ body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-h
 .card {
   background: var(--card); border-radius: 24px;
   padding: 20px; margin-bottom: 12px;
-  box-shadow: 0 2px 12px rgba(26,35,24,.06), 0 1px 3px rgba(26,35,24,.04);
+  box-shadow: 0 2px 12px rgba(62,54,46,.06), 0 1px 3px rgba(62,54,46,.04);
 }
 .section-label {
   font-size: 11px; font-weight: 600; color: var(--muted);
@@ -64,7 +64,7 @@ body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-h
   font-size: 16px; font-family: var(--font); color: var(--text);
   outline: none; -webkit-appearance: none; transition: box-shadow .15s;
 }
-.fg input:focus, .fg select:focus { box-shadow: 0 0 0 3px rgba(61,82,64,.15); }
+.fg input:focus, .fg select:focus { box-shadow: 0 0 0 3px rgba(134,93,54,.15); }
 .fg select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231A2318' stroke-opacity='.3' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px;
@@ -74,7 +74,7 @@ body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-h
 .row .fg { margin-bottom: 0; }
 
 .secure-banner {
-  background: rgba(61,82,64,.07); border-radius: 14px;
+  background: rgba(134,93,54,.07); border-radius: 14px;
   padding: 12px 16px; margin-bottom: 14px;
   display: flex; align-items: center; gap: 10px;
   font-size: 13px; color: var(--green); font-weight: 500;
@@ -86,7 +86,7 @@ body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-h
   border: none; border-radius: 18px; font-size: 17px; font-weight: 600;
   font-family: var(--font); cursor: pointer; letter-spacing: -.02em;
   display: flex; align-items: center; justify-content: center; gap: 10px;
-  box-shadow: 0 4px 16px rgba(61,82,64,.3); margin-top: 4px; transition: transform .12s;
+  box-shadow: 0 4px 16px rgba(134,93,54,.3); margin-top: 4px; transition: transform .12s;
 }
 .submit-btn:active { transform: scale(.97); }
 .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -101,7 +101,7 @@ body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-h
 
 #successScreen { display: none; text-align: center; padding: 40px 0; }
 .success-circle {
-  width: 80px; height: 80px; background: rgba(61,82,64,.1);
+  width: 80px; height: 80px; background: rgba(134,93,54,.1);
   border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 22px;
 }
 .success-circle svg { width: 36px; height: 36px; stroke: var(--green); }
@@ -115,6 +115,7 @@ body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-h
 }
 .go-home:active { transform: scale(.96); }
 </style>
+  <link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
 <div class="header">

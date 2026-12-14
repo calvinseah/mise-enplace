@@ -9,20 +9,20 @@
 <title>Payslip — Mise</title>
 <style>
 :root{
-  --ink:#1A2318;--accent:#3D5240;--surface:#F0F2EC;
-  --ink-60:rgba(26,35,24,.60);--ink-30:rgba(26,35,24,.30);
-  --ink-08:rgba(26,35,24,.08);--ink-04:rgba(26,35,24,.04);
-  --accent-10:rgba(61,82,64,.10);--accent-20:rgba(61,82,64,.20);
+  --ink:#3E362E;--accent:#865D36;--surface:#EAE3D9;
+  --ink-60:rgba(62,54,46,.60);--ink-30:rgba(62,54,46,.30);
+  --ink-08:rgba(62,54,46,.08);--ink-04:rgba(62,54,46,.04);
+  --accent-10:rgba(134,93,54,.10);--accent-20:rgba(134,93,54,.20);
   --white:#ffffff;--card-radius:16px;
-  --card-shadow:0 2px 12px rgba(26,35,24,.06),0 1px 3px rgba(26,35,24,.04);
+  --card-shadow:0 2px 12px rgba(62,54,46,.06),0 1px 3px rgba(62,54,46,.04);
   --font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;
   --danger:#C0392B;--success:#2E6B3E;--warn:#B7791F;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:#F0F2EC;color:var(--ink);display:flex;min-height:100vh;font-size:13px}
+body{font-family:var(--font);background:#EAE3D9;color:var(--ink);display:flex;min-height:100vh;font-size:13px}
 
 /* Sidebar */
-.sidebar{width:216px;background:#1A2318;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sidebar{width:216px;background:#3E362E;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 .sb-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
 .sb-logo-row{display:flex;align-items:center;gap:9px}
 .sb-icon{width:28px;height:28px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -72,7 +72,7 @@ body{font-family:var(--font);background:#F0F2EC;color:var(--ink);display:flex;mi
 /* Buttons */
 .btn{height:32px;padding:0 14px;border-radius:10px;border:none;font-size:12.5px;font-weight:500;font-family:var(--font);cursor:pointer;transition:all .12s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .btn svg{width:13px;height:13px;flex-shrink:0}
-.btn-primary{background:#1A2318;color:#fff}
+.btn-primary{background:#3E362E;color:#fff}
 .btn-primary:hover{opacity:.85}
 .btn-accent{background:var(--accent);color:#fff}
 .btn-accent:hover{opacity:.85}
@@ -86,7 +86,7 @@ body{font-family:var(--font);background:#F0F2EC;color:var(--ink);display:flex;mi
 .ps-wrap{border:1px solid var(--ink-08);border-radius:var(--card-radius);overflow:hidden;font-size:12.5px;margin:20px}
 
 /* Payslip layout */
-.ps-head{background:#1A2318;color:#fff;padding:22px 24px;display:flex;align-items:center;gap:14px}
+.ps-head{background:#3E362E;color:#fff;padding:22px 24px;display:flex;align-items:center;gap:14px}
 .ps-head-icon{width:36px;height:36px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .ps-head-icon svg{width:18px;height:18px;stroke:#fff}
 .ps-head-name{font-size:16px;font-weight:400;font-family:var(--font-display);letter-spacing:0}
@@ -110,7 +110,7 @@ tbody tr:nth-child(even) td{background:rgba(248,250,252,.7)}
 .tot-table tr td{padding:5px 0;font-size:12.5px}
 .tot-table tr td:last-child{text-align:right;font-weight:500}
 .tot-table tr.gross td{border-top:1px solid var(--ink-08);padding-top:10px;font-weight:600;color:var(--ink);font-size:13px}
-.tot-table tr.net-row td{background:#1A2318;color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;font-size:14px}
+.tot-table tr.net-row td{background:#3E362E;color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;font-size:14px}
 .tot-table tr.emp-cpf td{color:var(--danger)}
 .tot-table tr.er-cpf td{color:var(--ink-30);font-size:11.5px}
 .warn-box{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--warn);margin-bottom:10px;font-weight:500;display:flex;align-items:center;gap:7px}
@@ -132,7 +132,7 @@ tbody tr:nth-child(even) td{background:rgba(248,250,252,.7)}
   .sidebar.mob-open{display:flex;transform:translateX(0)}
   .mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:399}
   .mob-overlay.open{display:block}
-  .mob-topbar{display:flex;align-items:center;gap:12px;background:#1A2318;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));flex-shrink:0;position:sticky;top:0;z-index:10}
+  .mob-topbar{display:flex;align-items:center;gap:12px;background:#3E362E;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));flex-shrink:0;position:sticky;top:0;z-index:10}
   .mob-hamburger{width:38px;height:38px;background:rgba(255,255,255,.08);border:none;border-radius:9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex-shrink:0}
   .mob-hamburger span{display:block;width:18px;height:1.5px;background:#fff;border-radius:2px}
   .mob-brand{display:flex;align-items:center;gap:9px;text-decoration:none;flex:1}
@@ -143,11 +143,14 @@ tbody tr:nth-child(even) td{background:rgba(248,250,252,.7)}
   .stats,.col-stats{grid-template-columns:1fr 1fr;gap:8px}
   .stat,.col-stat{padding:12px 14px}
   .stat-val,.col-stat-val{font-size:20px}
-  .filters{flex-direction:column;gap:8px}
+  /* fill the whole screen like the home screen */
+  .main{display:flex;flex-direction:column;min-height:100dvh}
+  .card{padding:20px 16px;border-radius:20px;margin-bottom:10px;display:flex;flex-direction:column;flex:1}
+  .filters{flex-direction:column;gap:16px;flex:1}
   .filters .fg{width:100%}
-  .filters .fg input,.filters .fg select{min-width:0;width:100%;height:40px;font-size:14px}
-  .filters .btn{height:40px;width:100%;justify-content:center}
-  .card{padding:14px;border-radius:12px;margin-bottom:10px}
+  .filters .fg input,.filters .fg select{min-width:0;width:100%;height:54px;font-size:15px;border-radius:15px}
+  .filters > div:last-child{margin-top:auto;align-self:stretch !important;display:flex;gap:10px}
+  .filters .btn{height:52px;width:100%;justify-content:center;font-size:14.5px;border-radius:15px}
   .page-title{font-size:18px}
   .page-header{flex-direction:column;gap:10px;align-items:flex-start}
   .page-header .btn{width:100%;justify-content:center}
@@ -162,6 +165,7 @@ tbody tr:nth-child(even) td{background:rgba(248,250,252,.7)}
   .tab{white-space:nowrap;padding:7px 12px;font-size:12px}
 }
 </style>
+  <link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
 
@@ -207,7 +211,8 @@ tbody tr:nth-child(even) td{background:rgba(248,250,252,.7)}
 
   <div id="alertBox" style="display:none"></div>
 
-  <div class="card">
+  <div class="card entry-card entry-caramel">
+    <div class="lc-ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
     <div class="card-title">Generate</div>
     <div class="filters">
       <div class="fg">

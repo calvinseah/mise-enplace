@@ -7,8 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#1E2A22; --ink-60:#5B6B60; --ink-30:#9AA79E; --ink-08:#E4E8E2;
-    --bg:#F6F4EE; --white:#FFFFFF; --navy:#1B2A4A; --accent:#3D5240; --ember:#B7653B;
+    --ink:#3E362E; --ink-60:#6B6257; --ink-30:#A69080; --ink-08:#E7DFD4;
+    --bg:#F6F4EE; --white:#FFFFFF; --navy:#3E362E; --accent:#865D36; --ember:#B7653B;
     --font:'Inter',sans-serif; --font-d:'DM Serif Display',serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -33,6 +33,7 @@
   .hint{font-size:12px;color:var(--ink-30);margin-top:8px}
   .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:13px;margin-bottom:16px}
 </style>
+  <link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
   <a class="back" href="/dashboard">← Dashboard</a>
@@ -148,15 +149,15 @@ async function generate(){
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *{box-sizing:border-box}
-    body{font-family:'Inter',sans-serif;color:#1E2A22;font-size:11px;line-height:1.5;margin:0}
+    body{font-family:'Inter',sans-serif;color:#3E362E;font-size:11px;line-height:1.5;margin:0}
     #doc{width:720px;margin:0 auto;padding:34px 40px}
     .brand{font-family:'DM Serif Display',serif;font-size:22px;letter-spacing:.01em}
-    .doctype{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#3D5240;margin-top:2px;font-weight:600}
-    .rule{height:2px;background:#1B2A4A;margin:12px 0 18px}
-    .sec{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#3D5240;font-weight:600;margin:18px 0 8px}
+    .doctype{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#865D36;margin-top:2px;font-weight:600}
+    .rule{height:2px;background:#3E362E;margin:12px 0 18px}
+    .sec{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#865D36;font-weight:600;margin:18px 0 8px}
     .party{display:flex;gap:26px}.party>div{flex:1}
-    .plabel{font-weight:600;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#9AA79E;margin-bottom:5px}
-    .frow{display:flex;margin:3px 0}.fk{width:130px;color:#5B6B60}.fv{flex:1;font-weight:500;white-space:pre-line}
+    .plabel{font-weight:600;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#A69080;margin-bottom:5px}
+    .frow{display:flex;margin:3px 0}.fk{width:130px;color:#6B6257}.fv{flex:1;font-weight:500;white-space:pre-line}
     .blank{display:inline-block;min-width:120px;border-bottom:1px solid #B9C1B8;height:12px}
     .clause{margin:9px 0}
     .cl-h{font-weight:600;margin-bottom:2px}
@@ -165,10 +166,10 @@ async function generate(){
     .signrow{display:flex;gap:40px;margin-top:26px}
     .signrow>div{flex:1}
     .sig-img{height:52px;display:block;margin-bottom:2px}
-    .sig-line{height:52px;border-bottom:1px solid #1E2A22;margin-bottom:2px}
-    .sig-cap{font-size:9px;color:#5B6B60;border-top:1px solid #1E2A22;padding-top:3px;margin-top:2px}
+    .sig-line{height:52px;border-bottom:1px solid #3E362E;margin-bottom:2px}
+    .sig-cap{font-size:9px;color:#6B6257;border-top:1px solid #3E362E;padding-top:3px;margin-top:2px}
     .sig-name{font-weight:600;margin-top:4px;min-height:14px}
-    .foot{margin-top:26px;text-align:center;font-size:9px;color:#9AA79E}
+    .foot{margin-top:26px;text-align:center;font-size:9px;color:#A69080}
     @media print{@page{size:A4;margin:0}body{padding:0}}
   </style></head><body><div id="doc">
     <div class="brand">The Black Hole Group</div>
@@ -207,7 +208,7 @@ async function generate(){
     ${termsHtml}
 
     <div class="sec">Signatures</div>
-    <div style="font-size:10px;color:#5B6B60;margin-bottom:6px">By signing below, both parties confirm they have read, understood, and agree to the terms of this contract.</div>
+    <div style="font-size:10px;color:#6B6257;margin-bottom:6px">By signing below, both parties confirm they have read, understood, and agree to the terms of this contract.</div>
     <div class="signrow">
       <div>
         ${empSig}

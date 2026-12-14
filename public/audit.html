@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Mise — Audit Log</title>
 <style>
-:root{--ink:#1A2318;--accent:#3D5240;--surface:#F0F2EC;--ink-60:rgba(26,35,24,.60);--ink-30:rgba(26,35,24,.30);--ink-08:rgba(26,35,24,.08);--white:#ffffff;--font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;--danger:#C0392B;}
+:root{--ink:#3E362E;--accent:#865D36;--surface:#EAE3D9;--ink-60:rgba(62,54,46,.60);--ink-30:rgba(62,54,46,.30);--ink-08:rgba(62,54,46,.08);--white:#ffffff;--font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;--danger:#C0392B;}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--surface);color:var(--ink);display:flex;min-height:100vh;font-size:13px}
-.sidebar{width:216px;background:#1A2318;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sidebar{width:216px;background:#3E362E;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 .sb-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
 .sb-icon{width:28px;height:28px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center}
 .sb-icon span{font-family:var(--font-display);font-size:16px;color:#fff;line-height:1;font-style:italic}
@@ -34,7 +34,7 @@ tbody td{padding:10px 14px;border-bottom:1px solid var(--ink-08);vertical-align:
 tbody tr:last-child td{border-bottom:none}
 tbody tr:hover{background:var(--surface)}
 .action-badge{display:inline-block;padding:2px 8px;border-radius:5px;font-size:10.5px;font-weight:600}
-.badge-clock{background:#EFF6FF;color:#1D4ED8}
+.badge-clock{background:#F3ECE3;color:#865D36}
 .badge-amend{background:#FEF3C7;color:#92400E}
 .badge-leave{background:#F0FDF4;color:#166534}
 .badge-staff{background:#F5F3FF;color:#5B21B6}
@@ -42,6 +42,7 @@ tbody tr:hover{background:var(--surface)}
 .empty{text-align:center;padding:48px;color:var(--ink-60)}
 .load-more{width:100%;padding:12px;text-align:center;font-size:13px;color:var(--accent);cursor:pointer;border-top:1px solid var(--ink-08);background:none;border-left:none;border-right:none;border-bottom:none;font-family:var(--font)}
 </style>
+  <link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
 <aside class="sidebar">

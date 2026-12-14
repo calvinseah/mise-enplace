@@ -6,10 +6,10 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <title>Mise — MAIse Knowledge Base</title>
 <style>
-:root{--ink:#1A2318;--accent:#3D5240;--surface:#F0F2EC;--white:#fff;--ink-60:rgba(26,35,24,.6);--ink-30:rgba(26,35,24,.3);--ink-08:rgba(26,35,24,.08);--font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;--danger:#C0392B}
+:root{--ink:#3E362E;--accent:#865D36;--surface:#EAE3D9;--white:#fff;--ink-60:rgba(62,54,46,.6);--ink-30:rgba(62,54,46,.3);--ink-08:rgba(62,54,46,.08);--font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;--danger:#C0392B}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--surface);color:var(--ink);display:flex;min-height:100vh;font-size:13px}
-.sidebar{width:216px;background:#1A2318;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sidebar{width:216px;background:#3E362E;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 .sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:9px}
 .sb-icon{width:28px;height:28px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center}
 .sb-icon span{font-family:var(--font-display);font-size:16px;color:#fff;font-style:italic}
@@ -42,7 +42,7 @@ body{font-family:var(--font);background:var(--surface);color:var(--ink);display:
 .empty{text-align:center;padding:48px;color:var(--ink-60)}
 
 /* Modal */
-.overlay{display:none;position:fixed;inset:0;background:rgba(26,35,24,.4);z-index:200;align-items:center;justify-content:center}
+.overlay{display:none;position:fixed;inset:0;background:rgba(62,54,46,.4);z-index:200;align-items:center;justify-content:center}
 .overlay.open{display:flex}
 .modal{background:var(--white);border-radius:16px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:24px}
 .modal-title{font-size:17px;font-weight:400;font-family:var(--font-display);color:var(--ink);margin-bottom:16px}
@@ -55,6 +55,7 @@ body{font-family:var(--font);background:var(--surface);color:var(--ink);display:
 .alert-ok{background:#F0FDF4;color:#2E6B3E;border:1px solid rgba(46,107,62,.2)}
 .alert-err{background:#FEF2F2;color:var(--danger);border:1px solid rgba(192,57,43,.2)}
 </style>
+  <link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
 <aside class="sidebar">
@@ -304,7 +305,7 @@ function showTab(tab) {
   document.getElementById('tabUnansweredContent').style.display = tab === 'unanswered' ? '' : 'none';
   document.getElementById('tabKb').className = 'btn ' + (tab === 'kb' ? 'btn-primary' : '');
   document.getElementById('tabKb').style = tab === 'kb' ? 'height:30px;font-size:12px' : 'height:30px;font-size:12px;background:var(--surface);color:var(--ink-60);border:1px solid var(--ink-08)';
-  document.getElementById('tabUnanswered').style = tab === 'unanswered' ? 'height:30px;font-size:12px;background:#1A2318;color:#fff;border:none' : 'height:30px;font-size:12px;background:var(--surface);color:var(--ink-60);border:1px solid var(--ink-08)';
+  document.getElementById('tabUnanswered').style = tab === 'unanswered' ? 'height:30px;font-size:12px;background:#3E362E;color:#fff;border:none' : 'height:30px;font-size:12px;background:var(--surface);color:var(--ink-60);border:1px solid var(--ink-08)';
 }
 
 async function loadUnanswered() {

@@ -1,0 +1,137 @@
+/* ============================================================
+   Mise theme — Plus Jakarta Sans · Kōzōwood · frosted glass
+   Load AFTER each page's inline <style> so it overrides.
+   ============================================================ */
+
+/* ---- self-hosted fonts ---- */
+@font-face{font-family:'Plus Jakarta Sans';font-weight:400;font-style:normal;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-style:normal;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-style:normal;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-style:normal;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Serif Display';font-weight:400;font-style:normal;font-display:swap;src:url(/fonts/dm-serif-display-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Serif Display';font-weight:400;font-style:italic;font-display:swap;src:url(/fonts/dm-serif-display-latin-400-italic.woff2) format('woff2')}
+
+/* ---- palette tokens: override BOTH naming schemes used across pages ---- */
+:root{
+  /* dashboard-family tokens */
+  --ink:#3E362E; --accent:#865D36; --surface:#EAE3D9;
+  --ink-60:rgba(62,54,46,.62); --ink-30:rgba(62,54,46,.34);
+  --ink-08:rgba(62,54,46,.10); --ink-04:rgba(62,54,46,.05);
+  --accent-10:rgba(134,93,54,.12); --accent-20:rgba(134,93,54,.22);
+  --card-radius:18px;
+  /* staff-family tokens (recolour green → Kōzōwood) */
+  --bg:#EAE3D9; --green:#865D36; --green-l:rgba(134,93,54,.14); --green-m:#AC8968;
+  --card:rgba(255,255,255,.62); --card2:rgba(255,255,255,.42);
+  --text:#3E362E; --muted:rgba(62,54,46,.55);
+  /* fonts — all Plus Jakarta Sans */
+  --font:'Plus Jakarta Sans',system-ui,sans-serif;
+  --font-d:'Plus Jakarta Sans',system-ui,sans-serif;
+  --font-display:'Plus Jakarta Sans',system-ui,sans-serif;
+  --mise-glass:rgba(255,255,255,.5);
+  --mise-stroke:rgba(255,255,255,.68);
+}
+
+/* ---- force Plus Jakarta Sans everywhere (beats any literal Inter/DM Serif in page CSS) ---- */
+*, *::before, *::after{ font-family:'Plus Jakarta Sans', system-ui, sans-serif !important; }
+
+/* ---- Kōzōwood colour wash behind the glass ---- */
+body{background:var(--surface) !important; position:relative; font-family:var(--font)}
+body::before{content:""; position:fixed; inset:-12%; z-index:-1; filter:blur(10px); pointer-events:none;
+  background:
+    radial-gradient(46% 46% at 10% 12%, rgba(134,93,54,.50), transparent 62%),
+    radial-gradient(42% 42% at 92% 8%, rgba(172,137,104,.52), transparent 62%),
+    radial-gradient(48% 48% at 88% 92%, rgba(147,120,91,.46), transparent 64%),
+    radial-gradient(48% 48% at 12% 94%, rgba(166,144,128,.50), transparent 62%),
+    linear-gradient(135deg,#E7DFD4,#EAE3D9 55%,#EDE7DE);}
+
+/* ---- frosted glass on cards / tiles (kept legible for dense pages) ---- */
+.card, .stat, .menu-card:not(.menu-card-primary){
+  background:
+    radial-gradient(150px 150px at 112% -12%, rgba(134,93,54,.13), transparent 68%),
+    radial-gradient(130px 130px at -10% 114%, rgba(147,120,91,.12), transparent 70%),
+    var(--mise-glass) !important;
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid var(--mise-stroke) !important;
+  box-shadow:0 8px 24px rgba(60,45,30,.08), inset 0 1px 0 rgba(255,255,255,.72) !important;
+  border-radius:var(--card-radius) !important;
+}
+
+/* ---- form controls as frosted glass (same system as the home screen) ---- */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+select, textarea{
+  background:rgba(255,255,255,.5) !important;
+  border:1px solid rgba(255,255,255,.62) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(130%);
+  backdrop-filter:blur(10px) saturate(130%);
+  color:var(--ink) !important;
+  border-radius:13px !important;
+}
+input::placeholder, textarea::placeholder{ color:rgba(62,54,46,.45) !important; }
+
+/* ---- expanded icon-card entry panels (opt-in: add .entry-card + a tint class) ---- */
+.entry-card{position:relative;overflow:hidden;border-radius:24px !important;
+  border:1px solid rgba(255,255,255,.6) !important;
+  box-shadow:0 10px 26px rgba(60,45,30,.10), inset 0 1px 0 rgba(255,255,255,.6) !important}
+.entry-card .lc-ic{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.45);
+  border:1px solid rgba(255,255,255,.55);display:grid;place-items:center;margin-bottom:16px}
+.entry-card .lc-ic svg{width:26px;height:26px;stroke:#3E362E;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.entry-olive{background:radial-gradient(160px 160px at 112% -14%,rgba(110,113,73,.42),transparent 68%),radial-gradient(140px 140px at -12% 116%,rgba(255,255,255,.4),transparent 70%),rgba(110,113,73,.2) !important}
+.entry-caramel{background:radial-gradient(160px 160px at 112% -14%,rgba(134,93,54,.40),transparent 68%),radial-gradient(140px 140px at -12% 116%,rgba(255,255,255,.4),transparent 70%),rgba(134,93,54,.18) !important}
+.entry-clay{background:radial-gradient(160px 160px at 112% -14%,rgba(166,87,58,.40),transparent 68%),radial-gradient(140px 140px at -12% 116%,rgba(255,255,255,.4),transparent 70%),rgba(166,87,58,.18) !important}
+.entry-taupe{background:radial-gradient(160px 160px at 112% -14%,rgba(166,144,128,.46),transparent 68%),radial-gradient(140px 140px at -12% 116%,rgba(134,93,54,.28),transparent 70%),rgba(166,144,128,.22) !important}
+.entry-terracotta{background:radial-gradient(160px 160px at 112% -14%,rgba(166,85,58,.40),transparent 68%),radial-gradient(140px 140px at -12% 116%,rgba(255,255,255,.4),transparent 70%),rgba(166,85,58,.16) !important}
+
+/* ---- sidebar: solid espresso ---- */
+.sidebar{background:#3E362E !important}
+
+/* ---- logo: wordmark + "M" icon in Plus Jakarta Sans 800 ---- */
+.sb-name{font-family:var(--font) !important; font-weight:800 !important; letter-spacing:-.01em}
+span[style*="DM Serif"]{font-family:var(--font) !important; font-weight:800 !important; font-style:normal !important}
+.greeting-main{font-family:var(--font) !important; font-weight:700 !important; letter-spacing:-.02em}
+.greeting-main span{font-style:normal !important; font-weight:800 !important}
+/* "MISE" wordmark in CAPS across every page */
+.sb-name, .mob-name, .topbar-name, .brand, .brand-name, .tb-name, .ps-head-name, .greeting-main span, .hero-t span{
+  text-transform:uppercase !important;
+  font-family:var(--font) !important;
+  font-weight:800 !important;
+  letter-spacing:.03em;
+}
+
+/* ---- primary action buttons → tinted frosted glass (full frost) ---- */
+.btn-primary, .btn-in, .action-btn.btn-in{
+  background:rgba(255,255,255,.5);
+  background:color-mix(in srgb, var(--accent) 30%, rgba(255,255,255,.58)) !important;
+  color:var(--accent) !important;
+  border:1.5px solid rgba(255,255,255,.72) !important;
+  backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 10px 26px rgba(60,45,30,.16), inset 0 2px 0 rgba(255,255,255,.78) !important;
+}
+.btn-primary svg{stroke:var(--accent) !important}
+.tab.active, .tabs .tab.active{background:var(--accent) !important; color:#fff !important}
+.stat.stat-accent{background:rgba(134,93,54,.22) !important}
+
+/* ---- bold CAPS headers + short labels ---- */
+h1,h2,h3,.card-title,.card-label{
+  font-weight:800 !important;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+.stat-label,.tab,th{
+  font-weight:800 !important;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+}
+th{color:var(--ink) !important}
+
+/* ---- mobile: keep form controls inside their card, home-like gutters ---- */
+@media (max-width:600px){
+  .main{ padding-left:16px !important; padding-right:16px !important; }
+  input:not([type=checkbox]):not([type=radio]), select, textarea{
+    max-width:100% !important;
+    box-sizing:border-box !important;
+  }
+  /* a little more breathing room inside form cards */
+  .fg{ min-width:0 !important; }
+}

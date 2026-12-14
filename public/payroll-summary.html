@@ -6,12 +6,12 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <title>Mise — Payroll Summary</title>
 <style>
-:root{--ink:#1A2318;--accent:#3D5240;--surface:#F0F2EC;--white:#fff;--ink-60:rgba(26,35,24,.6);--ink-30:rgba(26,35,24,.3);--ink-08:rgba(26,35,24,.08);--font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;--success:#2E6B3E;--danger:#C0392B}
+:root{--ink:#3E362E;--accent:#865D36;--surface:#EAE3D9;--white:#fff;--ink-60:rgba(62,54,46,.6);--ink-30:rgba(62,54,46,.3);--ink-08:rgba(62,54,46,.08);--font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;--success:#2E6B3E;--danger:#C0392B}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--surface);color:var(--ink);display:flex;min-height:100vh;font-size:13px}
-.sidebar{width:216px;background:#1A2318;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sidebar{width:216px;background:#3E362E;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 .sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:9px}
-.sb-icon{width:28px;height:28px;background:#3D5240;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.sb-icon{width:28px;height:28px;background:#865D36;border-radius:10px;display:flex;align-items:center;justify-content:center}
 .sb-icon span{font-family:var(--font-display);font-size:16px;color:#fff;font-style:italic}
 .sb-name{font-size:15px;color:#fff;font-family:var(--font-display)}
 .sb-nav{padding:8px;flex:1;overflow-y:auto}
@@ -57,7 +57,7 @@ tbody tr:last-child td{border-bottom:none}
 tbody tr:hover{background:var(--surface);cursor:pointer}
 .empty-row td{text-align:center;color:var(--ink-30);padding:32px;font-style:italic}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:600}
-.badge-ft{background:#EFF6FF;color:#1D4ED8}
+.badge-ft{background:#F3ECE3;color:#865D36}
 .badge-pt{background:#F0FDF4;color:var(--success)}
 
 /* Alert */
@@ -66,7 +66,7 @@ tbody tr:hover{background:var(--surface);cursor:pointer}
 .alert-err{background:#FEF2F2;color:var(--danger);border:1px solid rgba(192,57,43,.2)}
 
 /* Staff detail panel */
-.detail-overlay{display:none;position:fixed;inset:0;background:rgba(26,35,24,.4);z-index:300;align-items:flex-start;justify-content:flex-end}
+.detail-overlay{display:none;position:fixed;inset:0;background:rgba(62,54,46,.4);z-index:300;align-items:flex-start;justify-content:flex-end}
 .detail-overlay.open{display:flex}
 .detail-panel{width:520px;height:100vh;background:var(--surface);overflow-y:auto;display:flex;flex-direction:column}
 .detail-header{padding:20px;border-bottom:1px solid var(--ink-08);background:var(--white);display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:1}
@@ -88,7 +88,7 @@ tbody tr:hover{background:var(--surface);cursor:pointer}
 .punch-card{background:var(--white);border:1px solid var(--ink-08);border-radius:12px;padding:12px 14px;margin-bottom:8px;position:relative;overflow:hidden}
 .punch-card.ph{border-color:#FDE68A}
 .ph-badge{position:absolute;top:0;right:0;background:#FEF3C7;color:#92400E;font-size:9px;font-weight:700;padding:3px 9px;border-radius:0 12px 0 8px}
-.edited-badge{position:absolute;top:0;left:0;background:#EFF6FF;color:#1D4ED8;font-size:9px;font-weight:700;padding:3px 9px;border-radius:12px 0 8px 0}
+.edited-badge{position:absolute;top:0;left:0;background:#F3ECE3;color:#865D36;font-size:9px;font-weight:700;padding:3px 9px;border-radius:12px 0 8px 0}
 .punch-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .punch-date{font-size:13px;font-weight:700;color:var(--ink)}
 .punch-cost{font-size:13px;font-weight:600;color:var(--accent)}
@@ -101,6 +101,7 @@ tbody tr:hover{background:var(--surface);cursor:pointer}
 .punch-arrow{color:var(--ink-30);font-size:13px;flex-shrink:0}
 .punch-break{font-size:10.5px;color:var(--ink-30);text-align:center;margin-top:5px}
 </style>
+  <link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
 

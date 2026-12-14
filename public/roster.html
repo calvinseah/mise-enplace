@@ -9,20 +9,20 @@
 <title>Mise — Roster</title>
 <style>
 :root{
-  --ink:#1A2318;--green:#3D5240;--green-l:#C8D5B9;--green-m:#7A9E7E;
-  --surface:#F0F2EC;--card:#ffffff;--card2:#E8EDE3;
-  --ink-60:rgba(26,35,24,.60);--ink-30:rgba(26,35,24,.30);
-  --ink-08:rgba(26,35,24,.08);--ink-04:rgba(26,35,24,.04);
+  --ink:#3E362E;--green:#865D36;--green-l:#E7D9C8;--green-m:#AC8968;
+  --surface:#EAE3D9;--card:#ffffff;--card2:#EDE7DE;
+  --ink-60:rgba(62,54,46,.60);--ink-30:rgba(62,54,46,.30);
+  --ink-08:rgba(62,54,46,.08);--ink-04:rgba(62,54,46,.04);
   --font:'Inter',sans-serif;--font-d:'DM Serif Display',serif;
   --danger:#C0392B;--success:#2E6B3E;
-  --foh-bg:#DBEAFE;--foh-text:#1E40AF;--foh-border:#BFDBFE;
+  --foh-bg:#DBEAFE;--foh-text:#6B4F3A;--foh-border:#BFDBFE;
   --boh-bg:#FEF3C7;--boh-text:#92400E;--boh-border:#FDE68A;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--surface);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;font-size:13px}
 
 /* Top bar */
-.topbar{background:#1A2318;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap}
+.topbar{background:#3E362E;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap}
 .tb-brand{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0}
 .tb-icon{width:28px;height:28px;background:var(--green);border-radius:7px;display:flex;align-items:center;justify-content:center}
 .tb-icon span{font-family:var(--font-d);font-size:16px;color:#fff;line-height:1;font-style:italic}
@@ -76,15 +76,15 @@ body{font-family:var(--font);background:var(--surface);color:var(--ink);min-heig
 .special-badge{font-size:8px;font-weight:700;background:#FEF3C7;color:#92400E;border-radius:4px;padding:1px 5px;margin-left:auto}
 .close-day-btn{background:none;border:none;font-size:9px;color:var(--ink-30);cursor:pointer;font-family:var(--font);padding:0 0 0 4px}
 .closed-lbl{text-align:center;padding:16px 8px;font-size:11px;color:var(--ink-30);font-style:italic}
-.open-btn{background:rgba(61,82,64,.1);border:none;border-radius:4px;padding:2px 7px;font-size:9.5px;font-weight:600;color:var(--green);cursor:pointer;font-family:var(--font);margin-left:6px}
+.open-btn{background:rgba(134,93,54,.1);border:none;border-radius:4px;padding:2px 7px;font-size:9.5px;font-weight:600;color:var(--green);cursor:pointer;font-family:var(--font);margin-left:6px}
 .section{padding:4px 6px}
 .section-label{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:2px 4px;margin-bottom:2px}
 .foh-label{color:var(--foh-text)}
 .boh-label{color:var(--boh-text)}
 .drop-zone{min-height:28px;border-radius:7px;border:1.5px dashed transparent;padding:2px;transition:all .15s;cursor:default}
-.drop-zone.ready{border-color:var(--green-m);background:rgba(61,82,64,.04);cursor:pointer}
-.drop-zone.ready:hover{border-color:var(--green);background:rgba(61,82,64,.08)}
-.drop-zone.drag-over{border-color:var(--green);background:rgba(61,82,64,.08);border-style:solid}
+.drop-zone.ready{border-color:var(--green-m);background:rgba(134,93,54,.04);cursor:pointer}
+.drop-zone.ready:hover{border-color:var(--green);background:rgba(134,93,54,.08)}
+.drop-zone.drag-over{border-color:var(--green);background:rgba(134,93,54,.08);border-style:solid}
 .dz-hint{text-align:center;font-size:9.5px;color:var(--green-m);padding:3px;display:none}
 .drop-zone.ready .dz-hint{display:block}
 
@@ -100,7 +100,7 @@ body{font-family:var(--font);background:var(--surface);color:var(--ink);min-heig
 .time-input{width:64px;height:24px;border:1px solid rgba(255,255,255,.5);border-radius:5px;font-size:11px;font-family:var(--font);color:var(--ink);background:rgba(255,255,255,.7);padding:0 4px;outline:none;cursor:pointer}
 .time-input:focus{background:#fff;border-color:var(--green)}
 .time-sep{font-size:10px;color:var(--ink-30);flex-shrink:0}
-.entry-del{background:none;border:none;cursor:pointer;color:rgba(26,35,24,.25);padding:2px;border-radius:4px;flex-shrink:0;display:flex;align-items:center}
+.entry-del{background:none;border:none;cursor:pointer;color:rgba(62,54,46,.25);padding:2px;border-radius:4px;flex-shrink:0;display:flex;align-items:center}
 .entry-del:hover{color:var(--danger)}
 .entry-del svg{width:12px;height:12px;stroke:currentColor}
 
@@ -136,7 +136,7 @@ body{font-family:var(--font);background:var(--surface);color:var(--ink);min-heig
 .empty{text-align:center;color:var(--ink-60);padding:32px;font-size:13px}
 
 /* Settings */
-.overlay{display:none;position:fixed;inset:0;background:rgba(26,35,24,.4);z-index:300;align-items:center;justify-content:center}
+.overlay{display:none;position:fixed;inset:0;background:rgba(62,54,46,.4);z-index:300;align-items:center;justify-content:center}
 .overlay.open{display:flex}
 .modal{background:var(--card);border-radius:16px;width:90%;max-width:500px;padding:24px;max-height:90vh;overflow-y:auto}
 .modal-title{font-size:17px;font-weight:400;font-family:var(--font-d);color:var(--ink);margin-bottom:20px}
@@ -150,6 +150,7 @@ body{font-family:var(--font);background:var(--surface);color:var(--ink);min-heig
 .btn-primary{background:var(--green);color:#fff}
 .btn-ghost{background:transparent;color:var(--ink-60);border:1px solid var(--ink-08)}
 </style>
+  <link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
 
@@ -739,20 +740,20 @@ function exportPDF() {
   <title>Roster — ${outletName} — ${monthName}</title>
   <style>
     *{box-sizing:border-box}
-    body{font-family:'Helvetica Neue',Arial,sans-serif;padding:24px;color:#1A2318;font-size:10px}
+    body{font-family:'Helvetica Neue',Arial,sans-serif;padding:24px;color:#3E362E;font-size:10px}
     h1{font-size:20px;font-weight:700;margin-bottom:4px}
     .sub{color:#666;font-size:11px;margin-bottom:18px}
     table.cal{width:100%;border-collapse:collapse;table-layout:fixed}
-    table.cal th{width:14.28%;padding:6px 4px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:#3D5240;background:#F0F2EC;border:1px solid #D8DCD2}
-    td.cell{border:1px solid #D8DCD2;vertical-align:top;padding:5px;height:120px;width:14.28%;overflow:hidden}
+    table.cal th{width:14.28%;padding:6px 4px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:#865D36;background:#EAE3D9;border:1px solid #D8CFC2}
+    td.cell{border:1px solid #D8CFC2;vertical-align:top;padding:5px;height:120px;width:14.28%;overflow:hidden}
     td.empty{background:#FAFAF8;border-color:#EEE}
     td.closed-cell{background:#FAFAFA}
     td.special{background:#FFFBEB}
-    .dnum{font-weight:700;font-size:11px;margin-bottom:5px;color:#1A2318}
+    .dnum{font-weight:700;font-size:11px;margin-bottom:5px;color:#3E362E}
     .sp{font-size:7px;background:#FEF3C7;color:#92400E;border-radius:3px;padding:1px 4px;vertical-align:middle;letter-spacing:.03em}
     .grp{margin-bottom:5px}
     .glbl{font-size:7.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:2px}
-    .glbl.foh{color:#1E40AF}
+    .glbl.foh{color:#6B4F3A}
     .glbl.boh{color:#92400E}
     .nm{font-size:9px;line-height:1.35;margin-bottom:1px}
     .nm .t{color:#C0392B;font-size:9px;font-weight:700;white-space:nowrap}

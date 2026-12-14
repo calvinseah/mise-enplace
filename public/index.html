@@ -2,257 +2,124 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F0F2EC">
+<meta name="theme-color" content="#EAE3D9">
 <title>Mise</title>
 <style>
-:root {
-  --bg:      #F0F2EC;
-  --green:   #3D5240;
-  --green-l: #C8D5B9;
-  --green-m: #7A9E7E;
-  --card:    #ffffff;
-  --card2:   #E8EDE3;
-  --text:    #1A2318;
-  --muted:   rgba(26,35,24,.5);
-  --font:    'Inter', sans-serif;
-  --font-d:  'DM Serif Display', serif;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; }
-body {
-  font-family: var(--font);
-  background: var(--bg);
-  min-height: 100vh; min-height: 100dvh;
-  display: flex; flex-direction: column;
-}
+:root{ --ink:#3E362E; --accent:#865D36; --surface:#EAE3D9; --ivory:#EDE7DE;
+  --font:'Plus Jakarta Sans',system-ui,sans-serif; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--surface);min-height:100dvh;
+  -webkit-font-smoothing:antialiased;position:relative;display:flex;justify-content:center}
+body::before{content:"";position:fixed;inset:-12%;z-index:-1;filter:blur(10px);pointer-events:none;
+  background:
+   radial-gradient(46% 46% at 10% 12%,rgba(134,93,54,.50),transparent 62%),
+   radial-gradient(42% 42% at 92% 8%,rgba(172,137,104,.52),transparent 62%),
+   radial-gradient(48% 48% at 88% 92%,rgba(147,120,91,.46),transparent 64%),
+   radial-gradient(48% 48% at 12% 94%,rgba(166,144,128,.50),transparent 62%),
+   linear-gradient(135deg,#E7DFD4,#EAE3D9 55%,#EDE7DE);}
 
-/* Header */
-.header {
-  padding: 56px 28px 32px;
-  padding-top: max(56px, calc(env(safe-area-inset-top) + 32px));
-  background: var(--bg);
-}
-.greeting-sub { font-size: 15px; font-weight: 400; color: var(--muted); margin-bottom: 4px; }
-.greeting-main {
-  font-size: 38px; font-weight: 400;
-  font-family: var(--font-d);
-  color: var(--text); line-height: 1.1;
-}
-.greeting-main span { font-style: italic; }
+.wrap{width:100%;max-width:460px;padding:calc(env(safe-area-inset-top) + 36px) 18px max(24px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:12px;min-height:100dvh}
+.top{margin-bottom:2px}
+.greeting-sub{font-size:14px;font-weight:600;color:rgba(62,54,46,.6)}
+.greeting-main{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.greeting-main span{color:var(--accent)}
 
-/* Time pill */
-.time-pill {
-  display: inline-flex; align-items: center; gap: 7px;
-  background: var(--card2); border-radius: 20px;
-  padding: 7px 14px; font-size: 13px; font-weight: 500;
-  color: var(--green); margin-top: 16px;
-}
-.time-pill svg { width: 13px; height: 13px; stroke: var(--green); }
-
-/* Scroll content */
-.content {
-  flex: 1; overflow-y: auto;
-  padding: 8px 20px;
-  padding-bottom: max(32px, env(safe-area-inset-bottom));
-}
-
-/* Menu cards */
-.menu-card {
-  background: var(--card);
-  border-radius: 24px;
-  padding: 20px 22px;
-  margin-bottom: 12px;
-  display: flex; align-items: center;
-  gap: 18px;
-  text-decoration: none;
-  cursor: pointer; border: none; width: 100%;
-  text-align: left;
-  box-shadow: 0 2px 12px rgba(26,35,24,.06), 0 1px 3px rgba(26,35,24,.04);
-  transition: transform .15s, box-shadow .15s;
-  -webkit-user-select: none; user-select: none;
-}
-.menu-card:active { transform: scale(.97); box-shadow: 0 1px 6px rgba(26,35,24,.06); }
-
-.menu-card-primary {
-  background: var(--green);
-  color: #fff;
-}
-.menu-card-primary .card-icon { background: rgba(255,255,255,.15); }
-.menu-card-primary .card-icon svg { stroke: #fff; }
-.menu-card-primary .card-title { color: #fff; }
-.menu-card-primary .card-sub { color: rgba(255,255,255,.6); }
-.menu-card-primary .card-arrow svg { stroke: rgba(255,255,255,.5); }
-
-.card-icon {
-  width: 48px; height: 48px; border-radius: 14px;
-  background: var(--card2);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-.card-icon svg { width: 22px; height: 22px; stroke: var(--green); }
-
-.card-body { flex: 1; }
-.card-title { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -.01em; }
-.card-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-
-.card-arrow { flex-shrink: 0; }
-.card-arrow svg { width: 18px; height: 18px; stroke: var(--muted); }
-
-/* Bottom summary card */
-.summary-card {
-  background: var(--green-l);
-  border-radius: 24px;
-  padding: 20px 22px;
-  margin-top: 4px;
-  margin-bottom: 12px;
-  text-align: center;
-}
-.summary-card p { font-size: 13.5px; color: var(--green); font-weight: 500; line-height: 1.5; }
-.summary-card strong { color: var(--text); }
+/* expanded icon cards — frost on an inner layer so the card clips cleanly on iOS */
+.icard{position:relative;overflow:hidden;border-radius:24px;padding:18px;text-decoration:none;
+  display:flex;flex-direction:column;justify-content:space-between;gap:30px;min-height:150px;
+  background:transparent;border:1px solid rgba(255,255,255,.55);color:var(--txt);
+  box-shadow:0 8px 22px rgba(60,45,30,.10),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .14s;
+  transform:translateZ(0)}
+.icard::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;background:var(--tint);
+  backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}
+.icard:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;min-height:0;justify-content:flex-start}
+.blob{position:absolute;z-index:1;width:130px;height:130px;border-radius:50%;top:-38px;right:-30px;filter:blur(2px)}
+.blob2{position:absolute;z-index:1;width:80px;height:80px;border-radius:50%;bottom:-26px;left:-20px;opacity:.7;filter:blur(2px)}
+.ic{position:relative;z-index:2;width:48px;height:48px;border-radius:15px;background:var(--icbg);
+  border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;flex-shrink:0}
+.ic svg{width:24px;height:24px;color:var(--txt);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.meta{position:relative;z-index:2;display:flex;flex-direction:column;gap:3px}
+.ttl{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:14px;line-height:1.1}
+.sub{font-size:12px;font-weight:600;color:var(--subc)}
+.arw{margin-left:auto;position:relative;z-index:2;font-size:20px;color:var(--subc)}
 </style>
+<link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
+<div class="wrap">
 
-<div class="header">
-  <div style="width:44px;height:44px;background:var(--green);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;box-shadow:0 4px 14px rgba(61,82,64,.25)"><span style="font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;color:#fff;line-height:1">M</span></div>
-  <div class="greeting-sub" id="greetSub">Good morning</div>
-  <div class="greeting-main">Welcome to<br><span>Mise</span></div>
-  <div class="time-pill">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-    </svg>
-    <span id="timePill"></span>
+  <div class="top">
+    <div class="greeting-sub" id="greetSub">Good morning</div>
+    <div class="greeting-main">Welcome to <span>MISE</span></div>
   </div>
-</div>
 
-<div class="content">
-
-  <a href="/clock" class="menu-card menu-card-primary">
-    <div class="card-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-      </svg>
-    </div>
-    <div class="card-body">
-      <div class="card-title">Clock In / Clock Out</div>
-      <div class="card-sub">Record your shift</div>
-    </div>
-    <div class="card-arrow">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-      </svg>
-    </div>
+  <!-- primary -->
+  <a href="/clock" class="icard wide" style="--tint:rgba(134,93,54,.9);--txt:#EDE7DE;--subc:rgba(237,231,222,.7);--icbg:rgba(255,255,255,.18)">
+    <span class="blob" style="background:rgba(255,255,255,.18)"></span>
+    <span class="blob2" style="background:rgba(62,54,46,.25)"></span>
+    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+    <span class="meta"><span class="ttl">Clock In / Out</span><span class="sub">Record your shift</span></span>
+    <span class="arw">›</span>
   </a>
 
-  <a href="/join" class="menu-card">
-    <div class="card-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-        <line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>
-      </svg>
-    </div>
-    <div class="card-body">
-      <div class="card-title">Submit Your Details</div>
-      <div class="card-sub">New staff registration</div>
-    </div>
-    <div class="card-arrow">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-      </svg>
-    </div>
-  </a>
-
-<a href="/leave"
-      style="display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--ink-08);border-radius:16px;padding:18px 20px;text-decoration:none;color:var(--ink);margin-bottom:12px">
-      <div style="width:44px;height:44px;background:#EFF6FF;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </div>
-      <div>
-        <div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px">Leave Application</div>
-        <div style="font-size:12.5px;color:var(--ink-60)">Apply for leave · Check balances</div>
-      </div>
-      <svg style="margin-left:auto;flex-shrink:0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  <div class="grid">
+    <a href="/leave" class="icard" style="--tint:rgba(110,113,73,.28);--txt:#3E362E;--subc:rgba(62,54,46,.6);--icbg:rgba(255,255,255,.45)">
+      <span class="blob" style="background:rgba(110,113,73,.45)"></span>
+      <span class="blob2" style="background:rgba(255,255,255,.3)"></span>
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
+      <span class="meta"><span class="ttl">Leave</span><span class="sub">Apply · balances</span></span>
     </a>
-    <a href="/my-shifts" class="menu-card">
-    <div class="card-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-      </svg>
-    </div>
-    <div class="card-body">
-      <div class="card-title">My Shifts</div>
-      <div class="card-sub">View your hours by NRIC</div>
-    </div>
-    <div class="card-arrow">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-      </svg>
-    </div>
-  </a>
-
-  <a href="/recipes"
-      style="display:flex;align-items:center;gap:16px;background:#2A3B2D;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 20px;text-decoration:none;color:#fff;margin-bottom:12px">
-      <div style="width:44px;height:44px;background:#3D5240;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px">📖</div>
-      <div>
-        <div style="font-size:15px;font-weight:600;margin-bottom:2px">Recipe Book</div>
-        <div style="font-size:12.5px;color:rgba(255,255,255,.5)">View recipes & methods</div>
-      </div>
-      <svg style="margin-left:auto;flex-shrink:0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    <a href="/my-shifts" class="icard" style="--tint:rgba(172,137,104,.28);--txt:#3E362E;--subc:rgba(62,54,46,.6);--icbg:rgba(255,255,255,.45)">
+      <span class="blob" style="background:rgba(166,87,58,.4)"></span>
+      <span class="blob2" style="background:rgba(255,255,255,.3)"></span>
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+      <span class="meta"><span class="ttl">My Shifts</span><span class="sub">Hours by NRIC</span></span>
     </a>
-
-  <a href="/maise"
-      style="display:flex;align-items:center;gap:16px;background:#2A3B2D;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 20px;text-decoration:none;color:#fff;margin-bottom:12px">
-      <div style="width:44px;height:44px;background:#3D5240;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-        <span style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff;font-style:italic">M</span>
-      </div>
-      <div>
-        <div style="font-size:15px;font-weight:600;margin-bottom:2px">Ask MAIse</div>
-        <div style="font-size:12.5px;color:rgba(255,255,255,.5)">AI restaurant assistant</div>
-      </div>
-      <svg style="margin-left:auto;flex-shrink:0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    <a href="/recipes" class="icard" style="--tint:rgba(166,87,58,.26);--txt:#3E362E;--subc:rgba(62,54,46,.6);--icbg:rgba(255,255,255,.45)">
+      <span class="blob" style="background:rgba(166,87,58,.5)"></span>
+      <span class="blob2" style="background:rgba(255,255,255,.3)"></span>
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h8M8 11h8"/></svg></span>
+      <span class="meta"><span class="ttl">Recipes</span><span class="sub">Methods</span></span>
     </a>
-
-  <a href="/dashboard" class="menu-card">
-    <div class="card-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/>
-        <rect width="7" height="7" x="3" y="14" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/>
-      </svg>
-    </div>
-    <div class="card-body">
-      <div class="card-title">Manager Dashboard</div>
-      <div class="card-sub">Attendance · Payslip · Staff</div>
-    </div>
-    <div class="card-arrow">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-      </svg>
-    </div>
-  </a>
-
-  <div class="summary-card">
-    <p><strong>Mise</strong> — Every person, in place.</p>
+    <a href="/join" class="icard" style="--tint:rgba(166,144,128,.3);--txt:#3E362E;--subc:rgba(62,54,46,.6);--icbg:rgba(255,255,255,.45)">
+      <span class="blob" style="background:rgba(134,93,54,.4)"></span>
+      <span class="blob2" style="background:rgba(255,255,255,.3)"></span>
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
+      <span class="meta"><span class="ttl">Submit Details</span><span class="sub">New registration</span></span>
+    </a>
   </div>
+
+  <a href="/maise" class="icard wide" style="--tint:rgba(255,255,255,.4);--txt:#3E362E;--subc:rgba(62,54,46,.6);--icbg:rgba(255,255,255,.45)">
+    <span class="blob" style="background:rgba(134,93,54,.35)"></span>
+    <span class="blob2" style="background:rgba(172,137,104,.4)"></span>
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+    <span class="meta"><span class="ttl">Ask MAIse</span><span class="sub">AI restaurant assistant</span></span>
+    <span class="arw">›</span>
+  </a>
+
+  <a href="/dashboard" class="icard wide" style="--tint:rgba(62,54,46,.82);--txt:#EDE7DE;--subc:rgba(237,231,222,.6);--icbg:rgba(255,255,255,.12)">
+    <span class="blob" style="background:rgba(134,93,54,.5)"></span>
+    <span class="blob2" style="background:rgba(255,255,255,.1)"></span>
+    <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+    <span class="meta"><span class="ttl">Manager Dashboard</span><span class="sub">Attendance · Payslip · Staff</span></span>
+    <span class="arw">›</span>
+  </a>
 
 </div>
 
 <script>
-function tick() {
-  const now = new Date();
-  const h = now.getHours();
-  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-  document.getElementById('greetSub').textContent = greet;
-  const time = now.toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit', hour12: true });
-  const date = now.toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short' });
-  document.getElementById('timePill').textContent = `${time} · ${date}`;
+function tick(){
+  const h=new Date().getHours();
+  document.getElementById('greetSub').textContent = h<12?'Good morning':h<17?'Good afternoon':'Good evening';
 }
-tick(); setInterval(tick, 15000);
+tick(); setInterval(tick,60000);
 </script>
 <script src="/announce.js"></script>
 </body>

@@ -8,10 +8,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Mise — Users</title>
 <style>
-:root{--ink:#1A2318;--accent:#3D5240;--surface:#F0F2EC;--ink-60:rgba(26,35,24,.60);--ink-30:rgba(26,35,24,.30);--ink-08:rgba(26,35,24,.08);--ink-04:rgba(26,35,24,.04);--accent-10:rgba(61,82,64,.10);--white:#ffffff;--card-radius:16px;--card-shadow:0 2px 12px rgba(26,35,24,.06),0 1px 3px rgba(26,35,24,.04);--font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;--danger:#C0392B;--success:#2E6B3E;--warn:#B7791F;}
+:root{--ink:#3E362E;--accent:#865D36;--surface:#EAE3D9;--ink-60:rgba(62,54,46,.60);--ink-30:rgba(62,54,46,.30);--ink-08:rgba(62,54,46,.08);--ink-04:rgba(62,54,46,.04);--accent-10:rgba(134,93,54,.10);--white:#ffffff;--card-radius:16px;--card-shadow:0 2px 12px rgba(62,54,46,.06),0 1px 3px rgba(62,54,46,.04);--font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;--danger:#C0392B;--success:#2E6B3E;--warn:#B7791F;}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:#F0F2EC;color:var(--ink);display:flex;min-height:100vh;font-size:13px}
-.sidebar{width:216px;background:#1A2318;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+body{font-family:var(--font);background:#EAE3D9;color:var(--ink);display:flex;min-height:100vh;font-size:13px}
+.sidebar{width:216px;background:#3E362E;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 .sb-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
 .sb-logo-row{display:flex;align-items:center;gap:9px}
 .sb-icon{width:28px;height:28px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -44,12 +44,12 @@ tbody td{padding:11px 14px;border-bottom:1px solid var(--ink-04);vertical-align:
 tbody tr:hover td{background:var(--surface)}
 tbody tr:last-child td{border-bottom:none}
 .role-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600}
-.role-admin{background:rgba(61,82,64,.1);color:var(--accent)}
-.role-manager{background:rgba(26,35,24,.06);color:var(--ink-60)}
-.outlet-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:5px;font-size:11px;background:#E8EDE3;color:var(--accent);margin:1px}
+.role-admin{background:rgba(134,93,54,.1);color:var(--accent)}
+.role-manager{background:rgba(62,54,46,.06);color:var(--ink-60)}
+.outlet-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:5px;font-size:11px;background:#EDE7DE;color:var(--accent);margin:1px}
 .status-dot{display:inline-flex;align-items:center;gap:5px;font-size:12px}
 .actions{display:flex;gap:4px}
-.overlay{display:none;position:fixed;inset:0;background:rgba(26,35,24,.4);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(62,54,46,.4);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
 .overlay.open{display:flex}
 .modal{background:var(--white);border-radius:14px;width:90%;max-width:480px;box-shadow:0 20px 40px rgba(0,0,0,.15);padding:24px;max-height:90vh;overflow-y:auto}
 .modal-title{font-size:17px;font-weight:400;font-family:var(--font-display);color:var(--ink);margin-bottom:20px}
@@ -80,7 +80,7 @@ tbody tr:last-child td{border-bottom:none}
   .sidebar.mob-open{display:flex;transform:translateX(0)}
   .mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:399}
   .mob-overlay.open{display:block}
-  .mob-topbar{display:flex;align-items:center;gap:12px;background:#1A2318;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));flex-shrink:0;position:sticky;top:0;z-index:10}
+  .mob-topbar{display:flex;align-items:center;gap:12px;background:#3E362E;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));flex-shrink:0;position:sticky;top:0;z-index:10}
   .mob-hamburger{width:38px;height:38px;background:rgba(255,255,255,.08);border:none;border-radius:9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex-shrink:0}
   .mob-hamburger span{display:block;width:18px;height:1.5px;background:#fff;border-radius:2px}
   .mob-brand{display:flex;align-items:center;gap:9px;text-decoration:none;flex:1}
@@ -110,6 +110,7 @@ tbody tr:last-child td{border-bottom:none}
   .tab{white-space:nowrap;padding:7px 12px;font-size:12px}
 }
 </style>
+  <link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
 <aside class="sidebar">

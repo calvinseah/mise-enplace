@@ -8,20 +8,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Mise — Sign in</title>
 <style>
-:root{--bg:#F0F2EC;--green:#3D5240;--green-l:#C8D5B9;--card:#fff;--card2:#E8EDE3;--text:#1A2318;--muted:rgba(26,35,24,.55);--danger:#C0392B;--font:'Inter',sans-serif;--font-d:'DM Serif Display',serif;}
+:root{--bg:#EAE3D9;--green:#865D36;--green-l:#E7D9C8;--card:#fff;--card2:#EDE7DE;--text:#3E362E;--muted:rgba(62,54,46,.55);--danger:#C0392B;--font:'Inter',sans-serif;--font-d:'DM Serif Display',serif;}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{background:var(--card);border-radius:20px;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(26,35,24,.09),0 1px 4px rgba(26,35,24,.05)}
+.card{background:var(--card);border-radius:20px;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(62,54,46,.09),0 1px 4px rgba(62,54,46,.05)}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
 .brand-icon{width:40px;height:40px;background:var(--green);border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .brand-icon span{font-family:var(--font-d);font-size:22px;color:#fff;line-height:1;font-style:italic}
 .brand-name{font-size:22px;font-weight:400;font-family:var(--font-d);color:var(--text)}
 .brand-sub{font-size:12px;color:var(--muted);margin-top:1px}
-.divider{height:1px;background:rgba(26,35,24,.08);margin-bottom:26px}
+.divider{height:1px;background:rgba(62,54,46,.08);margin-bottom:26px}
 .fg{margin-bottom:16px}
 .fg label{display:block;font-size:11.5px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
 .fg input{width:100%;height:48px;background:var(--card2);border:none;border-radius:12px;padding:0 14px;font-size:15px;font-family:var(--font);color:var(--text);outline:none;transition:box-shadow .15s}
-.fg input:focus{box-shadow:0 0 0 3px rgba(61,82,64,.18)}
+.fg input:focus{box-shadow:0 0 0 3px rgba(134,93,54,.18)}
 .pw-wrap{position:relative}
 .pw-wrap input{padding-right:44px}
 .eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);display:flex;align-items:center;transition:color .12s}
@@ -37,6 +37,7 @@ body{font-family:var(--font);background:var(--bg);min-height:100vh;display:flex;
 .back a{color:var(--green);text-decoration:none;font-weight:500}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
+  <link rel="stylesheet" href="/mise-theme.css">
 </head>
 <body>
 <div class="card">
