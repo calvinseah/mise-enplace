@@ -145,7 +145,7 @@ router.post('/clock-in', async (req, res) => {
         if (BLOCK_WHEN_TOO_FAR) {
           const dStr = geo.distance >= 1000 ? (geo.distance/1000).toFixed(1)+'km' : geo.distance+'m';
           return res.status(403).json({ error: 'too_far',
-            message: `You're about ${dStr} from the outlet (allowed ${geo.radius}m). Move closer and try again.` });
+            message: `You're about ${dStr} from the outlet. Move closer and try again.` });
         }
       }
     }
@@ -226,7 +226,7 @@ router.post('/clock-out', async (req, res) => {
       } else if (!geo.within && BLOCK_WHEN_TOO_FAR) {
         const dStr = geo.distance >= 1000 ? (geo.distance/1000).toFixed(1)+'km' : geo.distance+'m';
         return res.status(403).json({ error: 'too_far',
-          message: `You're about ${dStr} from the outlet (allowed ${geo.radius}m). Move closer and try again.` });
+          message: `You're about ${dStr} from the outlet. Move closer and try again.` });
       }
     }
     const now = clockOutTime ? new Date(clockOutTime) : new Date();
