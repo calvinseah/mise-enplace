@@ -724,7 +724,7 @@ async function doAction(override){
 }
 
 function closeGeoBlock(){ const e=document.getElementById('geoBlockOv'); if(e) e.remove(); }
-function showGeoBlock(kind, message, hadOverride){
+function showGeoBlock(kind, message){
   closeGeoBlock();
   const steps = kind==='location_required' ? `<div style="background:#F7F5EF;border-radius:12px;padding:12px 14px;font-size:12px;color:#555;line-height:1.55;margin-top:12px;text-align:left"><b>How to turn location on</b><br>• <b>iPhone:</b> Settings → Privacy &amp; Security → Location Services → On, then Settings → your browser → Location → While Using.<br>• <b>In the browser bar:</b> tap the <b>aA</b> or lock icon → Location → Allow, then reload.<br>• <b>Android:</b> Settings → Location → On, and allow location for your browser.</div>` : '';
   const ov=document.createElement('div');
@@ -734,26 +734,13 @@ function showGeoBlock(kind, message, hadOverride){
     <div style="font-size:34px">📍</div>
     <div style="font-weight:700;font-size:17px;margin:6px 0 4px">${kind==='too_far'?'Too far from the outlet':'Location needed'}</div>
     <div style="font-size:13px;color:#666;line-height:1.5">${message||''}</div>
-    ${hadOverride?'<div style="font-size:12px;color:#C0392B;margin-top:8px">Override not accepted — check the manager username and password.</div>':''}
     ${steps}
     <button id="gbRetry" style="width:100%;margin-top:14px;padding:12px;border:none;border-radius:12px;background:#2E6B3E;color:#fff;font-weight:700;font-size:14px;cursor:pointer">Try again</button>
-    <button id="gbToggle" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ddd;border-radius:12px;background:#fff;color:#333;font-weight:600;font-size:13px;cursor:pointer">Manager override</button>
-    <div id="gbForm" style="display:none;margin-top:10px;text-align:left">
-      <input id="gbUser" placeholder="Manager username" autocomplete="off" autocapitalize="off" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-bottom:8px;font-size:14px;box-sizing:border-box">
-      <input id="gbPw" type="password" placeholder="Password" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:14px;box-sizing:border-box">
-      <button id="gbConfirm" style="width:100%;margin-top:10px;padding:12px;border:none;border-radius:12px;background:#C4552D;color:#fff;font-weight:700;font-size:14px;cursor:pointer">Confirm override</button>
-    </div>
     <button id="gbCancel" style="width:100%;margin-top:8px;padding:10px;border:none;background:none;color:#999;font-size:13px;cursor:pointer">Cancel</button>
   </div>`;
   document.body.appendChild(ov);
   document.getElementById('gbRetry').onclick=()=>{ closeGeoBlock(); doAction(); };
-  document.getElementById('gbToggle').onclick=()=>{ document.getElementById('gbForm').style.display='block'; };
   document.getElementById('gbCancel').onclick=closeGeoBlock;
-  document.getElementById('gbConfirm').onclick=()=>{
-    const u=document.getElementById('gbUser').value.trim(), pw=document.getElementById('gbPw').value;
-    if(!u||!pw) return;
-    closeGeoBlock(); doAction({user:u, pw:pw});
-  };
 }
 
 function showErr(m){ document.getElementById('errText').textContent=m; document.getElementById('errMsg').style.display='flex'; }

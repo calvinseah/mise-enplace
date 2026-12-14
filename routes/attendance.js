@@ -126,17 +126,6 @@ function geoCheck(req, outletId, lat, lng) {
   return { within: dist <= o.radius_m, distance: dist, radius: o.radius_m };
 }
 
-// Verify a manager/admin login supplied at the terminal to override a geo block.
-async function verifyOverride(body){
-  const u = (body && body.overrideUser || '').trim();
-  const pw = body && body.overridePassword;
-  if(!u || !pw) return { ok:false };
-  const row = db.get(`SELECT * FROM users WHERE lower(trim(username))=lower(trim(?)) AND is_active=1`, [u]);
-  if(!row || (row.role!=='admin' && row.role!=='manager')) return { ok:false };
-  const match = await bcrypt.compare(String(pw), row.password);
-  return match ? { ok:true, username: row.username } : { ok:false };
-}
-
 router.post('/clock-in', async (req, res) => {
   const { staffId, outletId, lat, lng } = req.body;
   if (!staffId) return res.status(400).json({ error: 'staffId required' });
@@ -144,28 +133,19 @@ router.post('/clock-in', async (req, res) => {
     const active = db.get(`SELECT id FROM attendance WHERE staff_id=? AND clock_out IS NULL`, [staffId]);
     if (active) return res.status(400).json({ error: 'Already clocked in' });
     const geo = geoCheck(req, outletId, lat, lng);
-    // Hard geofence: block off-site (BLOCK_WHEN_TOO_FAR) and missing GPS (REQUIRE_LOCATION),
-    // each overridable by a manager login supplied at the terminal.
+    // Hard geofence: block off-site (BLOCK_WHEN_TOO_FAR) and missing GPS (REQUIRE_LOCATION).
     let geoFlagged = 0; let overrideNote = null;
     if (geo) {
       if (geo.noLocation) {
         geoFlagged = 1;
-        if (REQUIRE_LOCATION) {
-          const ov = await verifyOverride(req.body);
-          if (!ov.ok) return res.status(403).json({ error: 'location_required',
-            message: 'Location Services are off or blocked for this phone. Turn on location to clock in — or ask a manager to override.' });
-          overrideNote = 'Clock-in override (no GPS) by ' + ov.username;
-        }
+        if (REQUIRE_LOCATION) return res.status(403).json({ error: 'location_required',
+          message: 'Location Services are off or blocked for this phone. Turn on location to clock in.' });
       } else if (!geo.within) {
         geoFlagged = 1;
         if (BLOCK_WHEN_TOO_FAR) {
-          const ov = await verifyOverride(req.body);
-          if (!ov.ok) {
-            const dStr = geo.distance >= 1000 ? (geo.distance/1000).toFixed(1)+'km' : geo.distance+'m';
-            return res.status(403).json({ error: 'too_far',
-              message: `You're about ${dStr} from the outlet (allowed ${geo.radius}m). Move closer — or ask a manager to override.` });
-          }
-          overrideNote = 'Clock-in override (off-site '+geo.distance+'m) by ' + ov.username;
+          const dStr = geo.distance >= 1000 ? (geo.distance/1000).toFixed(1)+'km' : geo.distance+'m';
+          return res.status(403).json({ error: 'too_far',
+            message: `You're about ${dStr} from the outlet (allowed ${geo.radius}m). Move closer and try again.` });
         }
       }
     }
@@ -237,24 +217,16 @@ router.post('/clock-out', async (req, res) => {
     }
     if (!record) return res.status(400).json({ error: 'No active clock-in found' });
     const geo = geoCheck(req, record.outlet_id, lat, lng);
-    // Same hard policy on clock-out, with manager override.
+    // Same hard policy on clock-out.
     let coNote = null;
     if (geo) {
       if (geo.noLocation) {
-        if (REQUIRE_LOCATION) {
-          const ov = await verifyOverride(req.body);
-          if (!ov.ok) return res.status(403).json({ error: 'location_required',
-            message: 'Location Services are off or blocked for this phone. Turn on location to clock out — or ask a manager to override.' });
-          coNote = 'Clock-out override (no GPS) by ' + ov.username;
-        }
+        if (REQUIRE_LOCATION) return res.status(403).json({ error: 'location_required',
+          message: 'Location Services are off or blocked for this phone. Turn on location to clock out.' });
       } else if (!geo.within && BLOCK_WHEN_TOO_FAR) {
-        const ov = await verifyOverride(req.body);
-        if (!ov.ok) {
-          const dStr = geo.distance >= 1000 ? (geo.distance/1000).toFixed(1)+'km' : geo.distance+'m';
-          return res.status(403).json({ error: 'too_far',
-            message: `You're about ${dStr} from the outlet (allowed ${geo.radius}m). Move closer — or ask a manager to override.` });
-        }
-        coNote = 'Clock-out override (off-site '+geo.distance+'m) by ' + ov.username;
+        const dStr = geo.distance >= 1000 ? (geo.distance/1000).toFixed(1)+'km' : geo.distance+'m';
+        return res.status(403).json({ error: 'too_far',
+          message: `You're about ${dStr} from the outlet (allowed ${geo.radius}m). Move closer and try again.` });
       }
     }
     const now = clockOutTime ? new Date(clockOutTime) : new Date();
