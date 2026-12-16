@@ -99,6 +99,28 @@ span[style*="DM Serif"]{font-family:var(--font) !important; font-weight:800 !imp
   letter-spacing:.03em;
 }
 
+/* ---- handwritten MISE logo ----
+   The script logo replaces the old "M" tile and the "MISE" lettering beside it.
+   The word stays in the page for screen readers. It takes the text colour. */
+.sb-icon, .mob-icon, .tb-icon, .brand-icon, .topbar-icon, .ps-head-icon, .header > .icon{display:none !important}
+.sb-name, .mob-name, .tb-name, .brand-name, .topbar-name, .ps-head-name, .header > .icon + .brand{
+  font-size:0 !important; line-height:0 !important; flex:none;
+  width:calc(var(--logo-h) * 2.555); height:var(--logo-h); --logo-h:30px;
+  background:currentColor; -webkit-mask:url(/mise-logo.svg) center/contain no-repeat;mask:url(/mise-logo.svg) center/contain no-repeat;
+}
+.tb-name, .header > .icon + .brand{--logo-h:28px}
+.sb-name{--logo-h:44px; color:#EAE3D9}
+.sb-addr{margin-top:9px !important}
+.brand-name{--logo-h:64px; color:#865D36}
+.brand-name + .brand-sub{margin-top:10px}
+.header > .icon + .brand{margin-right:auto}
+/* pages with their own title keep a small tile with the m mark */
+.m-mark span, span[style*="DM Serif"], .welcome-icon, .maise-header-icon span, #maise-btn .m-label{font-size:0 !important; line-height:0 !important}
+.m-mark span, span[style*="DM Serif"], .maise-header-icon span, #maise-btn .m-label, .welcome-icon::before{
+  content:""; display:block; width:72%; aspect-ratio:1.320;
+  background:#fff; -webkit-mask:url(/mise-mark.svg) center/contain no-repeat;mask:url(/mise-mark.svg) center/contain no-repeat;
+}
+
 /* ---- primary action buttons → tinted frosted glass (full frost) ---- */
 .btn-primary, .btn-in, .action-btn.btn-in{
   background:rgba(255,255,255,.5);
