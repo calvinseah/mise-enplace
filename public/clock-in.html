@@ -8,7 +8,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#3E362E">
-<title>Mise — Clock In</title>
+<title>Clock In · MISE Punch</title>
+<meta name="apple-mobile-web-app-title" content="Punch">
 <style>
 :root{
   --ink:#3E362E;--accent:#6366F1;--surface:#F8FAFC;
@@ -99,7 +100,7 @@ select:disabled{opacity:.45;cursor:not-allowed}
 .manager-bar a:hover{color:var(--ink)}
 .manager-bar a svg{width:12px;height:12px}
 </style>
-  <script src="/mise-loader.js"></script>
+  <script src="/mise-loader.js" data-app="Punch"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
@@ -109,12 +110,7 @@ select:disabled{opacity:.45;cursor:not-allowed}
 <body>
 
 <div class="topbar">
-  <div class="topbar-brand">
-    <div class="topbar-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 11h1a3 3 0 0 1 0 6h-1"/><path d="M9 12v6"/><path d="M13 12v6"/><path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.44.5-3 .5"/><path d="M3 7.5V17a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V7.5"/><path d="M5 7.5c0-1.5.5-3 3.5-3s3 2 5 2 2.5-2 4-2"/></svg>
-    </div>
-    <div class="topbar-name">Mise</div>
-  </div>
+  <div class="punch light" role="img" aria-label="MISE Punch"><i></i><b>Punch</b></div>
   <div class="topbar-time">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
     <span id="topTime"></span>

@@ -8,7 +8,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#EAE3D9">
-<title>Mise — Clock In / Out</title>
+<title>Clock In / Out · MISE Punch</title>
+<meta name="apple-mobile-web-app-title" content="Punch">
 <style>
 :root {
   --bg: #EAE3D9; --green: #865D36; --green-l: rgba(134,93,54,.14); --green-m: #AC8968;
@@ -223,7 +224,7 @@ select,#staffSearch,#nricInput{background:rgba(255,255,255,.5)!important;border:
 .status-chip{display:inline-flex}
 .err-msg{justify-content:center}
 </style>
-  <script src="/mise-loader.js"></script>
+  <script src="/mise-loader.js" data-app="Punch"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
@@ -238,7 +239,7 @@ select,#staffSearch,#nricInput{background:rgba(255,255,255,.5)!important;border:
       <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
     </svg>
   </a>
-  <div style="display:flex;align-items:center;gap:8px"><div style="width:26px;height:26px;background:var(--green);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:'DM Serif Display',serif;font-size:15px;color:#fff;line-height:1">M</span></div><div class="header-title">Clock In / Out</div></div>
+  <div class="punch" role="img" aria-label="MISE Punch"><i></i><b>Punch</b></div>
   <div class="header-time" id="topTime"></div>
 </div>
 

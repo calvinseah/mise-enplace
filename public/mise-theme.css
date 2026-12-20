@@ -9,6 +9,7 @@
 @font-face{font-family:'Plus Jakarta Sans';font-weight:600;font-style:normal;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-style:normal;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-style:normal;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-style:italic;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-wght-italic.woff2) format('woff2')}
 @font-face{font-family:'DM Serif Display';font-weight:400;font-style:normal;font-display:swap;src:url(/fonts/dm-serif-display-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Serif Display';font-weight:400;font-style:italic;font-display:swap;src:url(/fonts/dm-serif-display-latin-400-italic.woff2) format('woff2')}
 
@@ -114,6 +115,13 @@ span[style*="DM Serif"]{font-family:var(--font) !important; font-weight:800 !imp
 .brand-name{--logo-h:64px; color:#865D36}
 .brand-name + .brand-sub{margin-top:10px}
 .header > .icon + .brand{margin-right:auto}
+/* MISE Punch: the staff side. The m mark stands in for "MISE"; --m is its height. */
+.punch{--m:30px;display:flex;align-items:center;gap:calc(var(--m) * .26);flex:none}
+.punch i{display:block;height:var(--m);width:calc(var(--m) * 1.32);background:#865D36;
+  -webkit-mask:url(/mise-mark.svg) center/contain no-repeat;mask:url(/mise-mark.svg) center/contain no-repeat}
+.punch b{font-weight:800;font-style:italic;font-size:calc(var(--m) * .74);line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.punch.light i{background:#EAE3D9}
+.punch.light b{color:#fff}
 /* pages with their own title keep a small tile with the m mark */
 .m-mark span, span[style*="DM Serif"], .welcome-icon, .maise-header-icon span, #maise-btn .m-label{font-size:0 !important; line-height:0 !important}
 .m-mark span, span[style*="DM Serif"], .maise-header-icon span, #maise-btn .m-label, .welcome-icon::before{

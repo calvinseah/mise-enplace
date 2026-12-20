@@ -1,0 +1,81 @@
+/* MISE Think look for the Punch manager pages. Loaded after mise-theme.css.
+   It changes how pages look only. think.js adds the top bar and module bar on computers. */
+body.t-think::before{
+  inset:0;filter:none;
+  background:
+    radial-gradient(40% 50% at 12% 18%,#F4ECE1 0%,rgba(244,236,225,0) 70%),
+    radial-gradient(38% 55% at 88% 30%,#7A5534 0%,rgba(122,85,52,0) 72%),
+    radial-gradient(45% 45% at 70% 96%,#3E362E 0%,rgba(62,54,46,0) 70%),
+    radial-gradient(40% 40% at 20% 88%,#AC8968 0%,rgba(172,137,104,0) 70%),
+    repeating-linear-gradient(90deg,#C9B39A 0 46px,#BFA78C 46px 50px),#CDBBA6
+}
+.t-top,.t-mods{display:none}
+
+@media (min-width:900px){
+  body.t-think{flex-wrap:wrap;align-items:flex-start;gap:0 !important;padding:14px 20px 120px !important;margin:0 !important;box-sizing:border-box}
+  .t-glass{
+    background:rgba(250,246,240,.42);border:1px solid rgba(255,255,255,.62);
+    -webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 24px 60px rgba(62,54,46,.16)
+  }
+  /* top bar */
+  .t-top{
+    display:flex;flex:0 0 100%;position:sticky;top:14px;z-index:40;box-sizing:border-box;
+    min-height:60px;border-radius:999px;padding:8px 10px 8px 20px;align-items:center;gap:14px;margin-bottom:18px
+  }
+  .t-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#3E362E}
+  .t-brand i{display:block;width:40px;height:30px;background:#3E362E;-webkit-mask:url(/mise-mark.svg) center/contain no-repeat;mask:url(/mise-mark.svg) center/contain no-repeat}
+  .t-brand b{font-size:12px;font-weight:700;letter-spacing:.14em;color:#5E4B3C}
+  .t-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .t-right button{
+    height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.85);cursor:pointer;
+    background:rgba(255,255,255,.6) !important;color:#3E362E !important;font-size:13px !important;font-weight:700;display:inline-flex !important;align-items:center;gap:7px;white-space:nowrap;margin:0 !important;width:auto !important
+  }
+  .t-right button svg{width:15px;height:15px}
+  .t-right .sb-logout{background:#3E362E !important;color:#EAE3D9 !important;border-color:#3E362E}
+  /* the old sidebar becomes the glass rail */
+  body.t-think .sidebar{
+    background:rgba(250,246,240,.42) !important;border:1px solid rgba(255,255,255,.62);
+    -webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 24px 60px rgba(62,54,46,.16);
+    width:64px !important;flex:0 0 64px !important;height:auto !important;overflow:visible !important;
+    position:sticky !important;top:96px;z-index:30;border-radius:999px;padding:10px 0;margin:30px 18px 0 0 !important;align-self:flex-start
+  }
+  body.t-think .sidebar .sb-logo,body.t-think .sidebar .sb-footer,body.t-think .sidebar > button{display:none !important}
+  body.t-think .sb-nav{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 !important;overflow:visible}
+  body.t-think .sb-nav a{
+    position:relative;width:44px !important;height:44px;padding:0 !important;margin:0 !important;border-radius:999px !important;
+    display:flex;align-items:center;justify-content:center;color:#3E362E !important;background:transparent !important;font-size:0 !important;gap:0 !important
+  }
+  body.t-think .sb-nav a svg{width:20px !important;height:20px !important;margin:0 !important;stroke:currentColor !important;opacity:1 !important}
+  body.t-think .sb-nav a:hover{background:rgba(255,255,255,.6) !important}
+  body.t-think .sb-nav a.active{background:#3E362E !important;color:#fff !important;box-shadow:0 6px 14px rgba(62,54,46,.35)}
+  body.t-think .sb-nav a::after{
+    content:attr(data-label);position:absolute;left:54px;top:50%;transform:translateY(-50%);z-index:31;white-space:nowrap;pointer-events:none;
+    padding:5px 10px;border-radius:9px;background:#3E362E;color:#fff;font-size:12px;font-weight:600;opacity:0;transition:opacity .12s;
+    box-shadow:0 6px 16px rgba(62,54,46,.25);text-transform:none;letter-spacing:0
+  }
+  body.t-think .sb-nav a:hover::after,body.t-think .sb-nav a:focus-visible::after{opacity:1}
+  /* main panel */
+  body.t-think .main{
+    flex:1 1 0 !important;min-width:0;margin:0 !important;border-radius:32px;padding:28px clamp(16px,3vw,32px) 32px !important;overflow:visible !important;
+    background:rgba(250,246,240,.42);border:1px solid rgba(255,255,255,.62);
+    -webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 24px 60px rgba(62,54,46,.16)
+  }
+  body.t-think .page-title{font-size:30px !important;font-weight:800 !important;letter-spacing:-.02em !important}
+  /* module bar */
+  .t-mods{
+    display:flex;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;
+    border-radius:999px;padding:6px;gap:2px;align-items:center;background:rgba(250,246,240,.72)
+  }
+  .t-mods a,.t-mods span{min-width:92px;height:48px;padding:0 16px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#3E362E;text-decoration:none;white-space:nowrap}
+  .t-mods a:hover{background:rgba(255,255,255,.6)}
+  .t-mods a.on{background:#fff;box-shadow:0 6px 16px rgba(62,54,46,.18)}
+  .t-mods span{color:rgba(62,54,46,.45);cursor:default}
+  .t-mods .t-plus{min-width:48px;width:48px;padding:0;margin-left:6px;background:#fff;box-shadow:0 6px 16px rgba(62,54,46,.2)}
+  .t-mods .t-plus svg{width:20px;height:20px;fill:none;stroke:#3E362E;stroke-width:2.2;stroke-linecap:round}
+}
+@media (prefers-reduced-transparency:reduce){
+  .t-glass,body.t-think .sidebar,body.t-think .main{background:rgba(250,246,240,.95) !important}
+}
