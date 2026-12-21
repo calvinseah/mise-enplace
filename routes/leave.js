@@ -169,6 +169,23 @@ router.post('/apply', (req, res) => {
     const days = getWorkingDays(start_date, end_date);
     if (days <= 0) return res.status(400).json({ error: 'No working days in selected range' });
 
+    // One application per day: refuse dates that overlap leave this staff member already has
+    // pending or approved (declined and cancelled applications don't count).
+    if (end_date < start_date) return res.status(400).json({ error: 'The end date is before the start date.' });
+    const clash = db.get(
+      `SELECT leave_type, start_date, end_date, status FROM leave_applications
+        WHERE staff_id=? AND status IN ('pending','approved') AND start_date<=? AND end_date>=?
+        ORDER BY start_date LIMIT 1`,
+      [staffId, end_date, start_date]
+    );
+    if (clash) {
+      const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' });
+      const when = clash.start_date === clash.end_date ? fmt(clash.start_date) : fmt(clash.start_date) + ' to ' + fmt(clash.end_date);
+      return res.status(409).json({
+        error: `You already have ${clash.leave_type} ${clash.status === 'approved' ? 'approved' : 'waiting for approval'} on ${when}. Pick dates that don't overlap, or ask your manager to change that application.`
+      });
+    }
+
     // Advance-notice rule: Annual Leave and Childcare Leave must be applied at
     // least 21 days (3 weeks) ahead of the leave start date. All other types
     // (childcare, medical, hospitalisation, compassionate, off-in-lieu, etc.) are exempt.
