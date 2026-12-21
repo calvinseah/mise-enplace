@@ -43,7 +43,7 @@ a{color:var(--ink)}
 .pill.on{background:var(--ink);color:#FAF6F0;border:0;font-weight:700}
 .hero{border-radius:30px;padding:10px}
 .hero .card{border-radius:22px;padding:18px}
-.lab{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.lab{margin:0;font-size:13px;font-weight:700;color:var(--mut)}
 .big{margin:6px 0 0;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.03em}
 .sub{margin:6px 0 0;font-size:13px;color:var(--mut)}
 .dots{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
@@ -85,6 +85,19 @@ a{color:var(--ink)}
 .item p{margin:0;font-size:13px;line-height:1.45;color:rgba(62,54,46,.78)}
 .acts{display:flex;gap:8px}.acts .btn{flex:1}
 .warn{margin:0;font-size:12.5px;font-weight:600;color:#9E2F22;background:rgba(176,52,44,.08);border-radius:12px;padding:8px 10px}
+.week{display:flex;gap:6px}
+.week button{flex:1;min-width:0;height:62px;border-radius:18px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.week button b{font-size:17px;font-weight:800}.week button span{font-size:11px;font-weight:700;color:var(--mut)}
+.week button.on{background:var(--ink);border-color:var(--ink);color:#FAF6F0}.week button.on span{color:rgba(250,246,240,.7)}
+.week button.today:not(.on){border-color:rgba(62,54,46,.45)}
+.wknav{display:flex;align-items:center;gap:8px}
+.wknav b{flex:1;text-align:center;font-size:14px;font-weight:800}
+.wknav button{width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center}
+.og{border-radius:22px;padding:6px 14px 4px}
+.og h3{margin:8px 0 2px;font-size:13px;font-weight:800;color:var(--mut)}
+.tag.late{color:#9E2F22;background:rgba(176,52,44,.1)}.tag.in{color:#2E6B45;background:rgba(46,125,79,.12)}
+.month{border-radius:22px;padding:14px 16px;display:flex;gap:14px;align-items:center}
+.month div{flex:1}.month b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}.month span{font-size:12px;font-weight:600;color:var(--mut)}
 .empty{text-align:center;padding:22px 12px;font-size:13.5px;color:var(--mut);border-radius:20px}
 .wide{height:50px;border-radius:999px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid rgba(255,255,255,.65)}
 nav.tabs{position:fixed;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));bottom:calc(16px + env(safe-area-inset-bottom));height:68px;border-radius:999px;padding:6px;display:flex;gap:4px;z-index:5}
@@ -132,6 +145,7 @@ nav.tabs .badge{top:4px;right:calc(50% - 22px)}
         <div class="card"><b id="shifts">0</b><span>Shifts today</span></div>
       </div>
     </div>
+    <div class="month card" id="monthCard" hidden><div><span>Hours this month</span><b id="mHrs">—</b></div><div><span>Labour cost this month</span><b id="mCost">—</b></div></div>
     <div class="sh"><h2>Needs you</h2><a href="#inbox" id="allN">All</a></div>
     <div class="list" id="needs"></div>
     <div class="sh"><h2>On shift now</h2><a href="#shift" id="seeAll">See all</a></div>
@@ -143,6 +157,15 @@ nav.tabs .badge{top:4px;right:calc(50% - 22px)}
     <div class="vh"><a class="back glass" href="#home" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E362E" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>Inbox</h1><span class="n" id="inboxN"></span></div>
     <div class="seg glass" role="tablist" id="seg"></div>
     <div class="list" id="inboxList"></div>
+  </section>
+
+  <!-- ROSTER -->
+  <section id="v-roster" class="list" style="gap:12px" hidden>
+    <div class="vh"><a class="back glass" href="#home" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E362E" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>Roster</h1><span class="n" id="rosterN"></span></div>
+    <div class="wknav"><button id="wkPrev" aria-label="Previous week"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E362E" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button><b id="wkLabel"></b><button id="wkNext" aria-label="Next week"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E362E" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button></div>
+    <div class="week" id="week" role="group" aria-label="Day"></div>
+    <div class="list" id="rosterList"></div>
+    <a class="wide glass" href="/roster">Open full roster to make changes</a>
   </section>
 
   <!-- ON SHIFT -->
@@ -158,8 +181,7 @@ nav.tabs .badge{top:4px;right:calc(50% - 22px)}
   <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a href="#inbox" data-v="inbox"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v7H2v-7z"/></svg>Inbox<span class="badge" id="tabN"></span></a>
   <a href="#shift" data-v="shift"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>On shift</a>
-  <a href="/roster"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Roster</a>
-  <a href="/payroll-summary" id="payTab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Payroll</a>
+  <a href="#roster" data-v="roster"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Roster</a>
 </nav>
 
 <div class="menu" id="menu"><div class="card">
@@ -167,6 +189,7 @@ nav.tabs .badge{top:4px;right:calc(50% - 22px)}
   <a href="/staff">Staff</a>
   <a href="/leave-admin">Leave</a>
   <a href="/applications">Staff details</a>
+  <a href="/payroll-summary" id="payLink">Payroll (best on a computer)</a>
   <button id="logout" style="color:#9E2F22">Log out</button>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -187,7 +210,7 @@ const getJ = async u => { const r = await fetch(u, {credentials:'same-origin'});
 const send = async (u, m, b) => { const r = await fetch(u, {method:m, headers:{'Content-Type':'application/json'}, credentials:'same-origin', body: JSON.stringify(b||{})}); let d = {}; try { d = await r.json(); } catch(e){} if (!r.ok || d.error) throw new Error(d.error || 'Something went wrong'); return d; };
 let tt; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('show'), 2600); };
 
-const S = { me:null, outlets:[], outlet:'', records:[], missed:[], apps:[], leave:[], leaveOther:[], roster:{}, bal:{}, tab:'all' };
+const S = { me:null, outlets:[], outlet:'', records:[], missed:[], apps:[], leave:[], leaveOther:[], roster:{}, bal:{}, tab:'all', month:null, day:null };
 
 const ICON = {
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="#8A5A12" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -214,7 +237,51 @@ async function load(){
     if (S.roster[ym]) continue;
     try { S.roster[ym] = await getJ('/api/roster/schedule?year=' + ym.slice(0,4) + '&month=' + (+ym.slice(5,7))); } catch(e) { S.roster[ym] = []; }
   }
+  // month so far (admins only: managers can't see full-timers' cost)
+  if (me && me.role === 'admin') {
+    try { const mr = await getJ('/api/attendance/records?from=' + today.slice(0,8) + '01&to=' + today);
+      const f = mr.filter(inOutlet); S.month = { h: f.reduce((s,r)=>s+(r.clock_out ? (r.total_hours||0) : (Date.now() - new Date(r.clock_in))/36e5),0), c: f.reduce((s,r)=>s+(r.total_cost||0),0) }; } catch(e) {}
+  }
   render();
+}
+async function rosterMonth(ym){
+  if (S.roster[ym]) return S.roster[ym];
+  try { S.roster[ym] = await getJ('/api/roster/schedule?year=' + ym.slice(0,4) + '&month=' + (+ym.slice(5,7))); } catch(e) { S.roster[ym] = []; }
+  return S.roster[ym];
+}
+const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n*864e5).toISOString().slice(0,10);
+function weekOf(d){ const wd = (new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7; const mon = addDays(d, -wd); return [...Array(7)].map((_,i) => addDays(mon, i)); }
+let rosterBusy = false;
+async function renderRoster(){
+  const today = sgDate(new Date().toISOString());
+  if (!S.day) S.day = today;
+  const days = weekOf(S.day);
+  const months = [...new Set(days.map(d => d.slice(0,7)))];
+  if (months.some(m => !S.roster[m])) { if (rosterBusy) return; rosterBusy = true; $('rosterList').innerHTML = '<div class="empty card">Loading the roster…</div>'; await Promise.all(months.map(rosterMonth)); rosterBusy = false; }
+  const all = months.flatMap(m => S.roster[m] || []).filter(r => !r.removed);
+  const on = d => all.filter(r => r.year === +d.slice(0,4) && r.month === +d.slice(5,7) && r.day === +d.slice(8,10) && (!S.outlet || String(r.outlet_id) === String(S.outlet)));
+  const f = (d, o) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-SG', Object.assign({ timeZone:'UTC' }, o));
+  $('wkLabel').textContent = f(days[0], {day:'numeric', month:'short'}) + ' – ' + f(days[6], {day:'numeric', month:'short'});
+  $('week').innerHTML = days.map(d => '<button data-day="' + d + '" class="' + (d === S.day ? 'on ' : '') + (d === today ? 'today' : '') + '" aria-pressed="' + (d === S.day) + '"><span>' + f(d, {weekday:'short'}) + '</span><b>' + +d.slice(8,10) + '</b><span>' + on(d).length + '</span></button>').join('');
+  const rows = on(S.day).sort((a,b) => String(a.start_time||'').localeCompare(String(b.start_time||'')));
+  $('rosterN').textContent = rows.length + ' rostered';
+  if (!rows.length) { $('rosterList').innerHTML = '<div class="empty card">No one is rostered ' + (S.day === today ? 'today' : 'on ' + f(S.day, {weekday:'long', day:'numeric', month:'short'})) + '.</div>'; return; }
+  const nowHM = sgTime(new Date().toISOString());
+  const groups = {};
+  rows.forEach(r => { const k = r.outlet_id || 0; (groups[k] = groups[k] || []).push(r); });
+  $('rosterList').innerHTML = Object.keys(groups).map(k => {
+    const name = (S.outlets.find(o => String(o.id) === String(k)) || {}).name || 'Outlet';
+    return '<div class="og card"><h3>' + esc(name) + ' · ' + groups[k].length + '</h3>' + groups[k].map(r => {
+      let tag = '';
+      if (S.day === today) {
+        const rec = S.records.find(x => x.staff_id === r.staff_id);
+        if (rec) tag = '<span class="tag in">' + (rec.clock_out ? 'Done' : 'In') + '</span>';
+        else if (r.start_time && String(r.start_time).slice(0,5) < nowHM) tag = '<span class="tag late">Not in yet</span>';
+      }
+      const t = r.start_time ? String(r.start_time).slice(0,5) + (r.end_time ? '–' + String(r.end_time).slice(0,5) : '') : (r.shift_label || '');
+      return '<div class="p"><span class="av" style="background:' + tint(r.staff_name) + '">' + esc(initials(r.staff_name)) + '</span><span class="tx"><b>' + esc(r.staff_name) + '</b><span>' + esc(t) + (r.role ? ' · ' + esc(r.role) : (r.role_group ? ' · ' + ({foh:'Front of house',boh:'Kitchen'}[r.role_group] || esc(r.role_group)) : '')) + '</span></span>' + tag + '</div>';
+    }).join('') + '</div>';
+  }).join('');
 }
 function rosterEnd(m){
   const d = sgDate(m.clock_in), rows = S.roster[d.slice(0,7)] || [];
@@ -242,10 +309,14 @@ function items(){
 // ---- render
 function render(){
   const v = (location.hash || '#home').slice(1);
-  ['home','inbox','shift'].forEach(x => $('v-' + x).hidden = x !== (['home','inbox','shift'].includes(v) ? v : 'home'));
+  const VIEWS = ['home','inbox','shift','roster'];
+  ['home','inbox','shift','roster'].forEach(x => $('v-' + x).hidden = x !== (VIEWS.includes(v) ? v : 'home'));
+  if (v === 'roster') renderRoster();
   document.querySelectorAll('nav.tabs a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === v || (v === '' && a.dataset.v === 'home')));
   const admin = S.me && S.me.role === 'admin';
-  $('payTab').hidden = !admin;
+  $('payLink').hidden = !admin;
+  $('monthCard').hidden = !admin || !S.month;
+  if (S.month) { $('mHrs').textContent = S.month.h.toFixed(1); $('mCost').textContent = money(S.month.c); }
   $('meBtn').textContent = initials(S.me && (S.me.name || S.me.username) || 'M');
 
   // outlets
@@ -331,6 +402,9 @@ async function clockOut(id, iso, name){
 document.addEventListener('click', async e => {
   const o = e.target.closest('[data-o]'); if (o) { S.outlet = o.dataset.o; render(); return; }
   const t = e.target.closest('[data-t]'); if (t) { S.tab = t.dataset.t; render(); return; }
+  const dy = e.target.closest('[data-day]'); if (dy) { S.day = dy.dataset.day; renderRoster(); return; }
+  if (e.target.closest('#wkPrev')) { S.day = addDays(S.day, -7); renderRoster(); return; }
+  if (e.target.closest('#wkNext')) { S.day = addDays(S.day, 7); renderRoster(); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const id = +b.dataset.id, act = b.dataset.act;
   try {
