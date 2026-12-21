@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3E362E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MISE Punch</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/mise-loader.js" data-app="Punch"></script>
+<style>
+@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:600;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
+:root{--ink:#3E362E;--mut:rgba(62,54,46,.7);--line:rgba(62,54,46,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:#E4D7C4 url(/think-bg.jpg?v=japandi1) center/cover fixed no-repeat;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--ink)}
+.wrap{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.40),rgba(255,255,255,.16));-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 18px 40px rgba(62,54,46,.14)}
+.card{background:linear-gradient(170deg,rgba(255,255,255,.76),rgba(255,255,255,.54));border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(62,54,46,.08)}
+.chip{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.85)}
+.top{border-radius:999px;height:60px;padding:0 8px 0 16px;display:flex;align-items:center;gap:8px}
+.logo{display:block;width:64px;height:40px;background:var(--ink);-webkit-mask:url(/mise-punch.svg) left center/contain no-repeat;mask:url(/mise-punch.svg) left center/contain no-repeat}
+.ib{position:relative;width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.5)}
+.ib svg{width:19px;height:19px}
+.badge{position:absolute;top:6px;right:5px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#B0342C;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center}
+.me{width:44px;height:44px;border-radius:999px;border:0;background:var(--ink);color:#FAF6F0;font-size:13px;font-weight:800}
+.hello p{margin:0;font-size:13px;font-weight:600;color:var(--mut)}
+.hello h1{margin:2px 0 0;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.vh{display:flex;align-items:center;gap:10px;padding:0 2px}
+.vh h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.vh .n{margin-left:auto;font-size:13px;font-weight:700;color:var(--mut)}
+.back{width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 2px 2px;margin:0 -16px;padding-left:18px;padding-right:18px}
+.chips::-webkit-scrollbar{display:none}
+.pill{flex:none;height:38px;padding:0 15px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}
+.pill.on{background:var(--ink);color:#FAF6F0;border:0;font-weight:700}
+.hero{border-radius:30px;padding:10px}
+.hero .card{border-radius:22px;padding:18px}
+.lab{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.big{margin:6px 0 0;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.sub{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.dots{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.dot{height:30px;padding:0 11px;border-radius:99px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700}
+.dot i{width:8px;height:8px;border-radius:99px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.two .card{border-radius:18px;padding:14px}
+.two b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.two span{font-size:12px;font-weight:600;color:var(--mut)}
+.sh{display:flex;align-items:baseline;justify-content:space-between;padding:4px 6px 0}
+.sh h2{margin:0;font-size:17px;font-weight:800}
+.sh a{font-size:13px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{border-radius:20px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px}
+.ic{width:40px;height:40px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center}
+.ic svg{width:18px;height:18px}
+.tx{flex:1;min-width:0}
+.tx b{display:block;font-size:14px}
+.tx span{display:block;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:#FAF6F0;font-size:13.5px;font-weight:700;flex:none}
+.btn.soft{background:rgba(255,255,255,.55);color:var(--ink);border:1px solid rgba(255,255,255,.9)}
+.btn.no{background:rgba(255,255,255,.55);color:#9E2F22;border:1px solid rgba(255,255,255,.9)}
+.btn:disabled{opacity:.5}
+.people{border-radius:20px;padding:4px 14px}
+.p{display:flex;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--line)}
+.p:last-child{border-bottom:0}
+.av{width:38px;height:38px;border-radius:99px;flex:none;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.t{font-size:14px;font-weight:800;white-space:nowrap}
+.tag{font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.tag.brk{color:#8A5A12;background:rgba(183,121,31,.14)}
+.seg{border-radius:999px;padding:5px;display:flex;gap:4px}
+.seg button{flex:1;height:38px;border-radius:999px;border:0;background:transparent;font-size:12.5px;font-weight:700;white-space:nowrap}
+.seg button.on{background:var(--ink);color:#FAF6F0}
+.item{border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.kind{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px}
+.k-clock{color:#8A5A12;background:rgba(183,121,31,.15)}.k-leave{color:#2E6B45;background:rgba(46,125,79,.14)}.k-app{color:var(--ink);background:rgba(62,54,46,.1)}.k-geo{color:#9E2F22;background:rgba(176,52,44,.1)}
+.ihead{display:flex;align-items:center;gap:8px}.ihead .when{margin-left:auto;font-size:12px;color:var(--mut)}
+.item h3{margin:0;font-size:16px;font-weight:800}
+.item p{margin:0;font-size:13px;line-height:1.45;color:rgba(62,54,46,.78)}
+.acts{display:flex;gap:8px}.acts .btn{flex:1}
+.warn{margin:0;font-size:12.5px;font-weight:600;color:#9E2F22;background:rgba(176,52,44,.08);border-radius:12px;padding:8px 10px}
+.empty{text-align:center;padding:22px 12px;font-size:13.5px;color:var(--mut);border-radius:20px}
+.wide{height:50px;border-radius:999px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid rgba(255,255,255,.65)}
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));bottom:calc(16px + env(safe-area-inset-bottom));height:68px;border-radius:999px;padding:6px;display:flex;gap:4px;z-index:5}
+nav.tabs a{flex:1;border-radius:999px;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:var(--ink);position:relative}
+nav.tabs a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a.on{background:var(--ink);color:#FAF6F0}
+nav.tabs .badge{top:4px;right:calc(50% - 22px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:var(--ink);color:#FAF6F0;font-size:13px;font-weight:700;padding:11px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90%}
+.toast.show{opacity:1}
+.menu{position:fixed;inset:0;z-index:8;display:none;align-items:flex-start;justify-content:flex-end;padding:max(80px,calc(env(safe-area-inset-top) + 70px)) 16px 0;background:rgba(62,54,46,.12)}
+.menu.show{display:flex}
+.menu .card{border-radius:20px;padding:6px;min-width:220px;display:flex;flex-direction:column}
+.menu a,.menu button{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:14px;font-size:14px;font-weight:700;text-decoration:none;border:0;background:none;text-align:left}
+.menu a:active,.menu button:active{background:rgba(62,54,46,.06)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top glass">
+    <a href="#home" aria-label="MISE Punch home"><i class="logo"></i></a>
+    <span style="flex:1"></span>
+    <a class="ib" href="#inbox" aria-label="Inbox"><svg viewBox="0 0 24 24" fill="none" stroke="#3E362E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge" id="bellN"></span></a>
+    <button class="me" id="meBtn" aria-label="Account menu">·</button>
+  </header>
+
+  <div class="chips" id="outlets" role="group" aria-label="Outlet"></div>
+
+  <!-- HOME -->
+  <section id="v-home" class="list" style="gap:14px">
+    <div class="hello"><p id="today"></p><h1 id="greet">Hello</h1></div>
+    <div class="hero glass">
+      <div class="card">
+        <p class="lab">Labour cost today</p>
+        <p class="big" id="cost">—</p>
+        <p class="sub" id="costNote">Finished shifts so far</p>
+        <div class="dots">
+          <span class="dot chip"><i style="background:#2E7D4F"></i><span id="nOn">0 on shift</span></span>
+          <span class="dot chip"><i style="background:#B7791F"></i><span id="nBrk">0 on break</span></span>
+          <span class="dot chip"><i style="background:#B0342C"></i><span id="nFlag">0 flagged</span></span>
+        </div>
+      </div>
+      <div class="two">
+        <div class="card"><b id="hrs">0</b><span>Hours today</span></div>
+        <div class="card"><b id="shifts">0</b><span>Shifts today</span></div>
+      </div>
+    </div>
+    <div class="sh"><h2>Needs you</h2><a href="#inbox" id="allN">All</a></div>
+    <div class="list" id="needs"></div>
+    <div class="sh"><h2>On shift now</h2><a href="#shift" id="seeAll">See all</a></div>
+    <div class="people card" id="onShort"></div>
+  </section>
+
+  <!-- INBOX -->
+  <section id="v-inbox" class="list" style="gap:12px" hidden>
+    <div class="vh"><a class="back glass" href="#home" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E362E" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>Inbox</h1><span class="n" id="inboxN"></span></div>
+    <div class="seg glass" role="tablist" id="seg"></div>
+    <div class="list" id="inboxList"></div>
+  </section>
+
+  <!-- ON SHIFT -->
+  <section id="v-shift" class="list" style="gap:12px" hidden>
+    <div class="vh"><a class="back glass" href="#home" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E362E" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>On shift now</h1><span class="n" id="shiftN"></span></div>
+    <div class="list" id="flagList"></div>
+    <div class="people card" id="onAll"></div>
+    <a class="wide glass" href="/dashboard?full=1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E362E" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add a shift by hand</a>
+  </section>
+</div>
+
+<nav class="tabs glass" aria-label="Punch">
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#inbox" data-v="inbox"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v7H2v-7z"/></svg>Inbox<span class="badge" id="tabN"></span></a>
+  <a href="#shift" data-v="shift"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>On shift</a>
+  <a href="/roster"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Roster</a>
+  <a href="/payroll-summary" id="payTab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Payroll</a>
+</nav>
+
+<div class="menu" id="menu"><div class="card">
+  <a href="/dashboard?full=1">Full dashboard</a>
+  <a href="/staff">Staff</a>
+  <a href="/leave-admin">Leave</a>
+  <a href="/applications">Staff details</a>
+  <button id="logout" style="color:#9E2F22">Log out</button>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $ = s => document.getElementById(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ['#B0342C','#1F4E79','#2F6F5E','#C8553D','#865D36','#4A4C44','#6E7149','#A6573A'];
+const tint = s => COLORS[[...String(s||'')].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];
+const initials = n => (n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const sgDate = iso => new Date(new Date(iso).getTime() + 8*3600e3).toISOString().slice(0,10);
+const sgTime = iso => new Date(iso).toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Singapore'});
+const dayFmt = d => new Date(d + 'T00:00:00+08:00').toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Singapore'});
+const dur = ms => { const m = Math.max(0, Math.floor(ms/60000)); return Math.floor(m/60) + 'h ' + String(m%60).padStart(2,'0') + 'm'; };
+const money = n => '$' + Number(n||0).toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2});
+const getJ = async u => { const r = await fetch(u, {credentials:'same-origin'}); if (r.status === 401) { location.href = '/login?next=/m'; throw 0; } if (!r.ok) throw new Error(u); return r.json(); };
+const send = async (u, m, b) => { const r = await fetch(u, {method:m, headers:{'Content-Type':'application/json'}, credentials:'same-origin', body: JSON.stringify(b||{})}); let d = {}; try { d = await r.json(); } catch(e){} if (!r.ok || d.error) throw new Error(d.error || 'Something went wrong'); return d; };
+let tt; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('show'), 2600); };
+
+const S = { me:null, outlets:[], outlet:'', records:[], missed:[], apps:[], leave:[], leaveOther:[], roster:{}, bal:{}, tab:'all' };
+
+const ICON = {
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="#8A5A12" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  leave:'<svg viewBox="0 0 24 24" fill="none" stroke="#2E6B45" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+  app:'<svg viewBox="0 0 24 24" fill="none" stroke="#3E362E" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M19 8v6M22 11h-6"/></svg>',
+  geo:'<svg viewBox="0 0 24 24" fill="none" stroke="#9E2F22" stroke-width="1.9" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+};
+
+// ---- data
+async function load(){
+  const today = sgDate(new Date().toISOString());
+  const [me, outlets, records, missed, apps, leave, leaveOk] = await Promise.all([
+    getJ('/api/me').catch(()=>({})), getJ('/api/staff/outlets/list').catch(()=>[]),
+    getJ('/api/attendance/records?from=' + today + '&to=' + today).catch(()=>[]),
+    getJ('/api/attendance/missed-clockout').catch(()=>[]),
+    getJ('/api/applications?status=pending').catch(()=>[]),
+    getJ('/api/leave/applications?status=pending').catch(()=>[]),
+    getJ('/api/leave/applications?status=approved&year=' + today.slice(0,4)).catch(()=>[])
+  ]);
+  Object.assign(S, { me, outlets, records, missed: missed.filter(m => Date.now() - new Date(m.clock_in) > 13*3600e3), apps, leave, leaveOther: leaveOk });
+  // rostered finish times for missed clock-outs
+  const months = [...new Set(S.missed.map(m => sgDate(m.clock_in).slice(0,7)))];
+  for (const ym of months) {
+    if (S.roster[ym]) continue;
+    try { S.roster[ym] = await getJ('/api/roster/schedule?year=' + ym.slice(0,4) + '&month=' + (+ym.slice(5,7))); } catch(e) { S.roster[ym] = []; }
+  }
+  render();
+}
+function rosterEnd(m){
+  const d = sgDate(m.clock_in), rows = S.roster[d.slice(0,7)] || [];
+  const r = rows.find(x => x.staff_id === m.staff_id && +x.day === +d.slice(8,10) && !x.removed && x.end_time);
+  return r ? String(r.end_time).slice(0,5) : null;
+}
+// a clock-out time on the shift's own day (next day if it falls before the clock-in)
+function outAt(clockIn, hhmm){
+  const d = sgDate(clockIn); let t = new Date(d + 'T' + hhmm + ':00+08:00');
+  if (t <= new Date(clockIn)) t = new Date(t.getTime() + 86400e3);
+  return t.toISOString();
+}
+const outletName = () => S.outlet ? ((S.outlets.find(o => String(o.id) === String(S.outlet)) || {}).name || '') : '';
+const inOutlet = r => !S.outlet || String(r.outlet_id) === String(S.outlet) || (r.outlet_name && r.outlet_name === outletName() && r.outlet_id == null);
+
+function items(){
+  const on = outletName();
+  const L = [];
+  S.missed.filter(m => !on || m.outlet_name === on).forEach(m => L.push({ k:'clock', id:m.id, m }));
+  S.leave.forEach(a => L.push({ k:'leave', id:a.id, a }));
+  S.apps.forEach(a => L.push({ k:'app', id:a.id, a }));
+  return L;
+}
+
+// ---- render
+function render(){
+  const v = (location.hash || '#home').slice(1);
+  ['home','inbox','shift'].forEach(x => $('v-' + x).hidden = x !== (['home','inbox','shift'].includes(v) ? v : 'home'));
+  document.querySelectorAll('nav.tabs a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === v || (v === '' && a.dataset.v === 'home')));
+  const admin = S.me && S.me.role === 'admin';
+  $('payTab').hidden = !admin;
+  $('meBtn').textContent = initials(S.me && (S.me.name || S.me.username) || 'M');
+
+  // outlets
+  $('outlets').innerHTML = [{id:'', name:'All outlets'}].concat(S.outlets).map(o => '<button class="pill ' + (String(o.id) === String(S.outlet) ? 'on' : 'chip') + '" data-o="' + esc(o.id) + '">' + esc(o.name) + '</button>').join('');
+
+  const recs = S.records.filter(inOutlet);
+  const open = recs.filter(r => !r.clock_out);
+  const flagged = open.filter(r => r.geo_flagged);
+  const brk = open.filter(r => r.break_started);
+  const it = items(); const n = it.length;
+  ['bellN','tabN'].forEach(id => { $(id).textContent = n; $(id).style.display = n ? 'flex' : 'none'; });
+
+  // home
+  const hr = +new Date().toLocaleString('en-SG',{hour:'numeric',hour12:false,timeZone:'Asia/Singapore'});
+  const first = S.me && (S.me.name || S.me.username || '').split(' ')[0];
+  $('greet').textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + (first ? ', ' + first : '');
+  $('today').textContent = dayFmt(sgDate(new Date().toISOString())) + (S.outlet ? ' · ' + outletName() : '');
+  $('cost').textContent = money(recs.reduce((s,r)=>s+(r.total_cost||0),0));
+  const hidden = recs.some(r => r.total_cost == null && r.clock_out);
+  $('costNote').textContent = 'Finished shifts so far' + (hidden ? ' · full-timers not shown' : '');
+  $('nOn').textContent = open.length + ' on shift'; $('nBrk').textContent = brk.length + ' on break'; $('nFlag').textContent = flagged.length + ' flagged';
+  const liveH = recs.reduce((s,r)=> s + (r.clock_out ? (r.total_hours||0) : (Date.now() - new Date(r.clock_in))/36e5), 0);
+  $('hrs').textContent = liveH.toFixed(1); $('shifts').textContent = recs.length;
+  $('allN').textContent = n ? 'All ' + n : '';
+  $('needs').innerHTML = n ? it.slice(0,3).map(rowHTML).join('') : '<div class="empty card">Nothing waiting. All clear.</div>';
+  $('seeAll').textContent = open.length > 3 ? 'See all ' + open.length : (open.length ? 'See all' : '');
+  $('onShort').innerHTML = open.length ? open.slice(0,3).map(personHTML).join('') : '<div class="empty">No one is clocked in right now.</div>';
+
+  // inbox
+  const cnt = { all:n, clock:it.filter(x=>x.k==='clock').length, leave:it.filter(x=>x.k==='leave').length, app:it.filter(x=>x.k==='app').length };
+  $('inboxN').textContent = n ? n + ' waiting' : '';
+  $('seg').innerHTML = [['all','All'],['clock','Clock'],['leave','Leave'],['app','Details']].map(([k,l]) => '<button role="tab" aria-selected="' + (S.tab===k) + '" class="' + (S.tab===k?'on':'') + '" data-t="' + k + '">' + l + ' ' + cnt[k] + '</button>').join('');
+  const shown = it.filter(x => S.tab === 'all' || x.k === S.tab);
+  $('inboxList').innerHTML = shown.length ? shown.map(itemHTML).join('') : '<div class="empty card">Nothing here.</div>';
+  shown.filter(x => x.k === 'leave' && S.bal[x.a.staff_id] === undefined).forEach(x => loadBal(x.a.staff_id));
+
+  // on shift
+  $('shiftN').textContent = open.length + ' staff';
+  $('flagList').innerHTML = flagged.map(flagHTML).join('');
+  const rest = open.filter(r => !r.geo_flagged);
+  $('onAll').innerHTML = rest.length ? rest.map(personHTML).join('') : '<div class="empty">' + (flagged.length ? 'No one else is clocked in.' : 'No one is clocked in right now.') + '</div>';
+}
+
+function rowHTML(x){
+  if (x.k === 'clock') { const m = x.m; return '<div class="row card"><span class="ic" style="background:rgba(183,121,31,.16)">' + ICON.clock + '</span><span class="tx"><b>Missed clock-out</b><span>' + esc(m.staff_name) + ' · ' + esc(m.outlet_name||'') + ' · ' + dayFmt(sgDate(m.clock_in)) + '</span></span><a class="btn" style="display:flex;align-items:center;text-decoration:none" href="#inbox">Fix</a></div>'; }
+  if (x.k === 'leave') { const a = x.a; return '<div class="row card"><span class="ic" style="background:rgba(46,125,79,.14)">' + ICON.leave + '</span><span class="tx"><b>' + esc(a.leave_type || 'Leave') + ' · ' + esc(a.days) + ' day' + (a.days == 1 ? '' : 's') + '</b><span>' + esc(a.staff_name) + ' · ' + range(a) + '</span></span><button class="btn" data-act="leave-ok" data-id="' + a.id + '">Approve</button></div>'; }
+  const a = x.a; return '<div class="row card"><span class="ic" style="background:rgba(62,54,46,.1)">' + ICON.app + '</span><span class="tx"><b>New staff details</b><span>' + esc(a.name) + ' · ' + ago(a.submitted_at) + '</span></span><a class="btn soft" style="display:flex;align-items:center;text-decoration:none" href="/applications">Review</a></div>';
+}
+function itemHTML(x){
+  if (x.k === 'clock') {
+    const m = x.m, end = rosterEnd(m);
+    return '<article class="item card"><div class="ihead"><span class="kind k-clock">Missed clock-out</span><span class="when">' + dayFmt(sgDate(m.clock_in)) + '</span></div><h3>' + esc(m.staff_name) + (m.outlet_name ? ' · ' + esc(m.outlet_name) : '') + '</h3><p>Clocked in at ' + sgTime(m.clock_in) + ' and never clocked out.' + (end ? ' Rostered to finish at ' + end + '.' : ' No roster for that day.') + '</p><div class="acts">' + (end ? '<button class="btn" data-act="out" data-id="' + m.id + '" data-at="' + end + '">Set out at ' + end + '</button><button class="btn soft" data-act="out-ask" data-id="' + m.id + '" style="flex:none">Other time</button>' : '<button class="btn" data-act="out-ask" data-id="' + m.id + '">Set clock-out time</button>') + '</div></article>';
+  }
+  if (x.k === 'leave') {
+    const a = x.a, b = S.bal[a.staff_id], left = b && b.find && b.find(e => e.leave_type === a.leave_type);
+    const also = overlaps(a);
+    return '<article class="item card"><div class="ihead"><span class="kind k-leave">' + esc(a.leave_type || 'Leave') + '</span><span class="when">' + esc(a.days) + ' day' + (a.days == 1 ? '' : 's') + '</span></div><h3>' + esc(a.staff_name) + (a.role ? ' · ' + esc(a.role) : '') + '</h3><p>' + range(a) + '.' + (left ? ' ' + Math.max(0, left.remaining) + ' day' + (left.remaining == 1 ? '' : 's') + ' left before this.' : '') + (also.length ? ' Also off then: ' + also.map(esc).join(', ') + '.' : '') + (a.reason ? '<br>“' + esc(a.reason) + '”' : '') + '</p><div class="acts"><button class="btn" data-act="leave-ok" data-id="' + a.id + '">Approve</button><button class="btn no" data-act="leave-no" data-id="' + a.id + '">Decline</button></div></article>';
+  }
+  const a = x.a;
+  return '<article class="item card" style="flex-direction:row;align-items:center;gap:12px"><span class="av" style="background:' + tint(a.name) + '">' + esc(initials(a.name)) + '</span><span class="tx"><b style="font-size:15px">' + esc(a.name) + '</b><span>New staff details · ' + ago(a.submitted_at) + '</span></span><a class="btn soft" style="display:flex;align-items:center;text-decoration:none" href="/applications">Review</a></article>';
+}
+function personHTML(r){
+  const right = r.break_started ? '<span class="tag brk">Break ' + dur(Date.now() - new Date(r.break_started)).replace(/^0h /,'') + '</span>' : '<span class="t">' + dur(Date.now() - new Date(r.clock_in)) + '</span>';
+  return '<div class="p"><span class="av" style="background:' + tint(r.staff_name) + '">' + esc(initials(r.staff_name)) + '</span><span class="tx"><b>' + esc(r.staff_name) + '</b><span>' + esc(r.outlet_name || '') + ' · since ' + sgTime(r.clock_in) + '</span></span>' + right + '<button class="btn soft" style="height:36px;padding:0 12px;font-size:12px" data-act="out-now" data-id="' + r.id + '" aria-label="Clock out ' + esc(r.staff_name) + '">Out</button></div>';
+}
+function flagHTML(r){
+  const d = r.geo_distance_m ? Math.round(r.geo_distance_m) : null;
+  return '<article class="item card" style="border-color:rgba(176,52,44,.35)"><div style="display:flex;align-items:center;gap:12px"><span class="av" style="background:' + tint(r.staff_name) + '">' + esc(initials(r.staff_name)) + '</span><span class="tx"><b style="font-size:15px">' + esc(r.staff_name) + '</b><span>' + esc(r.outlet_name||'') + ' · since ' + sgTime(r.clock_in) + '</span></span><span class="t">' + dur(Date.now() - new Date(r.clock_in)) + '</span></div><p class="warn">Clocked in ' + (d ? 'about ' + (d >= 1000 ? (d/1000).toFixed(1) + ' km' : d + ' m') + ' ' : '') + 'away from the outlet. Check with them.</p><div class="acts"><button class="btn soft" data-act="geo-ok" data-id="' + r.id + '">It\'s fine</button><button class="btn soft" data-act="out-now" data-id="' + r.id + '">Clock out</button></div></article>';
+}
+function range(a){ return dayFmt(a.start_date) + (a.end_date && a.end_date !== a.start_date ? ' – ' + dayFmt(a.end_date) : ''); }
+function ago(t){ const h = Math.round((Date.now() - new Date(t))/36e5); return h < 1 ? 'just now' : h < 24 ? h + 'h ago' : Math.round(h/24) + 'd ago'; }
+function overlaps(a){
+  const s = a.start_date, e = a.end_date || a.start_date;
+  return [...new Set(S.leaveOther.concat(S.leave).filter(o => o.id !== a.id && o.staff_id !== a.staff_id && o.start_date <= e && (o.end_date || o.start_date) >= s).map(o => o.staff_name))].slice(0,3);
+}
+async function loadBal(id){ S.bal[id] = null; try { S.bal[id] = await getJ('/api/leave/balances?staffId=' + id); } catch(e) { S.bal[id] = []; } render(); }
+
+// ---- actions
+async function clockOut(id, iso, name){
+  await send('/api/attendance/clock-out', 'POST', { attendanceId: id, breakMinutes: 0, clockOutTime: iso });
+  toast((name || 'Shift') + ' clocked out');
+}
+document.addEventListener('click', async e => {
+  const o = e.target.closest('[data-o]'); if (o) { S.outlet = o.dataset.o; render(); return; }
+  const t = e.target.closest('[data-t]'); if (t) { S.tab = t.dataset.t; render(); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = +b.dataset.id, act = b.dataset.act;
+  try {
+    b.disabled = true;
+    if (act === 'out' || act === 'out-ask') {
+      const m = S.missed.find(x => x.id === id); let hhmm = b.dataset.at;
+      if (act === 'out-ask') { hhmm = prompt('Clock ' + m.staff_name + ' out at what time? (HH:MM, 24-hour)', rosterEnd(m) || ''); if (hhmm === null) return; hhmm = hhmm.trim(); }
+      if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(hhmm)) { toast('Use a time like 22:30'); return; }
+      await clockOut(id, outAt(m.clock_in, hhmm.padStart(5,'0')), m.staff_name);
+    } else if (act === 'out-now') {
+      const r = S.records.find(x => x.id === id); const now = sgTime(new Date().toISOString());
+      const hhmm = prompt('Clock ' + r.staff_name + ' out at what time? (HH:MM, 24-hour)', now); if (hhmm === null) return;
+      if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(hhmm.trim())) { toast('Use a time like 22:30'); return; }
+      await clockOut(id, outAt(r.clock_in, hhmm.trim().padStart(5,'0')), r.staff_name);
+    } else if (act === 'geo-ok') {
+      await send('/api/attendance/records/' + id + '/geo-ok', 'POST'); toast('Marked as fine');
+    } else if (act === 'leave-ok' || act === 'leave-no') {
+      let reject_reason = null;
+      if (act === 'leave-no') { reject_reason = prompt('Reason for declining (optional):', ''); if (reject_reason === null) return; }
+      await send('/api/leave/' + id + '/review', 'PUT', { status: act === 'leave-ok' ? 'approved' : 'rejected', reject_reason });
+      toast(act === 'leave-ok' ? 'Leave approved' : 'Leave declined');
+    }
+    await load();
+  } catch(err) { if (err) toast(err.message || 'Something went wrong'); }
+  finally { b.disabled = false; }
+});
+$('meBtn').onclick = () => $('menu').classList.add('show');
+$('menu').onclick = e => { if (e.target === $('menu')) $('menu').classList.remove('show'); };
+$('logout').onclick = async () => { try { await fetch('/api/auth/logout', {method:'POST', credentials:'same-origin'}); } catch(e){} location.href = '/login'; };
+window.addEventListener('hashchange', () => { render(); scrollTo(0,0); });
+setInterval(render, 30000);           // timers
+setInterval(() => load().catch(()=>{}), 90000); // fresh data
+load().catch(()=>{});
+})();
+</script>
+</body>
+</html>

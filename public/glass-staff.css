@@ -1,0 +1,62 @@
+/* MISE Punch staff screens in liquid glass (home + clock in/out). Loaded last. */
+html body:not(.t-phonehost){background:#E4D7C4 url(/think-bg.jpg?v=japandi1) center/cover fixed no-repeat !important}
+html body:not(.t-phonehost)::before{display:none !important}
+
+/* ---------- staff home ---------- */
+body.gs-home .wrap{
+  margin:calc(env(safe-area-inset-top) + 12px) 12px max(14px,env(safe-area-inset-bottom));
+  min-height:0;padding:22px 14px 14px;border-radius:36px;align-self:flex-start;
+  background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 45%,rgba(255,255,255,.22));
+  -webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 30px 80px rgba(62,54,46,.20),0 6px 18px rgba(62,54,46,.10)}
+body.gs-home .top{padding:0 6px}
+body.gs-home .grid{flex:none}
+body.gs-home .grid .icard{min-height:150px}
+body.gs-home .icard{
+  --tint:linear-gradient(170deg,rgba(255,255,255,.72),rgba(255,255,255,.48)) !important;
+  --txt:#3E362E !important;--subc:rgba(62,54,46,.66) !important;--icbg:rgba(255,255,255,.6) !important;
+  border:1px solid rgba(255,255,255,.9);border-radius:26px;
+  box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(62,54,46,.08)}
+body.gs-home a.icard[href="/clock"]{
+  --tint:#3E362E !important;--txt:#FAF6F0 !important;--subc:rgba(250,246,240,.72) !important;--icbg:rgba(255,255,255,.14) !important;
+  border-color:rgba(62,54,46,.9);box-shadow:0 14px 30px rgba(62,54,46,.28)}
+body.gs-home a.icard[href="/clock"] .ic{border-color:rgba(255,255,255,.22)}
+
+/* ---------- clock in / out ---------- */
+body.gs-clock .header{
+  margin:calc(env(safe-area-inset-top) + 12px) 12px 10px;padding:8px 16px 8px 8px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.40),rgba(255,255,255,.16)) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 18px 40px rgba(62,54,46,.14)}
+body.gs-clock .back-btn{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9)}
+body.gs-clock .header-time{font-weight:700;color:rgba(62,54,46,.72)}
+body.gs-clock .content{
+  margin:0 12px max(14px,env(safe-area-inset-bottom));padding:20px 16px;border-radius:34px;
+  background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 45%,rgba(255,255,255,.22));
+  -webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 30px 80px rgba(62,54,46,.20)}
+body.gs-clock .card:not(#mainCard),body.gs-clock .confirm-card{
+  background:linear-gradient(170deg,rgba(255,255,255,.74),rgba(255,255,255,.5));
+  border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(62,54,46,.08);border-radius:24px}
+body.gs-clock select,body.gs-clock #staffSearch,body.gs-clock #nricInput{
+  background:rgba(255,255,255,.72) !important;border:1px solid rgba(62,54,46,.12) !important;border-radius:16px !important;
+  box-shadow:inset 0 1px 2px rgba(62,54,46,.06)}
+body.gs-clock select:focus,body.gs-clock #staffSearch:focus,body.gs-clock #nricInput:focus{border-color:rgba(62,54,46,.35) !important;box-shadow:0 0 0 4px rgba(134,93,54,.14) !important;outline:none}
+body.gs-clock .btn-in{
+  background:#3E362E;color:#FAF6F0;border:1.5px solid rgba(62,54,46,.9);
+  box-shadow:0 18px 36px rgba(62,54,46,.30),inset 0 2px 0 rgba(255,255,255,.18)}
+body.gs-clock .btn-out{
+  background:linear-gradient(170deg,rgba(255,255,255,.8),rgba(255,255,255,.55));color:#9E2F22;border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:0 18px 36px rgba(120,40,30,.16),inset 0 2px 0 #fff}
+body.gs-clock .break-btn{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:999px}
+body.gs-clock .break-btn.sel{background:#3E362E;color:#FAF6F0;border-color:#3E362E}
+body.gs-clock .ci-outlet span{background:rgba(255,255,255,.6);color:#3E362E}
+body.gs-clock .back-home{background:#3E362E;color:#FAF6F0;border-radius:999px}
+
+/* quieter labels: sentence case instead of shouting caps */
+body.gs-home .ttl{text-transform:none;letter-spacing:-.01em;font-size:17px}
+body.gs-clock .card-label{text-transform:none;letter-spacing:0;font-size:13px;color:rgba(62,54,46,.72)}
+body.gs-clock .action-btn{text-transform:none;letter-spacing:-.01em;font-size:24px}
+body.gs-clock .ci-outlet span{text-transform:none;letter-spacing:0;font-size:13px}

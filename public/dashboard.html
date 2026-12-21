@@ -984,7 +984,9 @@ async function backupDB() {
 
 <script>
 // ── Mobile home screen logic ──────────────────────────────────────────────────
-if (window.innerWidth <= 768) {
+if (window.innerWidth <= 768 && !/[?&]full=1/.test(location.search)) {
+  location.replace('/m');
+} else if (window.innerWidth <= 768) {
   const today = new Date();
   const hr = today.getHours();
   document.getElementById('mobGreeting').textContent =

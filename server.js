@@ -189,6 +189,7 @@ app.get('/login',     (req, res) => res.sendFile(path.join(__dirname, 'public', 
 
 // ── HTML pages (manager) ──────────────────────────────────────────────────────
 app.get('/dashboard',       requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
+app.get('/m',               requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'm.html'))); // manager dashboard for phones
 app.get('/staff',           requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'staff.html')));
 app.get('/applications',    requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'applications.html')));
 app.get('/leave-admin',     requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'leave-admin.html')));

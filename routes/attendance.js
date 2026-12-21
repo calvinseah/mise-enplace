@@ -260,7 +260,8 @@ router.get('/records', (req, res) => {
     let sql = `
       SELECT a.*, s.name as staff_name, s.role, s.staff_type, s.edit_locked,
              ph.name as holiday_name,
-             o.name as outlet_name
+             o.name as outlet_name,
+             (SELECT b.break_start FROM breaks b WHERE b.attendance_id=a.id AND b.break_end IS NULL ORDER BY b.id DESC LIMIT 1) as break_started
       FROM attendance a
       JOIN staff s ON a.staff_id=s.id
       LEFT JOIN public_holidays ph ON date(a.clock_in,'+8 hours')=ph.date
@@ -280,6 +281,19 @@ router.get('/records', (req, res) => {
       rows.forEach(r => { if (r.staff_type === 'fulltime') r.total_cost = null; });
     }
     res.json(rows);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Manager: a flagged clock-in (far from the outlet) checked and OK'd. Keeps the distance, clears the flag.
+router.post('/records/:id/geo-ok', (req, res) => {
+  try {
+    const u = req.session?.user;
+    if (!u || !['admin','manager'].includes(u.role)) return res.status(401).json({ error: 'Unauthorised' });
+    const rec = db.get(`SELECT a.id, a.geo_flagged, s.name FROM attendance a JOIN staff s ON a.staff_id=s.id WHERE a.id=?`, [req.params.id]);
+    if (!rec) return res.status(404).json({ error: 'Shift not found' });
+    db.run(`UPDATE attendance SET geo_flagged=0, notes=TRIM(COALESCE(notes,'') || ' Location checked by ' || ?) WHERE id=?`, [u.username, rec.id]);
+    writeLog(u.username, 'geo_ok', 'attendance', rec.id, rec.name, {});
+    res.json({ success: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
