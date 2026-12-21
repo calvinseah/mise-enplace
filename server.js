@@ -105,6 +105,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 const authRoutes = require('./routes/auth');
 app.use('/api/auth', authRoutes);
 app.use('/api/auth/users', requireAuthAPI, requireAdminAPI, authRoutes); // user mgmt is admin only
+// Read-only figures for MISE Think. Own key; off unless THINK_KEY is set.
+app.use('/api/think', require('./routes/think'));
 
 // ── Route imports ─────────────────────────────────────────────────────────────
 const attendanceRoutes    = require('./routes/attendance');
