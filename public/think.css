@@ -2,7 +2,7 @@
    It changes how pages look only. think.js adds the top bar and module bar on computers. */
 body.t-think::before{
   inset:0;filter:none;
-  background:linear-gradient(rgba(62,54,46,.10),rgba(62,54,46,.10)),url(/think-bg.jpg) center 36%/cover no-repeat #3E362E
+  background:linear-gradient(rgba(250,246,240,.06),rgba(120,98,72,.08)),url(/think-bg.jpg?v=japandi1) center/cover no-repeat #E4D7C4
 }
 .t-top,.t-mods{display:none}
 
