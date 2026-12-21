@@ -2,122 +2,80 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Mise — Sign in</title>
+<title>MISE Punch · Sign in</title>
+<meta name="theme-color" content="#3E362E">
 <style>
-:root{--bg:#EAE3D9;--green:#865D36;--green-l:#E7D9C8;--card:#fff;--card2:#EDE7DE;--text:#3E362E;--muted:rgba(62,54,46,.55);--danger:#C0392B;--font:'Inter',sans-serif;--font-d:'DM Serif Display',serif;}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{background:var(--card);border-radius:20px;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(62,54,46,.09),0 1px 4px rgba(62,54,46,.05)}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
-.brand-icon{width:40px;height:40px;background:var(--green);border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.brand-icon span{font-family:var(--font-d);font-size:22px;color:#fff;line-height:1;font-style:italic}
-.brand-name{font-size:22px;font-weight:400;font-family:var(--font-d);color:var(--text)}
-.brand-sub{font-size:12px;color:var(--muted);margin-top:1px}
-.divider{height:1px;background:rgba(62,54,46,.08);margin-bottom:26px}
-.fg{margin-bottom:16px}
-.fg label{display:block;font-size:11.5px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
-.fg input{width:100%;height:48px;background:var(--card2);border:none;border-radius:12px;padding:0 14px;font-size:15px;font-family:var(--font);color:var(--text);outline:none;transition:box-shadow .15s}
-.fg input:focus{box-shadow:0 0 0 3px rgba(134,93,54,.18)}
-.pw-wrap{position:relative}
-.pw-wrap input{padding-right:44px}
-.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);display:flex;align-items:center;transition:color .12s}
-.eye-btn:hover{color:var(--text)}
-.eye-btn svg{width:17px;height:17px;stroke:currentColor}
-.err{background:rgba(192,57,43,.08);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:500;color:var(--danger);margin-bottom:16px;display:none;align-items:center;gap:8px}
-.err svg{width:15px;height:15px;flex-shrink:0;stroke:var(--danger)}
-.btn{width:100%;height:52px;background:var(--green);color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:500;font-family:var(--font);cursor:pointer;letter-spacing:-.01em;transition:opacity .15s;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn:hover{opacity:.88}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn svg{width:17px;height:17px}
-.back{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
-.back a{color:var(--green);text-decoration:none;font-weight:500}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
+.pw{position:relative}.pw input{padding-right:46px!important}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;cursor:pointer;color:rgba(62,54,46,.5);display:flex;align-items:center;justify-content:center}
+.eye:hover{color:#3E362E}.eye svg{width:18px;height:18px}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
-  <script src="/mise-loader.js" data-app="Punch"></script>
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/mise-theme.css">
+<link rel="stylesheet" href="/glass-login.css">
+<script src="/mise-loader.js" data-app="Punch"></script>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
-<body>
-<div class="card">
-  <div class="brand">
-    <a href="/" style="text-decoration:none;display:flex;align-items:center;gap:12px">
-      <div class="brand-icon"><span>M</span></div>
+<body class="gl-body">
+<div class="gl-wrap">
+  <div class="gl-slab">
+    <section class="gl-side">
+      <a href="/" aria-label="MISE Punch home"><i class="gl-lock" style="--mark:url(/mise-punch.svg)"></i></a>
       <div>
-        <div class="brand-name">Mise</div>
-        <div class="brand-sub">Manager access</div>
+        <span class="gl-chip">Manager access</span>
+        <h2>Every person,<br>in place.</h2>
+        <p>Rosters, clock-ins, leave and payroll for every outlet in the group.</p>
+        <div class="gl-tiles">
+          <div class="gl-tile"><b>Roster</b><span>Shifts for every outlet</span></div>
+          <div class="gl-tile"><b>Punch</b><span>Clock-ins and breaks</span></div>
+          <div class="gl-tile"><b>Payroll</b><span>Payslips and CPF</span></div>
+        </div>
       </div>
-    </a>
+    </section>
+    <section class="gl-card">
+      <h1>Welcome back</h1>
+      <p class="gl-sub">Sign in to MISE Punch.</p>
+      <div class="gl-err" id="errBox" style="display:none"><span id="errText"></span></div>
+      <label class="gl-field"><span>Username</span>
+        <input type="text" id="username" placeholder="Your username" autocomplete="username" autocapitalize="none" onkeydown="if(event.key==='Enter')document.getElementById('password').focus()">
+      </label>
+      <label class="gl-field"><span>Password</span>
+        <div class="pw">
+          <input type="password" id="password" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+          <button class="eye" type="button" onclick="togglePw()" tabindex="-1" aria-label="Show password"><svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </label>
+      <button class="gl-btn" id="loginBtn" onclick="login()">Sign in</button>
+      <p class="gl-note"><a href="/">← Back to Punch</a></p>
+    </section>
+    <div class="gl-foot">Powered by mise</div>
   </div>
-  <div class="divider"></div>
-
-  <div class="err" id="errBox">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-    <span id="errText"></span>
-  </div>
-
-  <div class="fg">
-    <label>Username</label>
-    <input type="text" id="username" placeholder="Enter your username" autocomplete="username" autocapitalize="none" onkeydown="if(event.key==='Enter')document.getElementById('password').focus()">
-  </div>
-  <div class="fg">
-    <label>Password</label>
-    <div class="pw-wrap">
-      <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
-      <button class="eye-btn" onclick="togglePw()" tabindex="-1">
-        <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-      </button>
-    </div>
-  </div>
-
-  <button class="btn" id="loginBtn" onclick="login()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-    Sign in
-  </button>
-
-  <div class="back"><a href="/">← Back to home</a></div>
 </div>
-
 <script>
-const eyeOpen=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
-const eyeClosed=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
-
-function togglePw(){
-  const i=document.getElementById('password');
-  const show=i.type==='text';
-  i.type=show?'password':'text';
-  document.getElementById('eyeIcon').outerHTML=(show?eyeOpen:eyeClosed).replace('<svg','<svg id="eyeIcon"');
-}
-
+const eyeOpen='<svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const eyeClosed='<svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function togglePw(){const i=document.getElementById('password');const show=i.type==='text';i.type=show?'password':'text';document.getElementById('eyeIcon').outerHTML=show?eyeOpen:eyeClosed;}
 async function login(){
   const username=document.getElementById('username').value.trim();
   const password=document.getElementById('password').value;
   const btn=document.getElementById('loginBtn');
-  const err=document.getElementById('errBox');
   if(!username||!password){showErr('Please enter your username and password.');return;}
   btn.disabled=true;
-  btn.innerHTML=`<svg style="animation:spin 1s linear infinite;width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Signing in…`;
-  err.style.display='none';
+  btn.innerHTML='<svg style="animation:spin 1s linear infinite;width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Signing in…';
+  document.getElementById('errBox').style.display='none';
   try{
     const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
     const d=await r.json();
-    if(d.success){
-      const p=new URLSearchParams(location.search);
-      location.href=p.get('next')||'/dashboard';
-    } else {
-      showErr(d.error||'Incorrect username or password.');
-      btn.disabled=false;
-      btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> Sign in`;
-    }
-  }catch(e){showErr('Network error. Please try again.');btn.disabled=false;btn.innerHTML='Sign in';}
+    if(d.success){const p=new URLSearchParams(location.search);location.href=p.get('next')||'/dashboard';}
+    else{showErr(d.error||'Incorrect username or password.');btn.disabled=false;btn.textContent='Sign in';}
+  }catch(e){showErr('Network error. Please try again.');btn.disabled=false;btn.textContent='Sign in';}
 }
-function showErr(m){document.getElementById('errText').textContent=m;document.getElementById('errBox').style.display='flex';}
+function showErr(m){document.getElementById('errText').textContent=m;document.getElementById('errBox').style.display='block';}
 document.getElementById('username').focus();
 </script>
 </body>

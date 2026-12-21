@@ -1,0 +1,63 @@
+/* MISE liquid-glass sign-in (shared by Punch, Procure and Settle) */
+html,body{min-height:100%}
+body.gl-body,body.gl-on{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#3E362E;background:#E4D7C4 url(/think-bg.jpg?v=japandi1) center/cover fixed no-repeat;-webkit-font-smoothing:antialiased}
+.gl-wrap{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:clamp(14px,4vw,48px);box-sizing:border-box}
+.gl-wrap *{box-sizing:border-box}
+
+/* the slab */
+.gl-slab{position:relative;width:100%;max-width:980px;min-height:min(620px,86vh);display:grid;grid-template-columns:1.05fr 1fr;gap:14px;padding:14px;border-radius:40px;
+  background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 45%,rgba(255,255,255,.22));
+  -webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),0 30px 80px rgba(62,54,46,.22),0 6px 18px rgba(62,54,46,.10)}
+.gl-slab::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(60% 40% at 12% 0%,rgba(255,255,255,.45),transparent 70%),radial-gradient(40% 30% at 100% 100%,rgba(255,255,255,.22),transparent 70%)}
+
+/* left pane */
+.gl-side{position:relative;border-radius:30px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.gl-lock{display:block;width:150px;height:96px;background:#3E362E;-webkit-mask:var(--mark) left center/contain no-repeat;mask:var(--mark) left center/contain no-repeat}
+.gl-chip{align-self:flex-start;display:inline-flex;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);margin-bottom:14px}
+.gl-side h2{margin:0 0 8px;font-size:clamp(26px,3.2vw,36px);line-height:1.08;letter-spacing:-.02em;font-weight:800}
+.gl-side p{margin:0 0 20px;font-size:14px;line-height:1.5;color:rgba(62,54,46,.72);max-width:34ch}
+.gl-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gl-tile{min-height:92px;padding:12px;border-radius:18px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;
+  background:rgba(255,255,255,.36);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.gl-tile b{font-size:14px;font-weight:800;letter-spacing:-.01em}
+.gl-tile span{font-size:11.5px;line-height:1.35;color:rgba(62,54,46,.65)}
+
+/* right card */
+.gl-card{position:relative;border-radius:30px;padding:clamp(24px,4vw,40px);display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(170deg,rgba(255,255,255,.72),rgba(255,255,255,.5));
+  border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(62,54,46,.10)}
+.gl-card h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.gl-card .gl-sub{margin:0 0 22px;font-size:13.5px;color:rgba(62,54,46,.62)}
+.gl-field{display:block;margin:0 0 14px}
+.gl-field>span,.gl-field>label{display:block;font-size:12px;font-weight:700;margin:0 0 6px;color:rgba(62,54,46,.75)}
+.gl-card input[type=text],.gl-card input[type=email],.gl-card input[type=password],.gl-card input:not([type]){width:100%;height:48px;padding:0 16px;border-radius:14px;font:500 15px/1 inherit;font-family:inherit;color:#3E362E;
+  background:rgba(255,255,255,.7);border:1px solid rgba(62,54,46,.12);box-shadow:inset 0 1px 2px rgba(62,54,46,.06);outline:none;transition:box-shadow .15s,border-color .15s}
+.gl-card input:focus{border-color:rgba(62,54,46,.35);box-shadow:0 0 0 4px rgba(134,93,54,.14)}
+.gl-btn{width:100%;height:50px;margin-top:6px;border:0;border-radius:999px;background:#3E362E;color:#FAF6F0;font:700 15px/1 inherit;font-family:inherit;letter-spacing:.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 10px 22px rgba(62,54,46,.28);transition:transform .12s,opacity .15s}
+.gl-btn:hover{transform:translateY(-1px)}.gl-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.gl-btn.ghost{background:rgba(255,255,255,.6);color:#3E362E;border:1px solid rgba(62,54,46,.14);box-shadow:none;text-decoration:none}
+.gl-note{margin:14px 0 0;font-size:12.5px;text-align:center;color:rgba(62,54,46,.6)}
+.gl-note a{color:#3E362E;font-weight:700}
+.gl-err{margin:0 0 14px;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;color:#9E2F22;background:rgba(192,57,43,.10);border:1px solid rgba(192,57,43,.2)}
+.gl-foot{position:absolute;left:0;right:0;bottom:-30px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(62,54,46,.55)}
+
+@media (max-width:760px){
+  .gl-slab{grid-template-columns:1fr;border-radius:32px;padding:10px;min-height:0}
+  .gl-side{border-radius:24px;padding:20px}
+  .gl-lock{width:120px;height:72px}
+  .gl-side p,.gl-tiles{display:none}
+  .gl-side h2{font-size:24px;margin-top:4px}
+  .gl-chip{margin-top:12px}
+  .gl-card{border-radius:24px}
+}
+
+/* Procure: the sign-in screen is drawn inside the app shell */
+body.gl-on #app{max-width:none!important;margin:0!important;padding:0!important;display:block}
+body.gl-on .t-mods,body.gl-on .t-rail{display:none!important}
+body.gl-on::before,body.gl-on::after{display:none!important}
