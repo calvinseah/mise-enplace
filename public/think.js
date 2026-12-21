@@ -35,6 +35,7 @@
       '<span title="MISE Think overview: coming soon">Overview</span>' +
       '<span title="Order (POS): coming soon">Order</span>' +
       '<span title="Reward (CRM): coming soon">Reward</span>' +
+      '<span title="Cook (recipes): coming soon">Cook</span>' +
       '<a href="/dashboard" class="on" aria-current="page">Punch</a>' +
       '<a href="https://mise-procure.up.railway.app">Procure</a>' +
       '<a href="https://settle-payables.up.railway.app">Settle</a>' +
