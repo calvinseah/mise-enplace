@@ -109,19 +109,24 @@ span[style*="DM Serif"]{font-family:var(--font) !important; font-weight:800 !imp
   width:calc(var(--logo-h) * 2.555); height:var(--logo-h); --logo-h:30px;
   background:currentColor; -webkit-mask:url(/mise-logo.svg) center/contain no-repeat;mask:url(/mise-logo.svg) center/contain no-repeat;
 }
-.tb-name, .header > .icon + .brand{--logo-h:28px}
-.sb-name{--logo-h:44px; color:#EAE3D9}
+/* mise + PUNCH lockup (mise-punch.svg) everywhere but the payslip header, which keeps the plain mise script */
+.sb-name, .mob-name, .tb-name, .brand-name, .topbar-name, .header > .icon + .brand{
+  width:calc(var(--logo-h) * 1.575); --logo-h:44px;
+  -webkit-mask-image:url(/mise-punch.svg);mask-image:url(/mise-punch.svg);
+}
+.tb-name, .header > .icon + .brand{--logo-h:40px}
+.sb-name{--logo-h:64px; color:#EAE3D9}
 .sb-addr{margin-top:9px !important}
-.brand-name{--logo-h:64px; color:#865D36}
+.brand-name{--logo-h:100px; color:#865D36}
 .brand-name + .brand-sub{margin-top:10px}
 .header > .icon + .brand{margin-right:auto}
 /* MISE Punch: the staff side. The m mark stands in for "MISE"; --m is its height. */
 .punch{--m:30px;display:flex;align-items:center;gap:calc(var(--m) * .26);flex:none}
-.punch i{display:block;height:var(--m);width:calc(var(--m) * 1.32);background:#865D36;
-  -webkit-mask:url(/mise-mark.svg) center/contain no-repeat;mask:url(/mise-mark.svg) center/contain no-repeat}
-.punch b{font-weight:800;font-style:italic;font-size:calc(var(--m) * .74);line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.punch i{display:block;height:calc(var(--m) * 1.6);width:calc(var(--m) * 2.52);background:#865D36;
+  -webkit-mask:url(/mise-punch.svg) center/contain no-repeat;mask:url(/mise-punch.svg) center/contain no-repeat}
+.punch b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .punch.light i{background:#EAE3D9}
-.punch.light b{color:#fff}
+
 /* pages with their own title keep a small tile with the m mark */
 .m-mark span, span[style*="DM Serif"], .welcome-icon, .maise-header-icon span, #maise-btn .m-label{font-size:0 !important; line-height:0 !important}
 .m-mark span, span[style*="DM Serif"], .maise-header-icon span, #maise-btn .m-label, .welcome-icon::before{

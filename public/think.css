@@ -19,8 +19,8 @@ body.t-think::before{
     min-height:60px;border-radius:999px;padding:8px 10px 8px 20px;align-items:center;gap:14px;margin-bottom:18px
   }
   .t-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#3E362E}
-  .t-brand i{display:block;width:40px;height:30px;background:#3E362E;-webkit-mask:url(/mise-mark.svg) center/contain no-repeat;mask:url(/mise-mark.svg) center/contain no-repeat}
-  .t-brand b{font-size:12px;font-weight:700;letter-spacing:.14em;color:#5E4B3C}
+  .t-brand i{display:block;width:68px;height:44px;background:#3E362E;-webkit-mask:url(/mise-punch.svg) center/contain no-repeat;mask:url(/mise-punch.svg) center/contain no-repeat}
+  .t-brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .t-right{margin-left:auto;display:flex;align-items:center;gap:10px}
   .t-right button{
     height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.85);cursor:pointer;
