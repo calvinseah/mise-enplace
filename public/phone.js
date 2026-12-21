@@ -30,7 +30,7 @@
   clock(); setInterval(clock, 30000);
 
   var device = document.querySelector('.t-device');
-  var fit = function () { device.style.transform = 'scale(' + Math.min(1, Math.max(0.5, (window.innerHeight - 48) / 874)) + ')'; };
+  var fit = function () { device.style.transform = 'translate(-50%,-50%) scale(' + Math.min(1, Math.max(0.5, (window.innerHeight - 48) / 874)) + ')'; };
   fit(); window.addEventListener('resize', fit);
 
   var frame = document.querySelector('.t-device iframe');

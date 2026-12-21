@@ -20,8 +20,9 @@ body.t-phonehost::before{
 
 /* iPhone 15-sized: a 393 x 852 screen inside an 11px bezel. Shorter windows shrink it to fit. */
 .t-device{
-  position:relative;flex:none;box-sizing:border-box;width:415px;height:874px;padding:11px;border-radius:68px;
-  transform-origin:center;
+  /* pinned to the middle of the window and scaled from there by phone.js, so the whole phone always shows */
+  position:fixed;left:50%;top:50%;flex:none;box-sizing:border-box;width:415px;height:874px;padding:11px;border-radius:68px;
+  transform-origin:center;transform:translate(-50%,-50%);
   background:linear-gradient(145deg,#4A433C,#1E1A17 40%,#2B2622);
   box-shadow:0 0 0 2px #6E655C,0 0 0 3px #1A1714,0 40px 90px rgba(40,30,20,.45),inset 0 0 6px rgba(255,255,255,.18)
 }
