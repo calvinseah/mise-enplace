@@ -6,6 +6,17 @@ const PDFDocument = require('pdfkit');
 const router = express.Router();
 const db = require('../database');
 
+// ── MISE brand PDF helpers (Brand Kit v2) ──────────────────────────────────────
+const path = require('path');
+const MARK = require('../lib/mark');
+const BRAND = { INK:'#3E362E', ACCENT:'#865D36', MUT:'#5C5248', LINE:'#DDD2C5', TINT:'#E7D9C8', CARD:'#F6F1EA', SAND:'#DCCFC0', STOP:'#C0392B' };
+const BRAND_FONT_FILES = { r:'PlusJakartaSans-Regular.ttf', m:'PlusJakartaSans-SemiBold.ttf', b:'PlusJakartaSans-Bold.ttf', nura:'Nura-Bold.ttf' };
+function brandFonts(doc){ for (const [k,f] of Object.entries(BRAND_FONT_FILES)) { try { doc.registerFont(k, path.join(__dirname, '../fonts/', f)); } catch(e){} } }
+function miseMark(doc, x, y, h){ doc.save().translate(x, y).scale(h / MARK.h).path(MARK.d).fill('#fff', 'even-odd'); doc.restore(); }
+function miseBand(doc, h){ const pw = doc.page.width; doc.path('M0 0H' + pw + 'V' + (h-24) + 'Q' + pw + ' ' + h + ' ' + (pw-24) + ' ' + h + 'H24Q0 ' + h + ' 0 ' + (h-24) + 'Z').fill(BRAND.INK); }
+function BT(doc, s, x, y, w, o){ o = o || {}; const f = o.f || 'r', z = o.s || 9.5, c = o.c || BRAND.INK, a = o.a || 'left', sp = o.sp || 0, tnum = !!o.tnum, lb = o.lb === false ? false : true;
+  doc.font(f).fontSize(z).fillColor(c).text(String(s), x, y, { width: w, align: a, characterSpacing: sp, lineGap: 1, lineBreak: lb, features: tnum ? ['tnum'] : undefined }); }
+
 const COMPANY_NAME = 'Mise';
 const COMPANY_ADDRESS = '';
 const NAVY = '#1A2318';
@@ -307,146 +318,133 @@ function fmtDate(d) {
 
 function generatePDF(data, stream) {
   const doc = new PDFDocument({ margin: 0, size: 'A4', autoFirstPage: true });
-  // Register custom fonts
-  try { doc.registerFont('DMSerif', require('path').join(__dirname, '../fonts/DMSerif-Regular.ttf')); } catch(e) {}
+  brandFonts(doc);
   doc.pipe(stream);
 
+  const { INK, ACCENT, MUT, LINE, TINT, CARD, SAND, STOP } = BRAND;
   const PW = doc.page.width;
   const PH = doc.page.height;
-  const ML = 45, MR = 45, MT = 0;
+  const ML = 45, MR = 45;
   const CW = PW - ML - MR;
+  const R  = PW - MR;
 
-  // ── Colors ──
-  const INK    = '#1A2318';
-  const GREEN  = '#3D5240';
-  const SAGE   = '#C8D5B9';
-  const SURFACE= '#F0F2EC';
-  const MUTED  = '#888888';
-  const DANGER = '#C0392B';
-  const LINE   = '#E0E5DA';
-
-  // ── Header banner ──
-  doc.rect(0, 0, PW, 82).fill(INK);
-
+  // ── Header band ──
   const coName = data.companyName || 'Mise';
-  doc.fontSize(17).fillColor('#ffffff').font(doc._fontFamilies?.DMSerif ? 'DMSerif' : 'Helvetica-Bold').text(coName, ML, 20, { width: CW * 0.65 });
+  miseBand(doc, 96);
+  miseMark(doc, ML, 28, 34);
+  BT(doc, 'PUNCH', ML + 62, 39, 200, { f:'nura', s:20, c:'#fff', sp:1.2 });
+  BT(doc, 'PAYSLIP', R - 260, 28, 260, { f:'b', s:8.5, c:SAND, a:'right', sp:1 });
+  BT(doc, coName, R - 260, 41, 260, { f:'b', s:13, c:'#fff', a:'right' });
   if (data.companyUen && data.companyUen !== 'TBC') {
-    doc.fontSize(8).fillColor(SAGE).font('Helvetica').text('UEN ' + data.companyUen, ML, 38);
+    BT(doc, 'UEN ' + data.companyUen, R - 260, 60, 260, { f:'r', s:8, c:SAND, a:'right' });
   }
-  doc.fontSize(9).fillColor(SAGE).font('Helvetica-Bold').text('PAYSLIP', 0, 32, { align: 'right', width: PW - MR });
 
   // ── Info grid ──
-  let y = 88;
-  const col1 = ML, col2 = ML + CW * 0.35, col3 = ML + CW * 0.65;
-
-  function infoCell(label, value, x, cy, w) {
-    doc.fontSize(7).fillColor(MUTED).font('Helvetica-Bold').text(label, x, cy, { width: w, characterSpacing: 0.3 });
-    doc.fontSize(9).fillColor(INK).font('Helvetica').text(value || '—', x, cy + 9, { width: w });
+  let y = 116;
+  const c1 = ML, c2 = ML + CW * 0.33, c3 = ML + CW * 0.62;
+  function cell(label, value, x, cy, w) {
+    BT(doc, String(label).toUpperCase(), x, cy, w, { f:'b', s:7, c:MUT, sp:0.5 });
+    BT(doc, value || '\u2014', x, cy + 10, w, { f:'m', s:9.5, c:INK });
   }
 
-  infoCell('EMPLOYEE', data.staffName, col1, y, CW * 0.33);
-  infoCell('PAY PERIOD', fmtDate(data.from) + ' – ' + fmtDate(data.to), col3, y, CW * 0.35);
+  cell('Employee', data.staffName, c1, y, CW * 0.6);
+  cell('Pay period', fmtDate(data.from) + ' \u2013 ' + fmtDate(data.to), c3, y, CW * 0.38);
+  y += 30;
+  cell('Role', (data.role || '') + ' \u00b7 ' + (data.staff_type === 'fulltime' ? 'Full-time' : 'Part-time'), c1, y, CW * 0.33);
+  cell('Generated', new Date().toLocaleDateString('en-SG', { day:'2-digit', month:'short', year:'numeric' }), c3, y, CW * 0.38);
+  y += 30;
+  if (data.nricLast4) cell('NRIC', '****' + data.nricLast4, c1, y, CW * 0.33);
+  if (data.outlets)   cell('Outlet', data.outlets, c2, y, CW * 0.3);
   y += 26;
-  infoCell('ROLE', (data.role||'') + ' · ' + (data.staff_type === 'fulltime' ? 'Full-time' : 'Part-time'), col1, y, CW * 0.33);
-  infoCell('GENERATED', new Date().toLocaleDateString('en-SG', {day:'2-digit',month:'short',year:'numeric'}), col3, y, CW * 0.35);
-  y += 26;
-  if (data.nricLast4) { infoCell('NRIC', '****' + data.nricLast4, col1, y, CW * 0.33); }
-  if (data.outlets)   { infoCell('OUTLET', data.outlets, col2, y, CW * 0.3); }
-  y += 22;
 
-  doc.moveTo(ML, y).lineTo(PW - MR, y).strokeColor(LINE).lineWidth(1).stroke();
-  y += 12;
+  doc.moveTo(ML, y).lineTo(R, y).lineWidth(1).strokeColor(LINE).stroke();
+  y += 14;
 
-  // ── Section header helper ──
-  function secHeader(label, cy) {
-    doc.fontSize(7).fillColor(GREEN).font('Helvetica-Bold').text(label, ML, cy, { characterSpacing: 0.8 });
-    doc.moveTo(ML, cy + 11).lineTo(PW - MR, cy + 11).strokeColor(LINE).lineWidth(0.8).stroke();
-    return cy + 18;
+  // ── Section header ──
+  function sec(label, cy) {
+    BT(doc, String(label).toUpperCase(), ML, cy, CW, { f:'b', s:7.5, c:ACCENT, sp:0.9 });
+    doc.moveTo(ML, cy + 12).lineTo(R, cy + 12).lineWidth(0.8).strokeColor(LINE).stroke();
+    return cy + 20;
   }
 
-  // ── Line row helper ──
-  function lineRow(label, value, cy, opts = {}) {
-    const lColor = opts.net ? GREEN : opts.danger ? DANGER : opts.muted ? MUTED : INK;
-    const vColor = opts.net ? GREEN : opts.danger ? DANGER : opts.muted ? MUTED : INK;
-    const fw = opts.bold || opts.net ? 'Helvetica-Bold' : 'Helvetica';
-    const fs = opts.net ? 10 : 9;
-    if (opts.net) {
-      doc.rect(ML, cy - 3, CW, 18).fill(SURFACE);
-    }
-    doc.fontSize(fs).fillColor(lColor).font(fw).text(label, ML + 4, cy, { width: CW * 0.7 });
-    doc.fontSize(fs).fillColor(vColor).font(fw).text(value, 0, cy, { align: 'right', width: PW - MR });
-    return cy + (opts.net ? 20 : 16);
+  // ── Line row ──
+  function row(label, value, cy, o) {
+    o = o || {};
+    const col = o.net ? ACCENT : o.stop ? STOP : o.mut ? MUT : INK;
+    const f   = (o.bold || o.net) ? 'b' : 'r';
+    const s   = o.net ? 10.5 : 9.5;
+    if (o.net) doc.roundedRect(ML, cy - 4, CW, 20, 6).fill(TINT);
+    BT(doc, label, ML + (o.net ? 8 : 6), cy, CW * 0.7, { f, s, c: col });
+    BT(doc, value, 0, cy, R - 6, { f, s, c: col, a:'right', tnum:true });
+    return cy + (o.net ? 22 : 17);
   }
 
   // ── EARNINGS ──
-  y = secHeader('EARNINGS', y);
+  y = sec('Earnings', y);
 
   if (data.staff_type === 'parttime') {
     const reg = data.regularShifts || [];
     const ph  = data.phShifts || [];
     if (reg.length > 0) {
       const regHrs = reg.reduce((s,r) => s + (r.hours||0), 0);
-      y = lineRow('Regular hours (' + regHrs.toFixed(1) + ' hrs × $' + (data.hourlyRate||0).toFixed(2) + '/hr)',
-                  '$' + reg.reduce((s,r) => s + (r.amount||0), 0).toFixed(2), y);
+      y = row('Regular hours (' + regHrs.toFixed(1) + ' hrs \u00d7 $' + (data.hourlyRate||0).toFixed(2) + '/hr)',
+              '$' + reg.reduce((s,r) => s + (r.amount||0), 0).toFixed(2), y);
     }
     ph.forEach(s => {
-      y = lineRow('Public holiday – ' + fmtDate(s.date) + ' (' + (s.hours||0).toFixed(1) + ' hrs × 1.5×)',
-                  '+$' + Number(s.cost||0).toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}), y);
+      y = row('Public holiday \u2013 ' + fmtDate(s.date) + ' (' + (s.hours||0).toFixed(1) + ' hrs \u00d7 1.5\u00d7)',
+              '+$' + Number(s.cost||0).toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}), y);
     });
   } else {
-    y = lineRow('Base Salary', fmtMoney(data.salary), y);
-    y = lineRow('Overtime (' + (data.otHours||0).toFixed(1) + ' hrs @ 1.5×)', (data.otPay||0) > 0 ? '+' + fmtMoney(data.otPay) : '$0.00', y, { muted: (data.otPay||0) === 0 });
+    y = row('Base Salary', fmtMoney(data.salary), y);
+    y = row('Overtime (' + (data.otHours||0).toFixed(1) + ' hrs @ 1.5\u00d7)', (data.otPay||0) > 0 ? '+' + fmtMoney(data.otPay) : '$0.00', y, { mut: (data.otPay||0) === 0 });
     if ((data.phShifts||[]).length > 0) {
-      y = lineRow('Public Holiday shifts (' + data.phShifts.length + ')', 'Included', y, { muted: true });
+      y = row('Public Holiday shifts (' + data.phShifts.length + ')', 'Included', y, { mut: true });
     }
   }
 
-  doc.moveTo(ML, y).lineTo(PW - MR, y).strokeColor(LINE).lineWidth(0.5).stroke();
-  y += 6;
-  y = lineRow('Gross Pay', fmtMoney(data.grossPay), y, { bold: true });
-  y += 6;
+  doc.moveTo(ML, y).lineTo(R, y).lineWidth(0.5).strokeColor(LINE).stroke();
+  y += 7;
+  y = row('Gross Pay', fmtMoney(data.grossPay), y, { bold: true });
+  y += 9;
 
   // ── DEDUCTIONS ──
-  y = secHeader('DEDUCTIONS', y);
+  y = sec('Deductions', y);
 
   const empCPF = data.employeeCPF || 0;
   if (data.cpfExempt) {
-    y = lineRow('CPF Exempt', '—', y, { muted: true });
+    y = row('CPF Exempt', '\u2014', y, { mut: true });
   } else if (empCPF > 0) {
-    const cpfRates = data.cpf || {};
-    const rate = cpfRates.rates?.employee_rate || '';
-    y = lineRow('Employee CPF' + (rate ? ' (' + rate + '%)' : ''), ('–' + fmtMoney(empCPF)), y, { danger: true });
+    const rate = (data.cpf || {}).rates?.employee_rate || '';
+    y = row('Employee CPF' + (rate ? ' (' + rate + '%)' : ''), '\u2013' + fmtMoney(empCPF), y, { stop: true });
   }
   if ((data.shgAmount||0) > 0 && data.shgName) {
-    y = lineRow(data.shgName, ('–' + fmtMoney(data.shgAmount)), y, { danger: true });
+    y = row(data.shgName, '\u2013' + fmtMoney(data.shgAmount), y, { stop: true });
   }
 
-  y += 4;
-  y = lineRow('Net Pay (Take-Home)', fmtMoney(data.netPay), y, { net: true });
-  y += 8;
+  y += 6;
+  y = row('Net Pay (Take-Home)', fmtMoney(data.netPay), y, { net: true });
+  y += 11;
 
   // ── EMPLOYER CONTRIBUTIONS ──
   const empCPFer = data.employerCPF || 0;
   const sdl = data.sdlAmount || 0;
   if (empCPFer > 0 || sdl > 0) {
-    y = secHeader('EMPLOYER CONTRIBUTIONS (FOR RECORDS)', y);
+    y = sec('Employer contributions (for records)', y);
     if (empCPFer > 0) {
       const erRate = (data.cpf||{}).rates?.employer_rate || '';
-      y = lineRow('Employer CPF' + (erRate ? ' (' + erRate + '%)' : ''), fmtMoney(empCPFer), y, { muted: true });
+      y = row('Employer CPF' + (erRate ? ' (' + erRate + '%)' : ''), fmtMoney(empCPFer), y, { mut: true });
     }
     if (sdl > 0) {
-      y = lineRow('SDL — Skills Development Levy', fmtMoney(sdl), y, { muted: true });
+      y = row('SDL \u2014 Skills Development Levy', fmtMoney(sdl), y, { mut: true });
     }
-    doc.fontSize(7).fillColor(MUTED).font('Helvetica-Oblique')
-      .text('* Employer contributions are for records only and not deducted from staff pay.', ML, y + 4, { width: CW });
+    BT(doc, '* Employer contributions are for records only and not deducted from staff pay.', ML, y + 5, CW, { f:'r', s:7, c:MUT });
     y += 18;
   }
 
   // ── FOOTER ──
   const footerY = PH - 30;
-  doc.moveTo(ML, footerY).lineTo(PW - MR, footerY).strokeColor(LINE).lineWidth(0.8).stroke();
-  doc.fontSize(7.5).fillColor(MUTED).font('Helvetica')
-    .text('This is a computer-generated payslip · Not a tax document', ML, footerY + 6, { align: 'center', width: CW });
+  doc.moveTo(ML, footerY).lineTo(R, footerY).lineWidth(0.8).strokeColor(LINE).stroke();
+  BT(doc, 'This is a computer-generated payslip \u00b7 Not a tax document', ML, footerY + 6, CW, { f:'r', s:7.5, c:MUT, a:'center', lb:false });
 
   doc.end();
 }

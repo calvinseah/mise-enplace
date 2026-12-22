@@ -5,6 +5,17 @@ const XLSX       = require('xlsx');
 const router     = express.Router();
 const db         = require('../database');
 
+// ── MISE brand PDF helpers (Brand Kit v2) ──────────────────────────────────────
+const path = require('path');
+const MARK = require('../lib/mark');
+const BRAND = { INK:'#3E362E', ACCENT:'#865D36', MUT:'#5C5248', LINE:'#DDD2C5', TINT:'#E7D9C8', CARD:'#F6F1EA', SAND:'#DCCFC0', STOP:'#C0392B' };
+const BRAND_FONT_FILES = { r:'PlusJakartaSans-Regular.ttf', m:'PlusJakartaSans-SemiBold.ttf', b:'PlusJakartaSans-Bold.ttf', nura:'Nura-Bold.ttf' };
+function brandFonts(doc){ for (const [k,f] of Object.entries(BRAND_FONT_FILES)) { try { doc.registerFont(k, path.join(__dirname, '../fonts/', f)); } catch(e){} } }
+function miseMark(doc, x, y, h){ doc.save().translate(x, y).scale(h / MARK.h).path(MARK.d).fill('#fff', 'even-odd'); doc.restore(); }
+function miseBand(doc, h){ const pw = doc.page.width; doc.path('M0 0H' + pw + 'V' + (h-24) + 'Q' + pw + ' ' + h + ' ' + (pw-24) + ' ' + h + 'H24Q0 ' + h + ' 0 ' + (h-24) + 'Z').fill(BRAND.INK); }
+function BT(doc, s, x, y, w, o){ o = o || {}; const f = o.f || 'r', z = o.s || 9.5, c = o.c || BRAND.INK, a = o.a || 'left', sp = o.sp || 0, tnum = !!o.tnum, lb = o.lb === false ? false : true;
+  doc.font(f).fontSize(z).fillColor(c).text(String(s), x, y, { width: w, align: a, characterSpacing: sp, lineGap: 1, lineBreak: lb, features: tnum ? ['tnum'] : undefined }); }
+
 // ── Helper: compute payroll for all staff in a period ──────────────────────────
 function computeAllPayroll(from, to, outletId, staffId) {
   const staff = db.all(`SELECT * FROM staff WHERE is_active=1`);
@@ -223,98 +234,86 @@ router.get('/export/pdf', (req, res) => {
     res.setHeader('Content-Disposition', `attachment; filename="mise_payroll_${from}_${to}.pdf"`);
     doc.pipe(res);
 
-    const GREEN = '#3D5240';
-    const W     = doc.page.width - 80;
-
-    // ── Header ──
-    let hy = 40;
-    doc.fontSize(18).font('Helvetica-Bold').fillColor(GREEN)
-       .text('Mise — Payroll Summary', 40, hy);
-    hy += 26;
+    brandFonts(doc);
+    const { INK, ACCENT, MUT, LINE, TINT, CARD, SAND } = BRAND;
+    const PW = doc.page.width, L = 40, R = PW - 40, W = PW - 80;
+    doc.page.margins.bottom = 10;  // allow the footer to sit at the page foot without spilling to a new page
 
     const outletName = outletId ? db.get('SELECT name FROM outlets WHERE id=?',[outletId])?.name : 'All outlets';
-    const company = companyId ? db.get('SELECT name,uen FROM companies WHERE id=?',[companyId]) : null;
-    if (company) {
-      doc.fontSize(12).font('Helvetica-Bold').fillColor('#1B3A5C').text(company.name, 40, hy);
-      hy += 16;
-    }
-    const metaParts = [];
-    if (company && company.uen && company.uen !== 'TBC') metaParts.push(`UEN: ${company.uen}`);
-    metaParts.push(`Pay period: ${from} to ${to}`);
-    metaParts.push(`Outlet: ${outletName}`);
-    metaParts.push(`Generated: ${new Date().toLocaleDateString('en-SG')}`);
-    metaParts.push(`${rows.length} staff`);
-    doc.fontSize(9).font('Helvetica').fillColor('#555').text(metaParts.join('   |   '), 40, hy);
-    hy += 15;
-    doc.moveTo(40, hy).lineTo(doc.page.width - 40, hy).strokeColor(GREEN).lineWidth(1.5).stroke();
-    hy += 8;
+    const company    = companyId ? db.get('SELECT name,uen FROM companies WHERE id=?',[companyId]) : null;
 
-    // Table
+    // ── Header band ──
+    miseBand(doc, 66);
+    miseMark(doc, L, 20, 30);
+    BT(doc, 'PUNCH', L + 54, 27, 200, { f:'nura', s:19, c:'#fff', sp:1.2 });
+    BT(doc, 'PAYROLL SUMMARY', R - 360, 22, 360, { f:'b', s:8.5, c:SAND, a:'right', sp:1 });
+    BT(doc, from + '  –  ' + to, R - 360, 35, 360, { f:'b', s:12, c:'#fff', a:'right' });
+
+    let hy = 82;
+    BT(doc, company ? company.name : 'Mise', L, hy, 360, { f:'b', s:12, c:INK }); hy += 16;
+    const metaParts = [];
+    if (company && company.uen && company.uen !== 'TBC') metaParts.push('UEN ' + company.uen);
+    metaParts.push('Outlet: ' + outletName);
+    metaParts.push('Generated: ' + new Date().toLocaleDateString('en-SG'));
+    metaParts.push(rows.length + ' staff');
+    BT(doc, metaParts.join('     \u2022     '), L, hy, W, { f:'r', s:9, c:MUT }); hy += 16;
+    doc.moveTo(L, hy).lineTo(R, hy).lineWidth(1.2).strokeColor(ACCENT).stroke(); hy += 8;
+
+    // Table columns
     const cols = [
-      { label: 'Name',        w: 155 },
-      { label: 'Role',        w: 40  },
-      { label: 'Type',        w: 50  },
-      { label: 'Shifts',      w: 36  },
-      { label: 'Hours',       w: 44  },
-      { label: 'OT hrs',      w: 44  },
-      { label: 'Gross Pay',   w: 60  },
-      { label: 'Emp CPF (–)', w: 60  },
-      { label: 'SHG (–)',     w: 54  },
-      { label: 'Net Pay',     w: 60  },
-      { label: 'Er CPF *',    w: 54  },
-      { label: 'SDL *',       w: 48  },
+      { label:'Name',        w:155 },
+      { label:'Role',        w:40  },
+      { label:'Type',        w:52  },
+      { label:'Shifts',      w:38  },
+      { label:'Hours',       w:46  },
+      { label:'OT hrs',      w:46  },
+      { label:'Gross Pay',   w:62  },
+      { label:'Emp CPF (\u2013)', w:62 },
+      { label:'SHG (\u2013)', w:54  },
+      { label:'Net Pay',     w:62  },
+      { label:'Er CPF *',    w:54  },
+      { label:'SDL *',       w:48  },
     ];
 
     function drawColHeader(yy) {
-      doc.rect(40, yy, W, 17).fill(GREEN);
-      let xx = 40;
-      cols.forEach(c => {
-        doc.fontSize(8).font('Helvetica-Bold').fillColor('#fff')
-           .text(c.label, xx + 4, yy + 5, { width: c.w - 8, ellipsis: true });
-        xx += c.w;
-      });
-      return yy + 17;
+      doc.roundedRect(L, yy, W, 19, 6).fill(INK);
+      let xx = L;
+      cols.forEach(c => { BT(doc, c.label.toUpperCase(), xx + 5, yy + 5.5, c.w - 8, { f:'b', s:7, c:'#fff', sp:0.3 }); xx += c.w; });
+      return yy + 19;
     }
 
     let y = drawColHeader(hy);
 
-    // Data rows
     rows.forEach((r, i) => {
       const vals = [
         r.name, r.role,
         r.staff_type === 'fulltime' ? 'Full-time' : 'Part-time',
-        r.shifts,
+        String(r.shifts),
         r.totalHours.toFixed(2),
-        r.otHours > 0 ? r.otHours.toFixed(2) : '—',
+        r.otHours > 0 ? r.otHours.toFixed(2) : '\u2014',
         '$' + r.grossPay.toFixed(2),
-        r.hasCPF ? '–$' + r.empCPF.toFixed(2) : '—',
-        r.shgTotal > 0 ? '–$' + r.shgTotal.toFixed(2) : '—',
+        r.hasCPF ? '\u2013$' + r.empCPF.toFixed(2) : '\u2014',
+        r.shgTotal > 0 ? '\u2013$' + r.shgTotal.toFixed(2) : '\u2014',
         '$' + r.netPay.toFixed(2),
-        r.hasCPF ? '$' + r.erCPF.toFixed(2) : '—',
-        r.sdl > 0 ? '$' + r.sdl.toFixed(2) : '—',
+        r.hasCPF ? '$' + r.erCPF.toFixed(2) : '\u2014',
+        r.sdl > 0 ? '$' + r.sdl.toFixed(2) : '\u2014',
       ];
 
-      // Row height driven by the tallest wrapping cell (the name)
-      doc.fontSize(8).font('Helvetica');
+      doc.font('r').fontSize(8);
       const nameH = doc.heightOfString(String(r.name), { width: cols[0].w - 8 });
-      const rowH  = Math.max(16, nameH + 8);
+      const rowH  = Math.max(16, nameH + 7);
 
-      // Page break: start a fresh page and redraw the column header
-      if (y + rowH > doc.page.height - 46) {
-        doc.addPage();
-        y = drawColHeader(40);
-      }
+      if (y + rowH > doc.page.height - 46) { doc.addPage(); y = drawColHeader(40); }
 
-      const bg = i % 2 === 0 ? '#F5F7F2' : '#fff';
-      doc.rect(40, y, W, rowH).fill(bg);
+      if (i % 2 === 0) doc.rect(L, y, W, rowH).fill(CARD);
 
-      let x = 40;
+      let x = L;
       cols.forEach((c, ci) => {
-        const txt   = String(vals[ci]);
+        const txt = String(vals[ci]);
+        doc.font(ci === 0 ? 'm' : 'r').fontSize(8);
         const cellH = doc.heightOfString(txt, { width: c.w - 8 });
-        const ty    = y + Math.max(3, (rowH - cellH) / 2);
-        doc.fontSize(8).font('Helvetica').fillColor('#222')
-           .text(txt, x + 4, ty, { width: c.w - 8, ellipsis: ci !== 0 });
+        const ty = y + Math.max(3, (rowH - cellH) / 2);
+        BT(doc, txt, x + 5, ty, c.w - 8, { f: ci === 0 ? 'm' : 'r', s:8, c:INK, tnum: ci >= 3 });
         x += c.w;
       });
       y += rowH;
@@ -322,36 +321,30 @@ router.get('/export/pdf', (req, res) => {
 
     // Totals row
     const tot = rows.reduce((a,r) => ({
-      hrs: a.hrs+r.totalHours, ot: a.ot+r.otHours,
-      gross: a.gross+r.grossPay, emp: a.emp+r.empCPF, shg: a.shg+r.shgTotal,
-      net: a.net+r.netPay, er: a.er+r.erCPF, sdl: a.sdl+r.sdl
-    }), {hrs:0,ot:0,gross:0,emp:0,shg:0,net:0,er:0,sdl:0});
+      hrs:a.hrs+r.totalHours, ot:a.ot+r.otHours, gross:a.gross+r.grossPay, emp:a.emp+r.empCPF,
+      shg:a.shg+r.shgTotal, net:a.net+r.netPay, er:a.er+r.erCPF, sdl:a.sdl+r.sdl
+    }), { hrs:0, ot:0, gross:0, emp:0, shg:0, net:0, er:0, sdl:0 });
 
-    if (y + 18 > doc.page.height - 46) { doc.addPage(); y = drawColHeader(40); }
-    y += 2;
-    doc.rect(40, y, W, 17).fill('#E8EDE3');
-    let tx = 40;
+    if (y + 20 > doc.page.height - 46) { doc.addPage(); y = drawColHeader(40); }
+    y += 3;
+    doc.roundedRect(L, y, W, 19, 6).fill(TINT);
     const totVals = [
       'TOTAL', '', '', rows.length + ' staff',
-      tot.hrs.toFixed(2), tot.ot.toFixed(2),
-      '$'+(Math.round(tot.gross*100)/100).toFixed(2),
-      '–$'+(Math.round(tot.emp*100)/100).toFixed(2),
-      '–$'+(Math.round(tot.shg*100)/100).toFixed(2),
-      '$'+(Math.round(tot.net*100)/100).toFixed(2),
-      '$'+(Math.round(tot.er*100)/100).toFixed(2),
-      '$'+(Math.round(tot.sdl*100)/100).toFixed(2),
+      tot.hrs.toFixed(2), tot.ot > 0 ? tot.ot.toFixed(2) : '\u2014',
+      '$'  + (Math.round(tot.gross*100)/100).toFixed(2),
+      '\u2013$' + (Math.round(tot.emp*100)/100).toFixed(2),
+      '\u2013$' + (Math.round(tot.shg*100)/100).toFixed(2),
+      '$'  + (Math.round(tot.net*100)/100).toFixed(2),
+      '$'  + (Math.round(tot.er*100)/100).toFixed(2),
+      '$'  + (Math.round(tot.sdl*100)/100).toFixed(2),
     ];
-    cols.forEach((c, ci) => {
-      doc.fontSize(8).font('Helvetica-Bold').fillColor(GREEN)
-         .text(totVals[ci], tx + 4, y + 5, { width: c.w - 8 });
-      tx += c.w;
-    });
+    let tx = L;
+    cols.forEach((c, ci) => { BT(doc, totVals[ci], tx + 5, y + 5.5, c.w - 8, { f:'b', s:8, c:ACCENT, tnum: ci >= 3 }); tx += c.w; });
 
     // Footer
-    const fy = doc.page.height - 36;
-    doc.moveTo(40, fy).lineTo(doc.page.width-40, fy).strokeColor('#ccc').lineWidth(0.5).stroke();
-    doc.fontSize(7.5).font('Helvetica-Oblique').fillColor('#999')
-       .text('SHG is deducted from staff wages.  * Employer CPF and SDL are company costs, not deducted from staff pay.  Computer-generated document. Not a tax document.', 40, fy + 6);
+    const fy = doc.page.height - 34;
+    doc.moveTo(L, fy).lineTo(R, fy).lineWidth(0.6).strokeColor(LINE).stroke();
+    BT(doc, 'SHG is deducted from staff wages.   * Employer CPF and SDL are company costs, not deducted from staff pay.   Computer-generated document, not a tax document.', L, fy + 6, W, { f:'r', s:7.5, c:MUT, lb:false });
 
     doc.end();
   } catch(e) { res.status(500).json({ error: e.message }); }
