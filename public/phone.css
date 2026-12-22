@@ -6,7 +6,7 @@ body.t-phonehost{
 }
 body.t-phonehost::before{
   inset:0 !important;filter:none !important;
-  background:linear-gradient(rgba(250,246,240,.06),rgba(120,98,72,.08)),url(/think-bg.jpg?v=japandi1) center/cover no-repeat #E4D7C4 !important
+  background:linear-gradient(rgba(250,246,240,.06),rgba(120,98,72,.08)),url(/think-bg.jpg?v=japandi2) center/cover no-repeat #E4D7C4 !important
 }
 .t-brandpill{
   position:fixed;top:14px;left:20px;z-index:5;display:flex;align-items:center;gap:10px;height:60px;padding:0 22px;border-radius:999px;text-decoration:none;

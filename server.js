@@ -99,7 +99,18 @@ app.use((req, res, next) => {
 });
 
 // ── Static ────────────────────────────────────────────────────────────────────
-app.use(express.static(path.join(__dirname, 'public')));
+// Pages, scripts and styles are sent compressed. Fonts and pictures are kept by the browser for 30 days,
+// scripts and styles for 10 minutes, so moving between pages doesn't fetch them all again.
+// Pages themselves are always checked, so a deploy shows straight away.
+app.use(require('compression')());
+const LONG = /\.(woff2?|ttf|otf|jpe?g|png|gif|webp|ico|svg)$/i, SHORT = /\.(css|js|json|webmanifest)$/i;
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders(res, file) {
+    if (LONG.test(file)) res.setHeader('Cache-Control', 'public, max-age=2592000');
+    else if (SHORT.test(file)) res.setHeader('Cache-Control', 'public, max-age=600');
+    else res.setHeader('Cache-Control', 'no-cache');
+  },
+}));
 
 // ── Auth routes (public) ──────────────────────────────────────────────────────
 const authRoutes = require('./routes/auth');

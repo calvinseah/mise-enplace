@@ -1,5 +1,5 @@
 /* MISE Punch staff screens in liquid glass (home + clock in/out). Loaded last. */
-html body:not(.t-phonehost){background:#E4D7C4 url(/think-bg.jpg?v=japandi1) center/cover fixed no-repeat !important}
+html body:not(.t-phonehost){background:#E4D7C4 url(/think-bg.jpg?v=japandi2) center/cover fixed no-repeat !important}
 html body:not(.t-phonehost)::before{display:none !important}
 
 /* ---------- staff home ---------- */

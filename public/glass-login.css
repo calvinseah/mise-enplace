@@ -1,6 +1,6 @@
 /* MISE liquid-glass sign-in (shared by Punch, Procure and Settle) */
 html,body{min-height:100%}
-body.gl-body,body.gl-on{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#3E362E;background:#E4D7C4 url(/think-bg.jpg?v=japandi1) center/cover fixed no-repeat;-webkit-font-smoothing:antialiased}
+body.gl-body,body.gl-on{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#3E362E;background:#E4D7C4 url(/think-bg.jpg?v=japandi2) center/cover fixed no-repeat;-webkit-font-smoothing:antialiased}
 .gl-wrap{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:clamp(14px,4vw,48px);box-sizing:border-box}
 .gl-wrap *{box-sizing:border-box}
 

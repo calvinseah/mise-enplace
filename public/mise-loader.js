@@ -3,7 +3,8 @@
 // The app's name under the logo comes from data-app on this script's tag.
 (function () {
   var KEY = 'mise-opened', root = document.documentElement, me = document.currentScript;
-  try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) { return; }
+  // Plays at most once every 12 hours on a device (not in every new tab or home-screen launch).
+  try { var last = +localStorage.getItem(KEY) || 0; if (sessionStorage.getItem(KEY) || Date.now() - last < 12 * 3600e3) return; localStorage.setItem(KEY, String(Date.now())); sessionStorage.setItem(KEY, '1'); } catch (e) { return; }
   var app = (me && me.getAttribute('data-app')) || '';
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var box = document.createElement('div');
@@ -23,7 +24,8 @@
   if (app) { var b = document.createElement('b'); b.textContent = app; b.style.setProperty('--mzw', 'url(/word-' + app.toLowerCase() + '.svg)'); box.appendChild(b); }
   root.appendChild(box);
 
-  var drawn = false, ready = document.readyState === 'complete', gone = false;
+  // Leaves as soon as the page can be used: it no longer waits for every picture and font to finish downloading.
+  var drawn = false, ready = document.readyState !== 'loading', gone = false;
   function leave() {
     if (gone) return;
     gone = true;
@@ -32,7 +34,7 @@
   }
   function check() { if (drawn && ready) leave(); }
   box.addEventListener('click', leave);
-  window.addEventListener('load', function () { ready = true; check(); });
+  document.addEventListener('DOMContentLoaded', function () { ready = true; check(); });
   setTimeout(function () { drawn = true; check(); }, still ? 700 : 2150);
-  setTimeout(leave, 6000);   // never hold anyone up on a slow connection
+  setTimeout(leave, 3500);   // never hold anyone up on a slow connection
 })();
