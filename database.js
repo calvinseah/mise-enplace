@@ -89,6 +89,25 @@ function createSchema() {
   // never by a manager. Admin-managed list for protecting sensitive timesheets.
   if (!cols.includes('edit_locked'))      db.run(`ALTER TABLE staff ADD COLUMN edit_locked INTEGER NOT NULL DEFAULT 0`);
 
+  // Effective-dated pay rates: a staff member can be given a new rate from a chosen
+  // date. Payroll for a shift uses the rate whose effective_date is on or before the
+  // shift date (the most recent such row). When no row covers a date, the staff row's
+  // own monthly_salary/hourly_rate is the baseline rate (the rate since they started).
+  db.run(`CREATE TABLE IF NOT EXISTS staff_pay_rates (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    staff_id        INTEGER NOT NULL,
+    effective_date  TEXT NOT NULL,
+    staff_type      TEXT CHECK(staff_type IN ('fulltime','parttime')),
+    monthly_salary  REAL,
+    hourly_rate     REAL,
+    note            TEXT,
+    created_at      TEXT,
+    created_by      TEXT,
+    UNIQUE(staff_id, effective_date),
+    FOREIGN KEY(staff_id) REFERENCES staff(id)
+  )`);
+  db.run(`CREATE INDEX IF NOT EXISTS idx_pay_rates_staff_date ON staff_pay_rates (staff_id, effective_date)`);
+
   db.run(`CREATE TABLE IF NOT EXISTS attendance (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     staff_id         INTEGER NOT NULL,
@@ -249,6 +268,23 @@ function createSchema() {
     email TEXT, submission_id INTEGER, slug TEXT,
     status TEXT DEFAULT 'sent', sent_by TEXT, sent_at TEXT, signed_at TEXT
   )`);
+  // Contracts issued and signed in Punch (see routes/contracts.js). Older rows have none of these.
+  { const have = all(`PRAGMA table_info(contracts)`).map(r => r.name);
+    for (const [c, t] of [['kind','TEXT'],['details','TEXT'],['doc','TEXT'],['token','TEXT'],['created_at','TEXT'],['employer_sig','TEXT'],
+      ['sign_name','TEXT'],['sign_image','TEXT'],['sign_ip','TEXT'],['sign_mobile','TEXT'],['voided_at','TEXT'],['void_reason','TEXT'],['application_id','INTEGER'],['new_hire','TEXT']])
+      if (!have.includes(c)) db.run(`ALTER TABLE contracts ADD COLUMN ${c} ${t}`); }
+
+  // Job applications from the public careers page (/careers). CVs are kept as files next to the
+  // database (punch-files/cv), not inside it, so the database stays small.
+  db.run(`CREATE TABLE IF NOT EXISTS job_applications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL, mobile TEXT, email TEXT,
+    position TEXT, emp_type TEXT, outlets TEXT, start_date TEXT, availability TEXT,
+    work_status TEXT, experience TEXT,
+    cv_file TEXT, cv_name TEXT, cv_mime TEXT, cv_size INTEGER,
+    status TEXT NOT NULL DEFAULT 'new', notes TEXT,
+    created_at TEXT NOT NULL, updated_at TEXT, updated_by TEXT, ip TEXT
+  )`);
 
   db.run(`CREATE TABLE IF NOT EXISTS faults (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -384,8 +420,12 @@ function createSchema() {
   )`);
   // Add plain_password column if upgrading existing DB
   try { db.run('ALTER TABLE users ADD COLUMN plain_password TEXT'); } catch(e) {}
+  // Passwords are kept only scrambled (bcrypt). Readable copies used to be kept here; wipe any left.
+  try { db.run('UPDATE users SET plain_password=NULL WHERE plain_password IS NOT NULL'); } catch(e) {}
   // Email for the MISE sign-in: the pass from think.hellomise.ai/sso is matched to a login by this email
   try { db.run('ALTER TABLE users ADD COLUMN email TEXT'); } catch(e) {}
+  // Which staff record a manager login belongs to (Users › link to staff). The user screens read and write it.
+  try { db.run('ALTER TABLE users ADD COLUMN staff_id INTEGER'); } catch(e) {}
 
   db.run(`CREATE TABLE IF NOT EXISTS user_outlets (
     user_id   INTEGER NOT NULL,
@@ -517,8 +557,57 @@ function computeCPF(staff, grossPay, periodEnd) {
   return { empCPF, erCPF, netPay: grossPay - empCPF, cappedGross, exceedsCeiling };
 }
 
+// ─── EFFECTIVE-DATED PAY RATES ────────────────────────────────────────────────
+// Returns a staff-like object whose staff_type / monthly_salary / hourly_rate are
+// the ones in effect on `dateStr` (YYYY-MM-DD). Falls back to the staff row's own
+// columns when no dated rate covers that date. `staff` must carry an `id`.
+function effectiveRate(staff, dateStr) {
+  if (!staff || !staff.id || !dateStr) return staff;
+  const row = get(
+    `SELECT staff_type, monthly_salary, hourly_rate FROM staff_pay_rates
+     WHERE staff_id=? AND effective_date<=? ORDER BY effective_date DESC LIMIT 1`,
+    [staff.id, dateStr]
+  );
+  if (!row) return staff;
+  return {
+    ...staff,
+    staff_type:     row.staff_type     || staff.staff_type,
+    monthly_salary: row.monthly_salary != null ? row.monthly_salary : staff.monthly_salary,
+    hourly_rate:    row.hourly_rate    != null ? row.hourly_rate    : staff.hourly_rate,
+  };
+}
+
+// Fold any rate changes that have come due (effective_date <= today) into the staff
+// row's base columns, so "current rate" shown around the app stays correct without a
+// daily job. Historical payroll still resolves per-shift via effectiveRate().
+function applyDueRates(today) {
+  today = today || new Date(Date.now() + 8*3600000).toISOString().slice(0,10);
+  const due = all(
+    `SELECT p.staff_id, p.staff_type, p.monthly_salary, p.hourly_rate
+     FROM staff_pay_rates p
+     WHERE p.effective_date <= ?
+       AND p.effective_date = (SELECT MAX(effective_date) FROM staff_pay_rates
+                               WHERE staff_id=p.staff_id AND effective_date<=?)`,
+    [today, today]
+  );
+  for (const r of due) {
+    db.run(
+      `UPDATE staff SET
+         staff_type     = COALESCE(?, staff_type),
+         monthly_salary = ?,
+         hourly_rate    = ?
+       WHERE id=?`,
+      [r.staff_type, r.monthly_salary, r.hourly_rate, r.staff_id]
+    );
+  }
+  if (due.length) saveDB();
+  return due.length;
+}
+
 // ─── SHIFT COST ───────────────────────────────────────────────────────────────
-function computeShiftCost(staff, hours, isPublicHoliday) {
+// `dateStr` (optional, YYYY-MM-DD) resolves the rate in effect on the shift date.
+function computeShiftCost(staff, hours, isPublicHoliday, dateStr) {
+  if (dateStr) staff = effectiveRate(staff, dateStr);
   if (staff.staff_type === 'parttime') {
     const rate = staff.hourly_rate || 0;
     return isPublicHoliday
@@ -599,6 +688,7 @@ module.exports = {
   initDB, syncAdminPassword, run, get, all, saveDB, exportDB,
   encryptField, decryptField,
   computeShiftCost, computeCPF, computeSHG, computeSDL, getCPFRates, getAge,
+  effectiveRate, applyDueRates,
 };
 
 // ─── APPLICATIONS SCHEMA (appended at runtime via initDB migration) ───────────

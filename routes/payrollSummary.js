@@ -41,20 +41,30 @@ function computeAllPayroll(from, to, outletId, staffId) {
 
     let totalHours = 0, grossPay = 0, regularHours = 0, otHours = 0, phHours = 0;
 
+    // Rate in effect at period end (for salaried full-timers, whose monthly salary
+    // covers the whole month regardless of per-shift dates).
+    const sgd       = (iso) => new Date(new Date(iso).getTime() + 8*3600000).toISOString().slice(0,10);
+    const endRate   = db.effectiveRate(s, to);
+    const endSalary = endRate.monthly_salary || 0;
+
     for (const r of records) {
       const hrs = r.total_hours || 0;
       totalHours += hrs;
       if (r.is_public_holiday) phHours += hrs;
 
-      if (s.staff_type === 'parttime') {
-        const rate = s.hourly_rate || 0;
+      // Pay each shift at the rate in effect on that shift's date.
+      const sr   = db.effectiveRate(s, sgd(r.clock_in));
+      const type = sr.staff_type || s.staff_type;
+
+      if (type === 'parttime') {
+        const rate = sr.hourly_rate || 0;
         grossPay += r.is_public_holiday ? hrs * rate * 1.5 : hrs * rate;
         regularHours += r.is_public_holiday ? 0 : hrs;
       } else {
-        const salary = s.monthly_salary || 0;
+        const salary = sr.monthly_salary || 0;
         const heq    = salary / 26 / 8;
         if (salary > 2600) {
-          grossPay = salary;
+          grossPay = endSalary;  // salaried: flat monthly salary as at period end
           regularHours += hrs;
         } else {
           const reg = Math.min(hrs, 8), ot = Math.max(0, hrs - 8);
@@ -64,7 +74,7 @@ function computeAllPayroll(from, to, outletId, staffId) {
       }
     }
 
-    if (!records.length) grossPay = s.monthly_salary || 0;  // salaried FT with no clock-ins this period
+    if (!records.length) grossPay = endSalary;  // salaried FT with no clock-ins this period
     grossPay = Math.round(grossPay * 100) / 100;
     const exempt = !!s.cpf_exempt;
     const cpf = (!exempt && grossPay > 50) ? computeCPF(s, grossPay, to) : null;

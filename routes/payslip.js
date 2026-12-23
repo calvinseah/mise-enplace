@@ -169,7 +169,7 @@ function computeParttimePayslip(staff, records, from, to, computeShiftCost, comp
   for (const r of records) {
     const hours = r.total_hours || 0;
     const isPH = r.is_public_holiday === 1;
-    const { cost, rate } = computeShiftCost(staff, hours, isPH);
+    const { cost, rate } = computeShiftCost(staff, hours, isPH, sgDate(r.clock_in));
     totalHours += hours;
     grossPay += cost;
 
@@ -228,7 +228,8 @@ function computeParttimePayslip(staff, records, from, to, computeShiftCost, comp
 }
 
 function computeFulltimePayslip(staff, records, from, to, computeShiftCost, computeCPF, outlets) {
-  const salary = staff.monthly_salary || 0;
+  // A monthly salary covers the whole period — use the rate in effect at period end.
+  const salary = (db.effectiveRate(staff, to).monthly_salary) || 0;
   const isHighEarner = salary > 2600;
   const hourlyEquiv = salary / 26 / 8;
 
@@ -241,7 +242,7 @@ function computeFulltimePayslip(staff, records, from, to, computeShiftCost, comp
   for (const r of records) {
     const hours = r.total_hours || 0;
     const isPH = r.is_public_holiday === 1;
-    const { cost, otHours: ot } = computeShiftCost(staff, hours, isPH);
+    const { cost, otHours: ot } = computeShiftCost(staff, hours, isPH, sgDate(r.clock_in));
     totalHours += hours;
     if (ot) otHours += ot;
 

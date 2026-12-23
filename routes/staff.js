@@ -55,6 +55,7 @@ router.get('/public-search', (req, res) => {
 router.get('/', (req, res) => {
   try {
     const isAdmin = req.session?.user?.role === 'admin';
+    db.applyDueRates();  // fold any rate changes that have come due into current rates
     const rows = db.all(`SELECT * FROM staff ORDER BY is_active DESC, name`);
     res.json(rows.map(s => safeStaff(s, false, isAdmin)));
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -67,6 +68,72 @@ router.get('/:id', (req, res) => {
     if (!s) return res.status(404).json({ error: 'Not found' });
     const isAdminSingle = req.session?.user?.role === 'admin';
     res.json(safeStaff(s, true, isAdminSingle));
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ── PAY RATE HISTORY (admin only) ─────────────────────────────────────────────
+// A staff member can be given a new pay rate from a chosen date. Payroll uses the
+// rate in effect on each shift's date; shifts before a change keep the old rate.
+function rateAdminOK(req, res) {
+  if (req.session?.user?.role !== 'admin') { res.status(403).json({ error: 'Admin only' }); return false; }
+  return true;
+}
+
+// List base + scheduled rates for a staff member
+router.get('/:id/rates', (req, res) => {
+  if (!rateAdminOK(req, res)) return;
+  try {
+    db.applyDueRates();
+    const s = db.get(`SELECT id, name, staff_type, monthly_salary, hourly_rate FROM staff WHERE id=?`, [req.params.id]);
+    if (!s) return res.status(404).json({ error: 'Not found' });
+    const rates = db.all(
+      `SELECT id, effective_date, staff_type, monthly_salary, hourly_rate, note, created_at
+       FROM staff_pay_rates WHERE staff_id=? ORDER BY effective_date DESC`,
+      [req.params.id]
+    );
+    res.json({
+      base: { staff_type: s.staff_type, monthly_salary: s.monthly_salary, hourly_rate: s.hourly_rate },
+      rates,
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Add or replace a dated pay rate (one per effective date)
+router.post('/:id/rates', (req, res) => {
+  if (!rateAdminOK(req, res)) return;
+  const { effective_date, staff_type, monthly_salary, hourly_rate, note } = req.body;
+  if (!effective_date || !/^\d{4}-\d{2}-\d{2}$/.test(effective_date)) {
+    return res.status(400).json({ error: 'A valid effective date (YYYY-MM-DD) is required' });
+  }
+  try {
+    const s = db.get(`SELECT id, staff_type FROM staff WHERE id=?`, [req.params.id]);
+    if (!s) return res.status(404).json({ error: 'Not found' });
+    const type = (staff_type === 'fulltime' || staff_type === 'parttime') ? staff_type : s.staff_type;
+    const sal  = type === 'fulltime' ? (parseFloat(monthly_salary) || null) : null;
+    const hr   = type === 'parttime' ? (parseFloat(hourly_rate)   || null) : null;
+    if (sal == null && hr == null) {
+      return res.status(400).json({ error: type === 'fulltime' ? 'A monthly salary is required' : 'An hourly rate is required' });
+    }
+    const who = req.session?.user?.username || req.session?.user?.name || null;
+    // upsert by (staff_id, effective_date) — manual, so it works on any SQLite build
+    db.run(`DELETE FROM staff_pay_rates WHERE staff_id=? AND effective_date=?`, [req.params.id, effective_date]);
+    db.run(
+      `INSERT INTO staff_pay_rates (staff_id, effective_date, staff_type, monthly_salary, hourly_rate, note, created_at, created_by)
+       VALUES (?,?,?,?,?,?,?,?)`,
+      [req.params.id, effective_date, type, sal, hr, note || null, new Date().toISOString(), who]
+    );
+    db.applyDueRates();
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Delete a dated pay rate
+router.delete('/:id/rates/:rateId', (req, res) => {
+  if (!rateAdminOK(req, res)) return;
+  try {
+    db.run(`DELETE FROM staff_pay_rates WHERE id=? AND staff_id=?`, [req.params.rateId, req.params.id]);
+    db.applyDueRates();
+    res.json({ success: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

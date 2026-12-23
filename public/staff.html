@@ -200,8 +200,6 @@ tbody tr:last-child td{border-bottom:none}
     <a href="/companies"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Companies</a>
     <a href="/labour-cost" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Labour Cost</a>
     <a href="/audit"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Audit Log</a>
-    <a href="/recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Recipes</a>
-    <a href="/maise-kb"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>MAIse KB</a>
     <a href="/users"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</a>
     <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>Clock-in page</a>
   </nav>
@@ -325,6 +323,18 @@ tbody tr:last-child td{border-bottom:none}
       <div class="fg" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:500"><input type="checkbox" id="sCpfExempt" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer"> CPF exempt <span style="font-size:11px;font-weight:400;color:var(--ink-60)">(foreigners, EP holders etc.)</span></label></div>
       <div class="fg" style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:500"><input type="checkbox" id="sMbmf" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer"> Muslim — contributes MBMF <span style="font-size:11px;font-weight:400;color:var(--ink-60)">(any race; stacks on CDAC/SINDA if applicable)</span></label></div>
 
+      <!-- Pay rate changes (edit only) -->
+      <div class="fg" id="grpRates" style="grid-column:1/-1;display:none">
+        <div class="section-heading" style="margin-bottom:6px">Pay rate changes</div>
+        <div class="hint" style="margin-bottom:8px">Give a new rate effective from a chosen date. Shifts before that date keep the old rate — payroll and payslips use the rate in force on each shift.</div>
+        <div id="rateList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+          <div style="flex:0 0 auto"><label style="font-size:11px">Effective from</label><input type="date" id="rNewDate" style="height:34px"></div>
+          <div style="flex:0 0 auto"><label style="font-size:11px" id="rNewAmtLabel">New hourly rate (SGD)</label><input type="number" id="rNewAmt" step="0.5" min="0" placeholder="10.50" style="height:34px;width:150px"></div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="addRate()" style="height:34px">Add rate change</button>
+        </div>
+      </div>
+
       <!-- Secure section -->
       <div class="section-heading">Identity &amp; Banking — encrypted at rest</div>
       <div class="fg"><label>NRIC last 4</label><input type="text" id="sNric4" placeholder="567A" maxlength="4"></div>
@@ -375,7 +385,7 @@ tbody tr:last-child td{border-bottom:none}
 let pinVal='';
 const SG_BANKS=['DBS','POSB','OCBC','UOB','Standard Chartered','Citibank','HSBC','Maybank','CIMB','RHB','Maribank','Trust Bank','GXS','Others'];
 
-function onType(){const t=document.getElementById('sType').value;document.getElementById('grpHourly').style.display=t==='parttime'?'':'none';document.getElementById('grpSalary').style.display=t==='fulltime'?'':'none';}
+function onType(){const t=document.getElementById('sType').value;document.getElementById('grpHourly').style.display=t==='parttime'?'':'none';document.getElementById('grpSalary').style.display=t==='fulltime'?'':'none';const al=document.getElementById('rNewAmtLabel');if(al){al.textContent=t==='fulltime'?'New monthly salary (SGD)':'New hourly rate (SGD)';document.getElementById('rNewAmt').step=t==='fulltime'?'100':'0.5';}}
 function onPr(){document.getElementById('grpPrYr').style.display=document.getElementById('sPr').value==='pr'?'':'none';}
 function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
 
@@ -431,6 +441,7 @@ function renderStaff(s, q){
       <td>${bankEl}</td>
       <td><div class="actions">
         <button class="btn btn-ghost btn-sm" onclick='openEdit(${x.id})' data-admin-only="1">Edit</button>
+        <a class="btn btn-ghost btn-sm" href="/contracts?staff=${x.id}" data-admin-only="1">Contracts</a>
         <button class="btn btn-ghost btn-sm" data-admin-only="1" style="color:${lockedIds.has(x.id)?'var(--warn)':'var(--ink-60)'}" onclick='toggleEditLock(${x.id},${lockedIds.has(x.id)?1:0})'>${lockedIds.has(x.id)?'Unlock hours':'Lock hours'}</button>
         <button class="btn btn-ghost btn-sm" onclick='openPayslipHistory(${x.id},"${x.name.replace(/"/g,"&quot;")}")'>Payslips</button>
         <button class="btn btn-ghost btn-sm" onclick='openLeaveEntitlements(${x.id},"${x.name.replace(/"/g,"&quot;")}")' data-admin-only="1">Leave</button>
@@ -450,6 +461,7 @@ function openAdd(){
   ['sName','sRole','sHourly','sSalary','sDob','sPrYr','sNric4','sNricFull','sBankAcc'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('sType').value='parttime';document.getElementById('sPr').value='citizen';document.getElementById('sBank').value='';
   document.getElementById('sRace').value='';document.getElementById('sCpfExempt').checked=false;document.getElementById('sMbmf').checked=false;
+  document.getElementById('grpRates').style.display='none';  // rate changes only once the person exists
   onType();onPr();document.getElementById('staffOverlay').classList.add('open');
 }
 
@@ -470,9 +482,55 @@ async function openEdit(id){
   document.getElementById('sBank').value=s.bank_name||'';
   document.getElementById('sBankAcc').value=s.bank_account||'';
   onType();onPr();document.getElementById('staffOverlay').classList.add('open');
+  loadRates(s.id);
 }
 
 function closeStaff(){document.getElementById('staffOverlay').classList.remove('open');}
+
+// ── Pay rate changes ──────────────────────────────────────────────────────────
+function rateFmt(x){return x.staff_type==='fulltime'?`$${(+x.monthly_salary||0).toFixed(2)}/mo`:`$${(+x.hourly_rate||0).toFixed(2)}/hr`;}
+async function loadRates(id){
+  const grp=document.getElementById('grpRates');
+  try{
+    const r=await fetch(`/api/staff/${id}/rates`);
+    if(!r.ok){grp.style.display='none';return;}  // non-admins don't see pay
+    const d=await r.json();
+    const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+    let html=`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--linen,#E7D9C8);border-radius:7px">`
+      +`<span style="font-size:12.5px"><strong>Starting rate</strong> · ${rateFmt(d.base)}</span>`
+      +`<span style="font-size:10.5px;color:var(--ink-60)">baseline</span></div>`;
+    html+=d.rates.map(rt=>{
+      const upcoming=rt.effective_date>today;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border:1px solid var(--ink-08);border-radius:7px">`
+        +`<span style="font-size:12.5px">From <strong>${rt.effective_date}</strong> · ${rateFmt(rt)}${rt.note?` · <span style="color:var(--ink-60)">${rt.note}</span>`:''}</span>`
+        +`<span style="display:flex;gap:10px;align-items:center">`
+        +(upcoming?`<span style="font-size:10px;letter-spacing:.5px;color:var(--accent);font-weight:700">UPCOMING</span>`:`<span style="font-size:10px;letter-spacing:.5px;color:var(--ink-60)">ACTIVE</span>`)
+        +`<button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);padding:2px 8px" onclick="delRate(${rt.id})">Remove</button></span></div>`;
+    }).join('');
+    document.getElementById('rateList').innerHTML=html;
+    grp.style.display='';onType();
+  }catch(e){grp.style.display='none';}
+}
+async function addRate(){
+  const id=document.getElementById('staffId').value;if(!id)return;
+  const t=document.getElementById('sType').value;
+  const date=document.getElementById('rNewDate').value;
+  const amt=parseFloat(document.getElementById('rNewAmt').value);
+  if(!date){showAlert('Pick an effective date','err');return;}
+  if(!amt||amt<=0){showAlert('Enter the new rate','err');return;}
+  const body={effective_date:date,staff_type:t};
+  if(t==='fulltime')body.monthly_salary=amt;else body.hourly_rate=amt;
+  const r=await fetch(`/api/staff/${id}/rates`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(d.success){document.getElementById('rNewDate').value='';document.getElementById('rNewAmt').value='';loadRates(id);loadStaff();showAlert('Rate change added','ok');}
+  else showAlert(d.error||'Error','err');
+}
+async function delRate(rateId){
+  const id=document.getElementById('staffId').value;if(!id)return;
+  const r=await fetch(`/api/staff/${id}/rates/${rateId}`,{method:'DELETE'});
+  const d=await r.json();
+  if(d.success){loadRates(id);loadStaff();}else showAlert(d.error||'Error','err');
+}
 async function saveStaff(){
   const id=document.getElementById('staffId').value;
   const t=document.getElementById('sType').value;
