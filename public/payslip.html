@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="/mise-theme.js" data-switch-host=".t-top .t-right" data-switch-before=":first-child"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -173,6 +174,7 @@ tbody tr:nth-child(even) td{background:rgba(248,250,252,.7)}
   <link rel="stylesheet" href="/mise-theme.css">
   <link rel="stylesheet" href="/think.css">
   <script src="/think.js" defer></script>
+<script src="/mise-maise.js" defer data-endpoint="/api/maise/chat" data-style="punch" data-host=".t-top" data-before=".t-right" data-hint="What was labour % last week?" data-scope="Punch: staff, shifts, pay and the knowledge base" data-tries="What was labour % last week by outlet?|Who is on leave this week?|Which outlet had the most overtime this month?|Suggest a roster for The Mad Sailors this weekend"></script>
 </head>
 <body>
 
@@ -443,7 +445,6 @@ async function logout(){await fetch('/api/auth/logout',{method:'POST'});location
 loadStaff();
 loadCompanies();
 </script>
-<script src="/maise.js"></script>
 
 <script>
 // Role-aware nav
@@ -483,9 +484,7 @@ document.querySelectorAll('.sb-nav a').forEach(a=>a.addEventListener('click',()=
 
 <script>
 async function backupDB() {
-  const token = prompt('Enter your BACKUP_TOKEN to download the database:');
-  if (!token) return;
-  window.location.href = '/api/backup?token=' + encodeURIComponent(token);
+  window.location.href = '/api/backup'; // admins only, checked by the server
 }
 </script>
 </body>

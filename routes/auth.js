@@ -5,18 +5,29 @@ const router  = express.Router();
 const db      = require('../database');
 
 // ── Login ─────────────────────────────────────────────────────────────────────
+const sso = require('../mise-sso');
+// An email for the MISE sign-in: blank is allowed (that login then only signs in here); false means it's not an email.
+const cleanEmail = (v) => { const e = String(v || '').trim().toLowerCase(); if (!e) return null; return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : false; };
+
 router.post('/login', async (req, res) => {
   const { username, password } = req.body;
   if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
   try {
     const user = db.get(`SELECT * FROM users WHERE username=? AND is_active=1`, [username.trim().toLowerCase()]);
-    console.log('[login] username:', username.trim().toLowerCase(), '| user found:', !!user, '| password hash:', user?.password?.slice(0,10));
     if (!user) return res.status(401).json({ error: 'Incorrect username or password' });
 
     const match = await bcrypt.compare(password, user.password);
-    console.log('[login] password match:', match, '| password length:', password.length);
     if (!match) return res.status(401).json({ error: 'Incorrect username or password' });
 
+    // A login with an email in Think's master list needs the Punch tick there.
+    if (user.email && !(await sso.allowed('punch', user.email))) return res.status(403).json({ error: 'Your login doesn’t include MISE Punch. Ask the owner to tick it in Think › Team & access.' });
+    req.session.user = { ...sessionUserFor(user), email: user.email || undefined };
+    res.json({ success: true, role: user.role, name: user.name || user.username });
+  } catch(e) { res.status(500).json({ error: e.message }); }
+});
+
+// The session for a login: used by the sign-in above and by the MISE sign-in pass (server.js).
+function sessionUserFor(user) {
     // Get assigned outlets for managers
     let outlets = [];
     if (user.role === 'manager') {
@@ -35,7 +46,7 @@ router.post('/login', async (req, res) => {
       staffId = st ? st.id : null;
     }
 
-    req.session.user = {
+    return {
       id:       user.id,
       username: user.username,
       name:     user.name || user.username,
@@ -44,15 +55,16 @@ router.post('/login', async (req, res) => {
       outlets:  outlets.map(o => o.id),
       outletNames: outlets.map(o => o.name),
     };
-    res.json({ success: true, role: user.role, name: user.name || user.username });
-  } catch(e) { res.status(500).json({ error: e.message }); }
-});
+}
 
 // ── Logout ────────────────────────────────────────────────────────────────────
 router.post('/logout', (req, res) => {
-  req.session.destroy();
-  res.json({ success: true });
+  sso.clear(req, res); // signing out here signs out of every MISE app
+  req.session.destroy(() => res.json({ success: true }));
 });
+
+// ── MISE sign-in: whether it's on, for the button on the sign-in page ────────
+router.get('/sso', (req, res) => res.json({ on: sso.on(), login: sso.LOGIN }));
 
 // ── Status ────────────────────────────────────────────────────────────────────
 router.get('/status', (req, res) => {
@@ -63,7 +75,7 @@ router.get('/status', (req, res) => {
 // ── User management (admin only) ──────────────────────────────────────────────
 router.get('/users', (req, res) => {
   try {
-    const users = db.all(`SELECT id, username, plain_password, role, name, staff_id, is_active, created_at FROM users ORDER BY role, username`);
+    const users = db.all(`SELECT id, username, email, plain_password, role, name, staff_id, is_active, created_at FROM users ORDER BY role, username`);
     const withOutlets = users.map(u => {
       const outlets = db.all(
         `SELECT o.id, o.name FROM user_outlets uo JOIN outlets o ON uo.outlet_id=o.id WHERE uo.user_id=?`,
@@ -79,6 +91,8 @@ router.get('/users', (req, res) => {
 
 router.post('/users', async (req, res) => {
   const { username, password, role, name, outlet_ids, staff_id } = req.body;
+  const email = cleanEmail(req.body.email);
+  if (email === false) return res.status(400).json({ error: 'That email doesn’t look right.' });
   if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
   if (!['admin','manager'].includes(role)) return res.status(400).json({ error: 'Invalid role' });
   try {
@@ -87,8 +101,8 @@ router.post('/users', async (req, res) => {
 
     const hashed = await bcrypt.hash(password, 10);
     db.run(
-      `INSERT INTO users (username, password, plain_password, role, name, staff_id, is_active, created_at) VALUES (?,?,?,?,?,?,1,?)`,
-      [username.trim().toLowerCase(), hashed, password, role, name || username, staff_id || null, new Date().toISOString()]
+      `INSERT INTO users (username, email, password, plain_password, role, name, staff_id, is_active, created_at) VALUES (?,?,?,?,?,?,?,1,?)`,
+      [username.trim().toLowerCase(), email, hashed, password, role, name || username, staff_id || null, new Date().toISOString()]
     );
     const newUser = db.get(`SELECT id FROM users WHERE username=?`, [username.trim().toLowerCase()]);
 
@@ -113,6 +127,11 @@ router.put('/users/:id', async (req, res) => {
       if (adminCount.cnt <= 1) return res.status(400).json({ error: 'Cannot remove the last admin account' });
     }
 
+    if (req.body.email !== undefined) {
+      const email = cleanEmail(req.body.email);
+      if (email === false) return res.status(400).json({ error: 'That email doesn’t look right.' });
+      db.run(`UPDATE users SET email=? WHERE id=?`, [email, req.params.id]);
+    }
     if (name !== undefined)      db.run(`UPDATE users SET name=? WHERE id=?`,      [name, req.params.id]);
     if (role !== undefined)      db.run(`UPDATE users SET role=? WHERE id=?`,      [role, req.params.id]);
     if (is_active !== undefined) db.run(`UPDATE users SET is_active=? WHERE id=?`, [is_active ? 1 : 0, req.params.id]);
@@ -146,3 +165,4 @@ router.delete('/users/:id', (req, res) => {
 });
 
 module.exports = router;
+module.exports.sessionUserFor = sessionUserFor;

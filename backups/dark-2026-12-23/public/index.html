@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EAE3D9">
+<title>MISE Punch</title>
+<meta name="apple-mobile-web-app-title" content="Punch">
+<style>
+:root{ --ink:#3E362E; --accent:#865D36; --surface:#EAE3D9; --ivory:#EDE7DE;
+  --font:'Plus Jakarta Sans',system-ui,sans-serif; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--surface);min-height:100dvh;
+  -webkit-font-smoothing:antialiased;position:relative;display:flex;justify-content:center}
+body::before{content:"";position:fixed;inset:-12%;z-index:-1;filter:blur(10px);pointer-events:none;
+  background:
+   radial-gradient(46% 46% at 10% 12%,rgba(134,93,54,.50),transparent 62%),
+   radial-gradient(42% 42% at 92% 8%,rgba(172,137,104,.52),transparent 62%),
+   radial-gradient(48% 48% at 88% 92%,rgba(147,120,91,.46),transparent 64%),
+   radial-gradient(48% 48% at 12% 94%,rgba(166,144,128,.50),transparent 62%),
+   linear-gradient(135deg,#E7DFD4,#EAE3D9 55%,#EDE7DE);}
+
+.wrap{width:100%;max-width:460px;padding:calc(env(safe-area-inset-top) + 36px) 18px max(24px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:12px;min-height:100dvh}
+.top{margin-bottom:8px}
+.top .punch{--m:46px;margin-top:10px}
+.greeting-sub{font-size:14px;font-weight:600;color:rgba(62,54,46,.6)}
+
+/* expanded icon cards — frost on an inner layer so the card clips cleanly on iOS */
+.icard{position:relative;overflow:hidden;border-radius:24px;padding:18px;text-decoration:none;
+  display:flex;flex-direction:column;justify-content:space-between;gap:30px;min-height:150px;
+  background:transparent;border:1px solid rgba(255,255,255,.55);color:var(--txt);
+  box-shadow:0 8px 22px rgba(60,45,30,.10),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .14s;
+  transform:translateZ(0)}
+.icard::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;background:var(--tint);
+  backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}
+.icard:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;min-height:0;justify-content:flex-start}
+.ic{position:relative;z-index:2;width:48px;height:48px;border-radius:15px;background:var(--icbg);
+  border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;flex-shrink:0}
+.ic svg{width:24px;height:24px;color:var(--txt);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.meta{position:relative;z-index:2;display:flex;flex-direction:column;gap:3px}
+.ttl{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:14px;line-height:1.1}
+.sub{font-size:12px;font-weight:600;color:var(--subc)}
+.arw{margin-left:auto;position:relative;z-index:2;font-size:20px;color:var(--subc)}
+</style>
+<script src="/mise-loader.js" data-app="Punch"></script>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/mise-theme.css">
+  <link rel="stylesheet" href="/phone.css">
+  <link rel="stylesheet" href="/glass-staff.css">
+  <script src="/phone.js"></script>
+</head>
+<body class="gs-home">
+<div class="wrap">
+
+  <div class="top">
+    <div class="greeting-sub" id="greetSub">Good morning</div>
+    <div class="punch" role="img" aria-label="MISE Punch"><i></i><b>Punch</b></div>
+  </div>
+
+  <!-- primary -->
+  <a href="/clock" class="icard wide" style="--tint:rgba(134,93,54,.9);--txt:#EDE7DE;--subc:rgba(237,231,222,.7);--icbg:rgba(255,255,255,.18)">
+    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+    <span class="meta"><span class="ttl">Clock In / Out</span><span class="sub">Record your shift</span></span>
+    <span class="arw">›</span>
+  </a>
+
+  <div class="grid">
+    <a href="/leave" class="icard" style="--tint:rgba(110,113,73,.28);--txt:#3E362E;--subc:rgba(62,54,46,.6);--icbg:rgba(255,255,255,.45)">
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
+      <span class="meta"><span class="ttl">Leave</span><span class="sub">Apply · balances</span></span>
+    </a>
+    <a href="/my-shifts" class="icard" style="--tint:rgba(172,137,104,.28);--txt:#3E362E;--subc:rgba(62,54,46,.6);--icbg:rgba(255,255,255,.45)">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+      <span class="meta"><span class="ttl">My Shifts</span><span class="sub">Hours by NRIC</span></span>
+    </a>
+  </div>
+
+    <a href="/join" class="icard wide" style="--tint:rgba(166,144,128,.3);--txt:#3E362E;--subc:rgba(62,54,46,.6);--icbg:rgba(255,255,255,.45)">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
+      <span class="meta"><span class="ttl">Submit Details</span><span class="sub">New registration</span></span>
+      <span class="arw">›</span>
+    </a>
+
+  <a href="/dashboard" class="icard wide" style="--tint:rgba(62,54,46,.82);--txt:#EDE7DE;--subc:rgba(237,231,222,.6);--icbg:rgba(255,255,255,.12)">
+    <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+    <span class="meta"><span class="ttl">Manager Dashboard</span><span class="sub">Attendance · Payslip · Staff</span></span>
+    <span class="arw">›</span>
+  </a>
+
+</div>
+
+<script>
+function tick(){
+  const h=new Date().getHours();
+  document.getElementById('greetSub').textContent = h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+}
+tick(); setInterval(tick,60000);
+</script>
+<script src="/announce.js"></script>
+</body>
+</html>

@@ -384,6 +384,8 @@ function createSchema() {
   )`);
   // Add plain_password column if upgrading existing DB
   try { db.run('ALTER TABLE users ADD COLUMN plain_password TEXT'); } catch(e) {}
+  // Email for the MISE sign-in: the pass from think.hellomise.ai/sso is matched to a login by this email
+  try { db.run('ALTER TABLE users ADD COLUMN email TEXT'); } catch(e) {}
 
   db.run(`CREATE TABLE IF NOT EXISTS user_outlets (
     user_id   INTEGER NOT NULL,

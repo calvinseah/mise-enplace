@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard — Mise</title>
+<style>
+:root{
+  --ink:#3E362E;--accent:#865D36;--surface:#EAE3D9;
+  --ink-60:rgba(62,54,46,.60);--ink-30:rgba(62,54,46,.30);
+  --ink-08:rgba(62,54,46,.08);--ink-04:rgba(62,54,46,.04);
+  --accent-10:rgba(134,93,54,.10);--accent-20:rgba(134,93,54,.20);
+  --white:#ffffff;--card-radius:16px;
+  --card-shadow:0 2px 12px rgba(62,54,46,.06),0 1px 3px rgba(62,54,46,.04);
+  --font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;
+  --danger:#C0392B;--success:#2E6B3E;--warn:#B7791F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#EAE3D9;color:var(--ink);display:flex;min-height:100vh;font-size:13px}
+.sidebar{width:216px;background:#3E362E;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden}
+.sb-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sb-logo-row{display:flex;align-items:center;gap:9px}
+.sb-icon{width:28px;height:28px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-icon svg{width:15px;height:15px;stroke:#fff}
+.sb-name{font-size:15px;font-weight:400;color:#fff;font-family:var(--font-display)}
+.sb-addr{font-size:11px;color:rgba(255,255,255,.35);margin-top:2px;line-height:1.4}
+.sb-nav{padding:8px;flex:1}
+.sb-nav a{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:10px;color:rgba(255,255,255,.45);text-decoration:none;font-size:12.5px;font-weight:500;transition:all .12s;margin-bottom:1px}
+.sb-nav a:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.05)}
+.sb-nav a.active{color:#fff;background:rgba(255,255,255,.09)}
+.sb-nav a svg{width:15px;height:15px;flex-shrink:0;opacity:.6;transition:opacity .12s}
+.sb-nav a:hover svg,.sb-nav a.active svg{opacity:1}
+
+.sb-group{margin-bottom:1px}
+.sb-group-header{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:10px;color:rgba(255,255,255,.45);cursor:pointer;font-size:12.5px;font-weight:500;transition:all .12s;user-select:none}
+.sb-group-header:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.05)}
+.sb-group-header svg:first-child{width:15px;height:15px;flex-shrink:0;opacity:.6}
+.sb-group-header span{flex:1}
+.sb-chevron{width:13px;height:13px;flex-shrink:0;opacity:.4;transition:transform .2s}
+.sb-group.open .sb-chevron{transform:rotate(180deg)}
+.sb-sub{display:none;padding:2px 0 4px 32px}
+.sb-group.open .sb-sub{display:block}
+.sb-sub a{display:block;padding:5px 9px;border-radius:8px;color:rgba(255,255,255,.35);text-decoration:none;font-size:12px;font-weight:500;transition:all .12s;margin-bottom:1px}
+.sb-sub a:hover{color:rgba(255,255,255,.75);background:rgba(255,255,255,.05)}
+.sb-sub a.active{color:#fff;background:rgba(255,255,255,.09)}
+
+.sb-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,.06)}
+.sb-logout{background:none;border:none;color:rgba(255,255,255,.3);font-size:11.5px;font-family:var(--font);cursor:pointer;padding:0;display:flex;align-items:center;gap:6px;transition:color .12s}
+.sb-logout:hover{color:rgba(255,255,255,.6)}
+.sb-logout svg{width:13px;height:13px}
+.main{flex:1;padding:28px 32px;min-width:0;overflow:auto}
+.page-header{margin-bottom:24px}
+.page-title{font-size:20px;font-weight:400;color:var(--ink);font-family:var(--font-display);letter-spacing:-.01em;line-height:1.2}
+.page-sub{font-size:12.5px;color:var(--ink-60);margin-top:3px}
+.card{background:var(--white);border-radius:var(--card-radius);box-shadow:var(--card-shadow);border:1px solid var(--ink-08);padding:20px 24px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--white);border-radius:var(--card-radius);box-shadow:var(--card-shadow);border:1px solid var(--ink-08);padding:16px 18px}
+.stat-label{font-size:11px;font-weight:500;color:var(--ink-60);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.stat-label svg{width:12px;height:12px;opacity:.6}
+.stat-val{font-size:26px;font-weight:400;color:var(--ink);font-family:var(--font-display);letter-spacing:-.01em;line-height:1}
+.stat-accent .stat-val{color:var(--accent)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:11px;font-weight:500;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em}
+.fg input,.fg select{height:32px;padding:0 10px;border:1px solid var(--ink-08);border-radius:10px;font-size:12.5px;color:var(--ink);background:var(--white);font-family:var(--font);outline:none;transition:border-color .12s,box-shadow .12s;min-width:130px}
+.fg input:focus,.fg select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-10)}
+.fg select{-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%230F172A' stroke-opacity='.4' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.btn{height:32px;padding:0 14px;border-radius:10px;border:none;font-size:12.5px;font-weight:500;font-family:var(--font);cursor:pointer;transition:all .12s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn svg{width:13px;height:13px;flex-shrink:0}
+.btn-primary{background:#3E362E;color:#fff}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{background:transparent;color:var(--ink-60);border:1px solid var(--ink-08)}
+.btn-ghost:hover{background:var(--ink-04);color:var(--ink)}
+.btn-sm{height:26px;padding:0 10px;font-size:11.5px}
+.tabs{display:flex;border-bottom:1px solid var(--ink-08);margin-bottom:16px}
+.tab{padding:8px 14px;font-size:12.5px;font-weight:500;color:var(--ink-60);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s;user-select:none}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--ink)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{padding:8px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--ink-08);white-space:nowrap}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--ink-04);vertical-align:middle}
+tbody tr:hover td{background:var(--surface)}
+tbody tr:last-child td{border-bottom:none}
+.sum-row td{background:var(--surface);font-weight:600;color:var(--ink);border-top:1px solid var(--ink-08);border-bottom:none}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500}
+.badge svg{width:10px;height:10px}
+.badge-ph{background:rgba(99,102,241,.1);color:var(--accent)}
+.badge-amended{background:rgba(245,158,11,.1);color:var(--warn)}
+.active-dot{display:inline-flex;align-items:center;gap:5px;font-size:11.5px}
+.active-dot svg{width:8px;height:8px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:10px;width:90%;max-width:480px;box-shadow:0 20px 40px rgba(0,0,0,.15),0 0 0 1px var(--ink-08);padding:24px;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;gap:9px;margin-bottom:20px}
+.modal-header svg{width:16px;height:16px;color:var(--ink-60)}
+.modal-title{font-size:16px;font-weight:400;color:var(--ink);font-family:var(--font-display)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg-full{grid-column:1/-1}
+.fg input[type=datetime-local],.fg input[type=number],.fg input[type=text],.fg textarea{width:100%}
+.fg textarea{height:72px;padding:8px 10px;resize:vertical;border:1px solid var(--ink-08);border-radius:10px;font-size:12.5px;font-family:var(--font);color:var(--ink);outline:none}
+.fg textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-10)}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--ink-08)}
+.hol-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--ink-04)}
+.hol-row:last-child{border-bottom:none}
+.hol-date{font-size:12px;font-weight:500;color:var(--ink);min-width:100px;font-variant-numeric:tabular-nums}
+.hol-name{flex:1;font-size:12.5px;color:var(--ink-60)}
+.hol-del{background:none;border:none;cursor:pointer;color:var(--ink-30);padding:4px;border-radius:4px;display:flex;align-items:center;transition:all .12s}
+.hol-del svg{width:14px;height:14px}
+.hol-del:hover{background:rgba(239,68,68,.08);color:var(--danger)}
+.alert{padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:500;margin-bottom:12px;border:1px solid;display:flex;align-items:center;gap:7px}
+.alert svg{width:14px;height:14px;flex-shrink:0}
+.alert-ok{background:rgba(16,185,129,.08);color:var(--success);border-color:rgba(16,185,129,.2)}
+.alert-err{background:rgba(239,68,68,.08);color:var(--danger);border-color:rgba(239,68,68,.2)}
+.empty{text-align:center;color:var(--ink-30);padding:40px;font-size:12.5px}
+</style>
+<style>
+/* ── Mobile ── */
+.mob-topbar{display:none}
+.mob-home{display:none}
+
+/* Mobile shift cards (hidden on desktop) */
+#mobileShiftCards{display:none}
+.shift-card{background:var(--white);border-radius:12px;border:1px solid var(--ink-08);padding:14px;margin-bottom:10px}
+.shift-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.shift-card-name{font-size:14px;font-weight:600;color:var(--ink)}
+.shift-card-outlet{font-size:11.5px;color:var(--ink-60);margin-bottom:6px}
+.shift-card-times{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-60);margin-bottom:8px}
+.shift-card-time{font-weight:500;color:var(--ink)}
+.shift-card-stats{display:flex;gap:10px;flex-wrap:wrap}
+.shift-stat{background:var(--surface);border-radius:6px;padding:4px 10px;font-size:11.5px;font-weight:500;color:var(--ink)}
+.shift-card-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.shift-card-actions .btn{height:34px;font-size:12px;flex:1;justify-content:center}
+.active-pill{background:#F0FDF4;color:#2E6B3E;border:1px solid rgba(46,107,62,.2);border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600}
+.ph-pill{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;border-radius:20px;padding:2px 8px;font-size:10px;font-weight:600}
+
+/* Mobile home screen styles */
+.mob-hero{background:#3E362E;padding:14px 16px 18px;position:relative;overflow:hidden}
+.mob-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.04)}
+.mob-outlet-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;padding-bottom:2px}
+.mob-outlet-tabs::-webkit-scrollbar{display:none}
+.mob-outlet-tab{flex-shrink:0;height:27px;padding:0 13px;border-radius:20px;border:1.5px solid rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.55);font-size:11.5px;font-weight:500;font-family:var(--font);cursor:pointer;white-space:nowrap}
+.mob-outlet-tab.active{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.45);color:#fff;font-weight:600}
+.mob-hero-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.mob-hero-val{font-size:32px;font-weight:400;font-family:'DM Serif Display',serif;color:#fff;line-height:1;margin-bottom:3px}
+.mob-hero-sub{font-size:11.5px;color:rgba(255,255,255,.4);margin-bottom:12px}
+.mob-hero-chips{display:flex;gap:6px;flex-wrap:wrap}
+.mob-chip{background:rgba(255,255,255,.1);border-radius:20px;padding:4px 11px;font-size:11.5px;font-weight:500;color:#fff;display:flex;align-items:center;gap:5px}
+.mob-chip-dot{width:6px;height:6px;border-radius:50%}
+
+.mob-body{padding:12px 14px;overflow-y:auto}
+.mob-sec{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px}
+.mob-sec-title{font-size:13px;font-weight:600;color:var(--ink)}
+.mob-sec-link{font-size:12px;color:var(--accent);font-weight:500;text-decoration:none;cursor:pointer}
+
+.mob-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.mob-stat{background:var(--white);border-radius:14px;padding:13px;border:1px solid var(--ink-08)}
+.mob-stat-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.mob-stat-num{font-size:22px;font-weight:400;font-family:'DM Serif Display',serif;color:var(--ink);line-height:1}
+.mob-stat-lbl{font-size:11px;color:var(--ink-60);margin-top:3px}
+.mob-stat-note{font-size:10.5px;font-weight:600;margin-top:3px}
+
+.mob-alert{background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:11px 13px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.mob-alert-ico{width:30px;height:30px;border-radius:8px;background:rgba(183,121,31,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mob-alert-body{flex:1;min-width:0}
+.mob-alert-title{font-size:12.5px;font-weight:600;color:#B7791F}
+.mob-alert-detail{font-size:11px;color:rgba(183,121,31,.65);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mob-fix-btn{height:26px;padding:0 11px;border-radius:7px;background:#B7791F;color:#fff;border:none;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font);flex-shrink:0}
+
+.mob-app-row{background:var(--white);border-radius:12px;padding:11px 13px;margin-bottom:8px;display:flex;align-items:center;gap:10px;border:1px solid var(--ink-08)}
+.mob-app-av{width:34px;height:34px;border-radius:50%;background:var(--surface);border:1px solid var(--ink-08);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--accent);flex-shrink:0}
+.mob-app-info{flex:1;min-width:0}
+.mob-app-name{font-size:13px;font-weight:600;color:var(--ink)}
+.mob-app-detail{font-size:11px;color:var(--ink-60);margin-top:1px}
+.mob-app-btns{display:flex;gap:5px}
+.mob-naughty-count{flex-shrink:0;font-weight:700;font-size:14px;color:#C0392B;background:rgba(192,57,43,.1);border-radius:8px;padding:4px 9px}
+.mob-ok{height:27px;padding:0 11px;border-radius:7px;background:var(--accent);color:#fff;border:none;font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.mob-no{height:27px;padding:0 9px;border-radius:7px;background:rgba(192,57,43,.08);color:#C0392B;border:1px solid rgba(192,57,43,.2);font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--font)}
+
+.mob-onshift{background:var(--white);border-radius:12px;padding:11px 13px;margin-bottom:8px;display:flex;align-items:center;gap:10px;border:1px solid var(--ink-08)}
+.mob-onshift-av{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0}
+.mob-onshift-info{flex:1}
+.mob-onshift-name{font-size:13px;font-weight:600;color:var(--ink)}
+.mob-onshift-detail{font-size:11px;color:var(--ink-60);margin-top:1px}
+.mob-onshift-time{text-align:right;font-size:12px;font-weight:600;color:var(--accent)}
+.mob-onshift-hrs{font-size:11px;color:var(--ink-30)}
+
+/* Bottom nav */
+.mob-bottom-nav{background:var(--white);border-top:1px solid var(--ink-08);display:none;padding:10px 0 max(20px,env(safe-area-inset-bottom))}
+.mob-nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;font-family:var(--font)}
+.mob-nav-btn svg{width:21px;height:21px;stroke:var(--ink-30);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mob-nav-btn.active svg{stroke:var(--accent)}
+.mob-nav-lbl{font-size:10px;font-weight:500;color:var(--ink-30)}
+.mob-nav-btn.active .mob-nav-lbl{color:var(--accent);font-weight:600}
+
+@media(max-width:480px){
+  body{flex-direction:column}
+  /* Hide desktop chrome */
+  .sidebar{display:none!important}
+  .main{display:none!important}
+  .mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:399}
+
+  /* Show mobile home */
+  .mob-home{display:flex;flex-direction:column;min-height:100vh}
+  .mob-bottom-nav{display:flex}
+
+  /* Modal */
+  .modal{width:96%;max-height:88vh;border-radius:16px;padding:20px 16px}
+  .modal-footer{flex-direction:column}
+  .modal-footer .btn{width:100%;justify-content:center;height:42px}
+}
+</style>
+  <script src="/mise-loader.js" data-app="Punch"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/mise-theme.css">
+  <link rel="stylesheet" href="/think.css">
+  <script src="/think.js" defer></script>
+</head>
+<body>
+
+<!-- Mobile top bar -->
+<div class="mob-topbar">
+  <button class="mob-hamburger" onclick="openNav()" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+  <a href="/" class="mob-brand">
+    <div class="mob-icon"><span>M</span></div>
+    <div class="mob-name">Mise</div>
+  </a>
+</div>
+<div class="mob-overlay" id="mobOverlay" onclick="closeNav()"></div>
+
+<aside class="sidebar" id="sidebar">
+      <button onclick="closeNav()" style="display:none;position:absolute;top:14px;right:14px;width:30px;height:30px;background:rgba(255,255,255,.1);border:none;border-radius:8px;cursor:pointer;color:rgba(255,255,255,.7);font-size:18px;align-items:center;justify-content:center" class="mob-close-btn" aria-label="Close menu">×</button>
+<div class="sb-logo">
+    <div class="sb-logo-row">
+      <a href="/" style="display:flex;align-items:center;gap:9px;text-decoration:none">
+      <div class="sb-icon">
+        <!-- Lucide: beer (mug) -->
+        <span style="font-family:'DM Serif Display',serif;font-size:18px;font-weight:400;color:#fff;line-height:1">M</span>
+      </div>
+      <div><div class="sb-name">Mise</div><div class="sb-addr">Every person, in place.</div></div>
+      </a>
+    </div>
+  </div>
+    <nav class="sb-nav">
+    <a href="/dashboard" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/></svg>Dashboard</a>
+    <a href="/staff" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Staff</a>
+    <a href="/applications" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>Applications</a>
+    <a href="/leave-admin" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>Leave</a>
+    <a href="/roster" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Roster</a>
+    <a href="/payslip"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Payslip</a>
+    <a href="/payroll-summary"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Payroll</a>
+    <a href="/companies"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Companies</a>
+    <a href="/contracts"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>Contracts</a>
+    <a href="/labour-cost" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Labour Cost</a>
+    <a href="/audit"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Audit Log</a>
+    <a href="/recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Recipes</a>
+    <a href="/maise-kb"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>MAIse KB</a>
+    <a href="/announcements"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>Announcements</a>
+    <a href="/users"  data-admin-only="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users</a>
+    <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>Clock-in page</a>
+  </nav>
+  <div class="sb-footer">
+    <button class="sb-logout" onclick="logout()">
+      <!-- Lucide: log-out -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign out
+    </button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <div class="page-title">Attendance</div>
+    <div class="page-sub">View and manage shift records</div>
+  </div>
+
+  <div id="alertBox" style="display:none"></div>
+
+  <!-- Geo-flagged clock-ins banner -->
+  <div id="geoFlaggedBanner" style="display:none;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:14px 18px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B7791F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div style="font-size:13px;font-weight:600;color:#B7791F">Flagged clock-ins — outside outlet range</div>
+    </div>
+    <div id="geoFlaggedList" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+
+  <!-- Pending leave requests -->
+  <div id="pendingLeaveBanner" style="display:none;background:#fff;border:1px solid var(--ink-08);border-radius:12px;padding:16px 18px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <div style="font-size:13px;font-weight:600;color:var(--ink)">Pending leave requests</div>
+    </div>
+    <div id="pendingLeaveList"></div>
+  </div>
+
+  <!-- Missed clock-out alert banner -->
+  <div id="missedClockoutBanner" style="display:none;background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.2);border-radius:12px;padding:14px 18px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C0392B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div style="font-size:13px;font-weight:600;color:#C0392B">Missed clock-out — staff still clocked in past midnight</div>
+    </div>
+    <div id="missedClockoutList" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">
+        <!-- Lucide: clock -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Total hours
+      </div>
+      <div class="stat-val" id="statHours">—</div>
+    </div>
+    <div class="stat stat-accent">
+      <div class="stat-label">
+        <!-- Lucide: banknote -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+        Labour cost
+      </div>
+      <div class="stat-val" id="statCost">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">
+        <!-- Lucide: calendar -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Shifts
+      </div>
+      <div class="stat-val" id="statShifts">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">
+        <!-- Lucide: star -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        PH shifts
+      </div>
+      <div class="stat-val" id="statPH">—</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('attendance')">Records</div>
+    <div class="tab" onclick="switchTab('holidays')">Public holidays</div>
+  </div>
+
+  <div id="tab-attendance">
+    <div class="card">
+      <div class="filters">
+        <div class="fg"><label>From</label><input type="date" id="filterFrom"></div>
+        <div class="fg"><label>To</label><input type="date" id="filterTo"></div>
+        <div class="fg"><label>Staff</label><select id="filterStaff"><option value="">All staff</option></select></div>
+        <div class="fg"><label>Outlet</label><select id="filterOutlet"><option value="">All outlets</option></select></div>
+        <div style="display:flex;gap:6px;align-self:flex-end">
+          <button class="btn btn-primary" onclick="loadRecords()">
+            <!-- Lucide: search -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Search
+          </button>
+          <button class="btn btn-ghost" onclick="clearFilters()">Clear</button>
+          <button class="btn btn-ghost" onclick="openAdd()" data-admin-only="1" title="Add a shift for someone who didn't clock in">+ Add shift</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:0">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Staff</th><th>Outlet</th><th>Date</th><th>Clock in</th><th>Clock out</th><th class="col-hide-mobile">Break</th><th>Hours</th><th>PH</th><th>Cost</th><th class="col-hide-mobile">Notes</th><th></th><th></th></tr></thead>
+          <tbody id="attendanceBody"><tr><td colspan="11" class="empty">Select a date range and click Search</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-holidays" style="display:none">
+    <div class="card">
+      <div class="filters">
+        <div class="fg"><label>Date</label><input type="date" id="newHolDate"></div>
+        <div class="fg"><label>Holiday name</label><input type="text" id="newHolName" placeholder="e.g. National Day" style="min-width:200px"></div>
+        <div style="align-self:flex-end">
+          <button class="btn btn-primary" onclick="addHoliday()">
+            <!-- Lucide: plus -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="card"><div id="holidayList"><div class="empty">Loading…</div></div></div>
+  </div>
+</main>
+
+<!-- Amend modal -->
+<div class="overlay" id="addOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <div class="modal-title">Add shift</div>
+    </div>
+    <div class="form-grid">
+      <div class="fg fg-full"><label>Staff</label><select id="addStaff"><option value="">Select staff…</option></select></div>
+      <div class="fg"><label>Clock in</label><input type="datetime-local" id="addCI"></div>
+      <div class="fg"><label>Clock out</label><input type="datetime-local" id="addCO"></div>
+      <div class="fg"><label>Break (min)</label><input type="number" id="addBreak" min="0" value="0"></div>
+      <div class="fg"><label>Public holiday</label><select id="addPH"><option value="0">No</option><option value="1">Yes</option></select></div>
+      <div class="fg"><label>Outlet</label><select id="addOutlet"><option value="">—</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAdd()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAdd()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Add shift
+      </button>
+    </div>
+    <div class="hint" id="addResult" style="padding:0 20px 12px;font-size:13px"></div>
+  </div>
+</div>
+
+<div class="overlay" id="amendOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <!-- Lucide: edit -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <div class="modal-title">Amend record</div>
+    </div>
+    <input type="hidden" id="amendId">
+    <div class="form-grid">
+      <div class="fg"><label>Clock in</label><input type="datetime-local" id="amendCI"></div>
+      <div class="fg"><label>Clock out</label><input type="datetime-local" id="amendCO"></div>
+      <div class="fg"><label>Break (min)</label><input type="number" id="amendBreak" min="0"></div>
+      <div class="fg"><label>Public holiday</label><select id="amendPH"><option value="0">No</option><option value="1">Yes</option></select></div>
+      <div class="fg"><label>Outlet</label><select id="amendOutlet"><option value="">—</option></select></div>
+      <div class="fg fg-full"><label>Notes</label><textarea id="amendNotes" placeholder="Reason for amendment…"></textarea></div>
+      <div class="fg fg-full"><label>Amended by</label><input type="text" id="amendBy" value="Manager"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAmend()">Cancel</button>
+      <button class="btn btn-ghost" data-admin-only="1" style="color:#C0392B" onclick="deleteShift()">Delete shift</button>
+      <button class="btn btn-primary" onclick="saveAmend()">
+        <!-- Lucide: check -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 12 4 10"/></svg>
+        Save changes
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const now=new Date(),y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,'0');
+document.getElementById('filterFrom').value=`${y}-${m}-01`;
+document.getElementById('filterTo').value=now.toISOString().slice(0,10);
+
+function switchTab(t){
+  ['attendance','holidays'].forEach((n,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',n===t);
+    document.getElementById('tab-'+n).style.display=n===t?'':'none';
+  });
+  if(t==='holidays')loadHolidays();
+}
+async function loadOutletDrop(){try{const r=await fetch("/api/attendance/outlets");const o=await r.json();const sel=document.getElementById("filterOutlet");const amd=document.getElementById("amendOutlet");const add=document.getElementById("addOutlet");o.forEach(x=>{const opt=document.createElement("option");opt.value=x.id;opt.textContent=x.name;sel.appendChild(opt);if(amd){const o2=document.createElement("option");o2.value=x.id;o2.textContent=x.name;amd.appendChild(o2);}if(add){const o3=document.createElement("option");o3.value=x.id;o3.textContent=x.name;add.appendChild(o3);}});}catch(e){}}async function loadStaffDrop(){
+  const r=await fetch('/api/staff');const s=await r.json();
+  const sel=document.getElementById('filterStaff');
+  const add=document.getElementById('addStaff');
+  s.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;sel.appendChild(o);if(add){const o2=document.createElement('option');o2.value=x.id;o2.textContent=x.name;add.appendChild(o2);}});
+}
+async function loadRecords(){
+  const from=document.getElementById("filterFrom").value,to=document.getElementById("filterTo").value,sid=document.getElementById("filterStaff").value,oid=document.getElementById("filterOutlet").value;
+  const p=new URLSearchParams();if(from)p.set("from",from);if(to)p.set("to",to);if(sid)p.set("staffId",sid);if(oid)p.set("outletId",oid);
+  try{const r=await fetch('/api/attendance/records?'+p);const rows=await r.json();renderRecords(rows);}
+  catch(e){showAlert('Error loading records','err');}
+}
+
+/* Lucide check-circle SVG string for inline use */
+const icCheck=`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 12 4 10"/></svg>`;
+const icStar=`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+const icEdit=`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+const icActivity=`<svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="12" r="5"/></svg>`;
+
+function renderRecords(rows){
+  const tb=document.getElementById('attendanceBody');
+  if(!rows.length){tb.innerHTML='<tr><td colspan="11" class="empty">No records found</td></tr>';updateStats([],0,0,0);return;}
+  let th=0,tc=0,ph=0;
+  tb.innerHTML=rows.map(r=>{
+    th+=r.total_hours||0;tc+=r.total_cost||0;if(r.is_public_holiday)ph++;
+    const co=r.clock_out?fmtTime(r.clock_out):`<span class="active-dot" style="color:var(--success)">${icActivity} Active</span>`;
+    const openTooLong = r.clock_in && ((!r.clock_out && (Date.now()-new Date(r.clock_in)) > 13*3600000) || (r.clock_out && (new Date(r.clock_out)-new Date(r.clock_in)) > 13*3600000));
+    const warn = openTooLong ? `<span title="13+ hours before clock-out" style="color:#C0392B;margin-right:5px;cursor:help">⚠️</span>` : '';
+    return`<tr>
+      <td>${warn}<span style="font-weight:500">${r.staff_name}</span></td>
+      <td style="color:var(--ink-60);font-size:12px">${r.outlet_name||'—'}</td>
+      <td style="font-variant-numeric:tabular-nums;color:var(--ink-60)">${r.clock_in?fmtDay(r.clock_in):'—'}</td>
+      <td>${r.clock_in?fmtTime(r.clock_in):'—'}</td><td>${co}</td>
+      <td style="color:var(--ink-60)">${r.break_minutes||0}m</td>
+      <td style="font-weight:500">${r.total_hours!=null?r.total_hours.toFixed(2):'—'}</td>
+      <td>${r.is_public_holiday?`<span class="badge badge-ph">${icStar} PH</span>`:''}</td>
+      <td style="font-weight:500">${r.total_cost!=null?'$'+r.total_cost.toFixed(2):'—'}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+        ${r.notes?`<span style="color:var(--warn)">${r.notes}</span>`:''}
+        ${r.is_amended?`<span class="badge badge-amended">${icEdit} Edited</span>`:''}
+      </td>
+      <td style="display:flex;gap:6px;align-items:center">
+        ${r.clock_out?`<button class="btn btn-ghost btn-sm" onclick='openAmend(${JSON.stringify(r).replace(/'/g,"&#39;")})'>Edit</button>`:''}
+        ${!r.clock_out?`<button onclick="managerClockOut(${r.id},'${(r.staff_name||'').replace(/'/g,"\'")}')" style="height:26px;padding:0 10px;border-radius:6px;border:1px solid rgba(192,57,43,.3);background:rgba(192,57,43,.06);color:#C0392B;font-size:11px;font-weight:500;cursor:pointer;font-family:var(--font);white-space:nowrap">Clock out</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+  tb.innerHTML+=`<tr class="sum-row"><td colspan="6">Total — ${rows.length} shifts</td><td>${th.toFixed(2)} hrs</td><td>${ph?ph+' PH':''}</td><td>$${tc.toFixed(2)}</td><td colspan="2"></td></tr>`;
+  updateStats(rows,th,tc,ph);
+  renderMobileCards(rows);
+}
+
+function renderMobileCards(rows) {
+  const el = document.getElementById('mobileShiftCards');
+  if (!el) return;
+  if (!rows.length) {
+    el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--ink-60);font-size:13px">No shifts found</div>';
+    return;
+  }
+  el.innerHTML = rows.map(r => {
+    const ci = r.clock_in ? fmtTime(r.clock_in) : '—';
+    const co = r.clock_out ? fmtTime(r.clock_out) : null;
+    const isActive = !r.clock_out;
+    const openTooLong = r.clock_in && ((isActive && (Date.now()-new Date(r.clock_in)) > 13*3600000) || (r.clock_out && (new Date(r.clock_out)-new Date(r.clock_in)) > 13*3600000));
+    const date = r.clock_in ? new Date(r.clock_in).toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short'}) : '—';
+    const cost = r.total_cost ? '$' + Number(r.total_cost).toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+    const hrs = r.total_hours ? r.total_hours.toFixed(2) + ' hrs' : '—';
+
+    return `<div class="shift-card">
+      <div class="shift-card-top">
+        <div class="shift-card-name">${openTooLong ? '<span title="13+ hours before clock-out" style="color:#C0392B;margin-right:4px">⚠️</span>' : ''}${r.staff_name||'—'}</div>
+        ${isActive ? '<span class="active-pill">● Active</span>' : ''}
+        ${r.is_public_holiday ? '<span class="ph-pill">PH</span>' : ''}
+      </div>
+      <div class="shift-card-outlet">${r.outlet_name||'—'} · ${date}</div>
+      <div class="shift-card-times">
+        <span>In: <span class="shift-card-time">${ci}</span></span>
+        <span style="color:var(--ink-30)">→</span>
+        <span>Out: <span class="shift-card-time">${co || '—'}</span></span>
+        ${r.break_minutes ? '<span>Break: <span class="shift-card-time">' + r.break_minutes + 'm</span></span>' : ''}
+      </div>
+      <div class="shift-card-stats">
+        <span class="shift-stat">${hrs}</span>
+        <span class="shift-stat">${cost}</span>
+      </div>
+      <div class="shift-card-actions">
+        ${isActive ? `<button class="btn btn-ghost" onclick="managerClockOut(${r.id},'${(r.staff_name||'').replace(/'/g,"\'")}')">Clock out</button>` : ''}
+        ${r.clock_out ? `<button class="btn btn-ghost" onclick='openAmend(${JSON.stringify(r).replace(/'/g,"&#39;")})'>Edit</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function updateStats(rows,h,c,ph){
+  document.getElementById('statHours').textContent=h.toFixed(1);
+  document.getElementById('statCost').textContent='$'+c.toFixed(0);
+  document.getElementById('statShifts').textContent=rows.length;
+  document.getElementById('statPH').textContent=ph;
+}
+function clearFilters(){document.getElementById('filterStaff').value='';document.getElementById('attendanceBody').innerHTML='<tr><td colspan="10" class="empty">Select filters and click Search</td></tr>';updateStats([],0,0,0);}
+
+function openAmend(r){
+  // Locked records: managers can't edit them. Show the message on the main page
+  // and don't open the modal. (Only block when we know the user isn't an admin;
+  // the server enforces it regardless.)
+  if(r.edit_locked && window.IS_ADMIN===false){
+    showAlert("This person's hours are locked — only an admin can change them.",'err');
+    return;
+  }
+  document.getElementById('amendId').value=r.id;
+  document.getElementById('amendCI').value=toLocal(r.clock_in);
+  document.getElementById('amendCO').value=r.clock_out?toLocal(r.clock_out):'';
+  document.getElementById('amendBreak').value=r.break_minutes||0;
+  document.getElementById('amendPH').value=r.is_public_holiday?'1':'0';
+  document.getElementById('amendOutlet').value=r.outlet_id?String(r.outlet_id):'';
+  document.getElementById('amendNotes').value=r.notes||'';
+  document.getElementById('amendBy').value='Manager';
+  document.getElementById('amendOverlay').classList.add('open');
+}
+function closeAmend(){document.getElementById('amendOverlay').classList.remove('open')}
+async function saveAmend(){
+  const id=document.getElementById('amendId').value;
+  const p={clockIn:toISO(document.getElementById('amendCI').value),clockOut:toISO(document.getElementById('amendCO').value),breakMinutes:+document.getElementById('amendBreak').value||0,isPublicHoliday:document.getElementById('amendPH').value==='1',outletId:+document.getElementById('amendOutlet').value||null,notes:document.getElementById('amendNotes').value,amendedBy:document.getElementById('amendBy').value};
+  try{
+    const r=await fetch(`/api/attendance/records/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+    const d=await r.json();
+    if(d.success){closeAmend();showAlert('Record updated','ok');loadRecords();}
+    else{ if(r.status===403) closeAmend(); showAlert(d.error||'Error','err'); }
+  }catch(e){showAlert('Network error','err');}
+}
+async function loadHolidays(){
+  const r=await fetch('/api/attendance/holidays');const h=await r.json();
+  const el=document.getElementById('holidayList');
+  if(!h.length){el.innerHTML='<div class="empty">No holidays configured</div>';return;}
+  el.innerHTML=h.map(x=>`<div class="hol-row">
+    <span class="hol-date">${x.date}</span>
+    <span class="hol-name">${x.name}</span>
+    <button class="hol-del" onclick="delHoliday(${x.id})" title="Remove">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>`).join('');
+}
+async function addHoliday(){
+  const date=document.getElementById('newHolDate').value,name=document.getElementById('newHolName').value.trim();
+  if(!date||!name){showAlert('Enter both date and name','err');return;}
+  await fetch('/api/attendance/holidays',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date,name})});
+  document.getElementById('newHolDate').value='';document.getElementById('newHolName').value='';
+  showAlert('Holiday added','ok');loadHolidays();
+}
+async function delHoliday(id){if(!confirm('Remove this holiday?'))return;await fetch(`/api/attendance/holidays/${id}`,{method:'DELETE'});loadHolidays();}
+function fmtTime(dt){try{return new Date(dt).toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:true});}catch{return dt.slice(11,16);}}
+function fmtDay(dt){if(!dt)return'—';const d=new Date(dt),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;}
+function fmtDay(dt){if(!dt)return'-';const d=new Date(dt),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+async function deleteShift(){
+  const id=document.getElementById('amendId').value;
+  if(!id) return;
+  if(!confirm('Delete this shift permanently? This cannot be undone.')) return;
+  try{
+    const r=await fetch('/api/attendance/records/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({deleteShift:true})});
+    const d=await r.json();
+    if(r.ok&&d.success){ closeAmend(); loadRecords(); }
+    else alert(d.error||('Could not delete (status '+r.status+')'));
+  }catch(e){ alert('Network error - please try again.'); }
+}
+function toLocal(iso){if(!iso)return'';const d=new Date(iso),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;}
+function toISO(l){if(!l)return null;return new Date(l).toISOString();}
+function openAdd(){['addStaff','addCI','addCO','addOutlet'].forEach(i=>document.getElementById(i).value='');document.getElementById('addBreak').value='0';document.getElementById('addPH').value='0';document.getElementById('addResult').textContent='';document.getElementById('addOverlay').classList.add('open');}
+function closeAdd(){document.getElementById('addOverlay').classList.remove('open')}
+async function saveAdd(){
+  const out=document.getElementById('addResult');
+  const staffId=document.getElementById('addStaff').value;
+  const ci=toISO(document.getElementById('addCI').value), co=toISO(document.getElementById('addCO').value);
+  if(!staffId||!ci||!co){out.style.color='#C0392B';out.textContent='Staff, clock-in and clock-out are required.';return;}
+  const p={staffId:+staffId,clockIn:ci,clockOut:co,breakMinutes:+document.getElementById('addBreak').value||0,isPublicHoliday:document.getElementById('addPH').value==='1',outletId:+document.getElementById('addOutlet').value||null};
+  out.style.color='var(--ink-60)';out.textContent='Adding…';
+  try{
+    const r=await fetch('/api/attendance/manual',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+    const d=await r.json();
+    if(r.ok&&d.success){out.style.color='#2E7D32';out.textContent='✓ Shift added ('+d.totalHours+' hrs paid).';setTimeout(()=>{closeAdd();if(typeof loadRecords==='function')loadRecords();},1000);}
+    else{out.style.color='#C0392B';out.textContent='Could not add: '+(d.error||('server returned '+r.status));}
+  }catch(e){out.style.color='#C0392B';out.textContent='Network error — please try again.';}
+}
+function showAlert(msg,type){
+  const el=document.getElementById('alertBox');
+  const icon=type==='err'
+    ?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+    :`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+  el.className='alert alert-'+(type==='err'?'err':'ok');
+  el.innerHTML=icon+msg;el.style.display='flex';
+  setTimeout(()=>el.style.display='none',3500);
+}
+
+
+
+async function loadPendingLeave() {
+  try {
+    const r = await fetch('/api/leave/applications?status=pending');
+    if (!r.ok) return;
+    const apps = await r.json();
+    const banner = document.getElementById('pendingLeaveBanner');
+    const list = document.getElementById('pendingLeaveList');
+    if (!apps.length) { banner.style.display = 'none'; return; }
+    banner.style.display = 'block';
+    list.innerHTML = apps.map(a => {
+      const startFmt = new Date(a.start_date).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'});
+      const endFmt = a.end_date !== a.start_date ? ' – ' + new Date(a.end_date).toLocaleDateString('en-SG',{day:'numeric',month:'short'}) : '';
+      return '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--ink-04)">' +
+        '<div>' +
+          '<div style="font-size:13px;font-weight:600;color:var(--ink)">' + a.staff_name + '</div>' +
+          '<div style="font-size:12px;color:var(--ink-60)">' + a.leave_type + ' · ' + startFmt + endFmt + ' · ' + a.days + ' day' + (a.days !== 1 ? 's' : '') + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-shrink:0">' +
+          '<button onclick="reviewLeave(' + a.id + ',\"approved\")" style="height:28px;padding:0 12px;border-radius:7px;background:var(--green);color:#fff;border:none;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font)">Approve</button>' +
+          '<button onclick="reviewLeave(' + a.id + ',\"rejected\")" style="height:28px;padding:0 12px;border-radius:7px;background:rgba(192,57,43,.08);color:#C0392B;border:1px solid rgba(192,57,43,.2);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font)">Reject</button>' +
+        '</div></div>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function reviewLeave(id, status) {
+  let reject_reason = null;
+  if (status === 'rejected') {
+    reject_reason = prompt('Reason for rejection (optional):');
+    if (reject_reason === null) return;
+  }
+  try {
+    const r = await fetch('/api/leave/' + id + '/review', {
+      method: 'PUT', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ status, reject_reason })
+    });
+    const d = await r.json();
+    if (d.success) { showAlert(status === 'approved' ? 'Leave approved' : 'Leave rejected', 'ok'); loadPendingLeave(); }
+    else showAlert(d.error || 'Error', 'err');
+  } catch(e) { showAlert('Network error', 'err'); }
+}
+
+async function checkGeoFlagged() {
+  try {
+    const r = await fetch('/api/attendance/geo-flagged');
+    if (!r.ok) return;
+    const flagged = await r.json();
+    const banner = document.getElementById('geoFlaggedBanner');
+    const list = document.getElementById('geoFlaggedList');
+    if (!flagged.length) { banner.style.display = 'none'; return; }
+    banner.style.display = 'block';
+    list.innerHTML = flagged.map(f => {
+      const clockIn = new Date(f.clock_in);
+      const timeStr = clockIn.toLocaleTimeString('en-SG', { hour:'2-digit', minute:'2-digit', hour12:true });
+      const dateStr = clockIn.toLocaleDateString('en-SG', { weekday:'short', day:'numeric', month:'short' });
+      const distStr = f.geo_distance_m >= 1000 ? (f.geo_distance_m/1000).toFixed(1) + ' km' : Math.round(f.geo_distance_m) + ' m';
+      return `<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(183,121,31,.06);border-radius:8px;padding:8px 12px">
+        <div>
+          <span style="font-size:13px;font-weight:600;color:var(--ink)">${f.staff_name}</span>
+          ${f.outlet_name ? `<span style="font-size:12px;color:var(--ink-60);margin-left:6px">· ${f.outlet_name}</span>` : ''}
+          <div style="font-size:11.5px;color:var(--ink-60);margin-top:2px">${dateStr} at ${timeStr}</div>
+        </div>
+        <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:600;color:#B7791F;white-space:nowrap">${distStr} away</div>
+      </div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+
+async function managerClockOut(recordId, staffName) {
+  const timeStr = prompt(`Clock out ${staffName} at what time? (leave blank for now)\nFormat: HH:MM`);
+  if (timeStr === null) return; // cancelled
+  
+  let clockOutTime = null;
+  if (timeStr.trim()) {
+    const today = new Date().toISOString().slice(0, 10);
+    clockOutTime = new Date(`${today}T${timeStr.trim()}:00+08:00`).toISOString();
+    if (isNaN(new Date(clockOutTime))) {
+      showAlert('Invalid time format. Use HH:MM (e.g. 22:30)', 'err');
+      return;
+    }
+  }
+
+  try {
+    const r = await fetch('/api/attendance/clock-out', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ attendanceId: recordId, breakMinutes: 0, clockOutTime })
+    });
+    const d = await r.json();
+    if (d.success) { showAlert(`${staffName} clocked out`, 'ok'); loadRecords(); }
+    else showAlert(d.error || 'Error', 'err');
+  } catch(e) { showAlert('Network error', 'err'); }
+}
+
+async function checkMissedClockouts() {
+  try {
+    const r = await fetch('/api/attendance/missed-clockout');
+    if (!r.ok) return;
+    const missed = await r.json();
+    const banner = document.getElementById('missedClockoutBanner');
+    const list   = document.getElementById('missedClockoutList');
+    if (!missed.length) { banner.style.display = 'none'; return; }
+
+    banner.style.display = 'block';
+    list.innerHTML = missed.map(m => {
+      const clockIn  = new Date(m.clock_in);
+      const dateStr  = clockIn.toLocaleDateString('en-SG', { weekday:'short', day:'numeric', month:'short' });
+      const timeStr  = clockIn.toLocaleTimeString('en-SG', { hour:'2-digit', minute:'2-digit', hour12:true });
+      const hoursAgo = Math.round((Date.now() - clockIn) / 36e5);
+      return `<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(192,57,43,.06);border-radius:8px;padding:8px 12px">
+        <div>
+          <span style="font-size:13px;font-weight:600;color:var(--ink)">${m.staff_name}</span>
+          ${m.outlet_name ? `<span style="font-size:12px;color:var(--ink-60);margin-left:6px">· ${m.outlet_name}</span>` : ''}
+          <div style="font-size:11.5px;color:var(--ink-60);margin-top:2px">Clocked in ${dateStr} at ${timeStr} · ${hoursAgo}h ago</div>
+        </div>
+<div style="display:flex;align-items:center;gap:6px">
+          <input type="datetime-local" id="co-time-${m.id}" 
+            style="height:28px;padding:0 8px;border:1px solid rgba(192,57,43,.3);border-radius:7px;font-size:12px;font-family:var(--font);color:var(--ink);background:#fff;outline:none"
+            value="${new Date().toISOString().slice(0,16)}">
+          <button onclick="forceClockOut(${m.id}, '${m.staff_name.replace(/'/g,"\'")}', this)" 
+            style="height:28px;padding:0 12px;border-radius:7px;border:1px solid rgba(192,57,43,.3);background:rgba(192,57,43,.08);color:#C0392B;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);white-space:nowrap">
+            Save
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+async function forceClockOut(recordId, staffName, btn) {
+  const timeInput = document.getElementById('co-time-' + recordId);
+  const clockOutTime = timeInput ? timeInput.value : null;
+  if (!clockOutTime) { showAlert('Please set a clock-out time', 'err'); return; }
+  if (!confirm(`Clock out ${staffName} at ${new Date(clockOutTime).toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:true})}?`)) return;
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try {
+    const r = await fetch('/api/attendance/clock-out', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ attendanceId: recordId, breakMinutes: 0, clockOutTime })
+    });
+    const d = await r.json();
+    if (d.success) { showAlert(`${staffName} clocked out`, 'ok'); checkMissedClockouts(); }
+    else { showAlert(d.error || 'Error', 'err'); btn.disabled = false; btn.textContent = 'Clock out now'; }
+  } catch(e) { btn.disabled = false; btn.textContent = 'Clock out now'; }
+}
+
+async function logout(){await fetch('/api/auth/logout',{method:'POST'});location.href='/login';}
+loadStaffDrop();loadOutletDrop();loadRecords();
+</script>
+<script src="/maise.js"></script>
+
+<script>
+// Role-aware nav
+(async function(){
+  try{
+    const r=await fetch('/api/me');
+    if(!r.ok){location.href='/login';return;}
+    const u=await r.json();
+    window.IS_ADMIN = (u.role==='admin');   // used to gate edit-locked records
+    // Hide admin-only nav items for managers
+    if(u.role!=='admin'){
+      document.querySelectorAll('[data-admin-only]').forEach(el=>el.style.display='none');
+    }
+    // Show username in footer if present
+    const nameEl=document.getElementById('sbUserName');
+    if(nameEl)nameEl.textContent=u.name||u.username;
+    const roleEl=document.getElementById('sbUserRole');
+    if(roleEl)roleEl.textContent=u.role==='admin'?'Admin':'Manager';
+  }catch(e){}
+})();
+</script>
+
+<script>
+function openNav(){
+  document.getElementById('sidebar').classList.add('mob-open');
+  document.getElementById('mobOverlay').classList.add('open');
+  // Show close button on mobile
+  document.querySelector('.mob-close-btn').style.display='flex';
+}
+function closeNav(){
+  document.getElementById('sidebar').classList.remove('mob-open');
+  document.getElementById('mobOverlay').classList.remove('open');
+}
+// Close drawer on nav link click (mobile)
+document.querySelectorAll('.sb-nav a').forEach(a=>a.addEventListener('click',()=>{
+  if(window.innerWidth<=768)closeNav();
+}));
+</script>
+
+
+
+<script>
+async function backupDB() {
+  try {
+    const r = await fetch('/api/me');
+    const u = await r.json();
+    const token = prompt('Enter your BACKUP_TOKEN to download the database:');
+    if (!token) return;
+    window.location.href = '/api/backup?token=' + encodeURIComponent(token);
+  } catch(e) { alert('Error: ' + e.message); }
+}
+</script>
+
+<!-- ── Mobile Home Screen ─────────────────────────────────────────────────── -->
+<div class="mob-home" id="mobHome">
+
+  <!-- Top bar -->
+  <div style="background:#3E362E;padding:max(14px,env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <div style="font-size:11px;color:rgba(255,255,255,.4);margin-bottom:2px" id="mobGreeting">Good morning 👋</div>
+      <div style="font-size:16px;font-weight:400;font-family:'DM Serif Display',serif;color:#fff">Dashboard</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);border:none;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer" onclick="window.location='/applications'">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div id="mobNotifDot" style="display:none;position:absolute;top:6px;right:6px;width:7px;height:7px;background:#EF4444;border-radius:50%;border:1.5px solid #3E362E"></div>
+      </button>
+      <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.25);font-size:13px;font-weight:600;color:#fff;display:flex;align-items:center;justify-content:center" id="mobAvatar">M</div>
+    </div>
+  </div>
+
+  <!-- Hero card with outlet tabs -->
+  <div class="mob-hero">
+    <div class="mob-outlet-tabs" id="mobOutletTabs">
+      <button class="mob-outlet-tab active" data-outlet="">All outlets</button>
+    </div>
+    <div class="mob-hero-label">Today's Labour Cost</div>
+    <div class="mob-hero-val" id="mobHeroCost">—</div>
+    <div class="mob-hero-sub" id="mobHeroDate"></div>
+    <div class="mob-hero-chips">
+      <div class="mob-chip"><div class="mob-chip-dot" style="background:#4ADE80"></div><span id="mobChipStaff">— on shift</span></div>
+      <div class="mob-chip"><div class="mob-chip-dot" style="background:#FCD34D"></div><span id="mobChipActive">— active</span></div>
+      <div class="mob-chip"><div class="mob-chip-dot" style="background:#F87171"></div><span id="mobChipAlerts">— alerts</span></div>
+    </div>
+  </div>
+
+  <!-- Scrollable body -->
+  <div class="mob-body" style="flex:1;overflow-y:auto">
+
+    <!-- Stats -->
+    <div class="mob-sec" style="margin-top:4px"><div class="mob-sec-title">Overview</div></div>
+    <div class="mob-stats">
+      <div class="mob-stat">
+        <div class="mob-stat-ico" style="background:#F0FDF4"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2E6B3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="mob-stat-num" id="mobStatHours">—</div>
+        <div class="mob-stat-lbl">Hours today</div>
+      </div>
+      <div class="mob-stat">
+        <div class="mob-stat-ico" style="background:#F3ECE3"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#865D36" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="mob-stat-num" id="mobStatShifts">—</div>
+        <div class="mob-stat-lbl">Shifts today</div>
+      </div>
+      <div class="mob-stat">
+        <div class="mob-stat-ico" style="background:#FFFBEB"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B7791F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>
+        <div class="mob-stat-num" id="mobStatApps">—</div>
+        <div class="mob-stat-lbl">Pending applications</div>
+        <div class="mob-stat-note" id="mobStatAppsNote" style="color:#B7791F;font-size:10.5px;font-weight:600;margin-top:3px"></div>
+      </div>
+      <div class="mob-stat">
+        <div class="mob-stat-ico" style="background:#FEF2F2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C0392B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="mob-stat-num" id="mobStatLeave">—</div>
+        <div class="mob-stat-lbl">Leave pending</div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div id="mobAlertSection" style="display:none">
+      <div class="mob-sec"><div class="mob-sec-title">⚠ Alerts</div></div>
+      <div id="mobAlertList"></div>
+    </div>
+
+    <!-- Pending applications -->
+    <div id="mobAppsSection" style="display:none">
+      <div class="mob-sec">
+        <div class="mob-sec-title">New applications</div>
+        <span class="mob-sec-link" onclick="window.location='/applications'">View all</span>
+      </div>
+      <div id="mobAppsList"></div>
+    </div>
+
+    <!-- Pending leave -->
+    <div id="mobLeaveSection" style="display:none">
+      <div class="mob-sec"><div class="mob-sec-title">Pending leave</div></div>
+      <div id="mobLeaveList"></div>
+    </div>
+
+    <!-- Naughty list: missed clock-outs this month -->
+    <div id="mobNaughtySection" style="display:none">
+      <div class="mob-sec"><div class="mob-sec-title">🚫 Naughty list <span id="mobNaughtyMonth" style="font-weight:400;color:var(--muted);font-size:12px"></span></div></div>
+      <div id="mobNaughtyList"></div>
+    </div>
+
+    <!-- Staff on shift -->
+    <div class="mob-sec">
+      <div class="mob-sec-title">Currently on shift</div>
+      <span class="mob-sec-link" onclick="window.location='/dashboard'">View all</span>
+    </div>
+    <div id="mobOnShiftList"><div style="text-align:center;padding:16px;color:var(--ink-60);font-size:13px">No active shifts</div></div>
+
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="mob-bottom-nav">
+    <button class="mob-nav-btn active" onclick="window.location='/dashboard'">
+      <svg viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/></svg>
+      <span class="mob-nav-lbl">Dashboard</span>
+    </button>
+    <button class="mob-nav-btn" onclick="window.location='/staff'">
+      <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="mob-nav-lbl">Staff</span>
+    </button>
+    <button class="mob-nav-btn" onclick="window.location='/roster'">
+      <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="mob-nav-lbl">Roster</span>
+    </button>
+    <button class="mob-nav-btn" onclick="window.location='/payroll-summary'">
+      <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span class="mob-nav-lbl">Payroll</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ── Mobile home screen logic ──────────────────────────────────────────────────
+if (window.innerWidth <= 768 && !/[?&]full=1/.test(location.search)) {
+  location.replace('/m');
+} else if (window.innerWidth <= 768) {
+  const today = new Date();
+  const hr = today.getHours();
+  document.getElementById('mobGreeting').textContent =
+    hr < 12 ? 'Good morning 👋' : hr < 17 ? 'Good afternoon 👋' : 'Good evening 👋';
+
+  const dateStr = today.toLocaleDateString('en-SG', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+  document.getElementById('mobHeroDate').textContent = dateStr;
+
+  let allOutlets = [];
+  let allRecords = [];
+  let allApps = [];
+  let allLeave = [];
+  let allMissed = [];
+  let naughty = null;
+  let selectedOutlet = '';
+
+  async function mobInit() {
+    try {
+      const me = await fetch('/api/me').then(r=>r.json());
+      const initials = (me.name||'M').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+      document.getElementById('mobAvatar').textContent = initials;
+    } catch(e){}
+
+    // Load outlets for tabs
+    try {
+      const outlets = await fetch('/api/staff/outlets/list').then(r=>r.json());
+      allOutlets = outlets;
+      const tabs = document.getElementById('mobOutletTabs');
+      outlets.forEach(o => {
+        const btn = document.createElement('button');
+        btn.className = 'mob-outlet-tab';
+        btn.textContent = o.name;
+        btn.dataset.outlet = o.id;
+        btn.onclick = () => selectMobOutlet(o.id, btn);
+        tabs.appendChild(btn);
+      });
+    } catch(e){}
+
+    // Load today's records
+    const from = today.toISOString().slice(0,10);
+    try {
+      const r = await fetch('/api/attendance/records?from=' + from + '&to=' + from);
+      if (r.ok) allRecords = await r.json();
+    } catch(e){}
+
+    // Load pending applications
+    try {
+      const r = await fetch('/api/applications?status=pending');
+      if (r.ok) allApps = await r.json();
+    } catch(e){}
+
+    // Load pending leave
+    try {
+      const r = await fetch('/api/leave/applications?status=pending');
+      if (r.ok) allLeave = await r.json();
+    } catch(e){}
+
+    // Load open shifts (for the 13h missed clock-out alert) — spans days, unlike today's records
+    try {
+      const r = await fetch('/api/attendance/missed-clockout');
+      if (r.ok) allMissed = await r.json();
+    } catch(e){}
+
+    // Load the naughty list (missed clock-outs tallied this month)
+    try {
+      const r = await fetch('/api/attendance/naughty-list');
+      if (r.ok) naughty = await r.json();
+    } catch(e){}
+
+    renderMobHome();
+  }
+
+  function selectMobOutlet(outletId, btn) {
+    selectedOutlet = outletId;
+    document.querySelectorAll('.mob-outlet-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMobHome();
+  }
+
+  function renderMobHome() {
+    const records = selectedOutlet
+      ? allRecords.filter(r => String(r.outlet_id) === String(selectedOutlet))
+      : allRecords;
+
+    const totalCost = records.reduce((s,r) => s + (r.total_cost||0), 0);
+    const totalHrs = records.reduce((s,r) => s + (r.total_hours||0), 0);
+    const active = records.filter(r => !r.clock_out);
+    const outletName = selectedOutlet ? (allOutlets.find(o => String(o.id) === String(selectedOutlet))||{}).name : null;
+    // Open shifts where clock-in was more than 13 hours ago (spans days)
+    const missed = allMissed.filter(m => {
+      if ((Date.now() - new Date(m.clock_in)) <= 13 * 3600000) return false;
+      if (outletName && m.outlet_name && m.outlet_name !== outletName) return false;
+      return true;
+    });
+    const geoFlagged = records.filter(r => r.geo_flagged);
+    const alerts = [...missed, ...geoFlagged];
+
+    document.getElementById('mobHeroCost').textContent = '$' + totalCost.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById('mobChipStaff').textContent = records.length + ' shift' + (records.length !== 1 ? 's' : '');
+    document.getElementById('mobChipActive').textContent = active.length + ' active';
+    document.getElementById('mobChipAlerts').textContent = alerts.length + ' alert' + (alerts.length !== 1 ? 's' : '');
+    if (alerts.length) document.getElementById('mobNotifDot').style.display = 'block';
+
+    document.getElementById('mobStatHours').textContent = totalHrs.toFixed(1);
+    document.getElementById('mobStatShifts').textContent = records.length;
+    document.getElementById('mobStatApps').textContent = allApps.length;
+    document.getElementById('mobStatAppsNote').textContent = allApps.length > 0 ? 'Needs review' : '';
+    document.getElementById('mobStatLeave').textContent = allLeave.length;
+
+    // Alerts — open shifts past 13h ("missed clock-out") plus any geo-flagged
+    const alertSec = document.getElementById('mobAlertSection');
+    const alertList = document.getElementById('mobAlertList');
+    if (alerts.length) {
+      alertSec.style.display = 'block';
+      alertList.innerHTML = alerts.slice(0,10).map(r => {
+        const isMissed = !r.clock_out;
+        const title = isMissed ? 'Missed clock-out' : 'Flagged clock-in';
+        const openH = (isMissed && r.clock_in) ? Math.round((Date.now() - new Date(r.clock_in)) / 36e5) : null;
+        const detail = (r.staff_name||'') + ' · ' + (r.outlet_name||'') + (openH ? ' · ' + openH + 'h open' : '');
+        const safeName = (r.staff_name||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+        return '<div class="mob-alert">' +
+          '<div class="mob-alert-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B7791F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>' +
+          '<div class="mob-alert-body"><div class="mob-alert-title">' + title + '</div><div class="mob-alert-detail">' + detail + '</div></div>' +
+          '<button class="mob-fix-btn" onclick="managerClockOut(' + r.id + ',\'' + safeName + '\')">Fix</button></div>';
+      }).join('');
+    } else { alertSec.style.display = 'none'; }
+
+    // Applications
+    const appsSec = document.getElementById('mobAppsSection');
+    const appsList = document.getElementById('mobAppsList');
+    if (allApps.length) {
+      appsSec.style.display = 'block';
+      appsList.innerHTML = allApps.slice(0,3).map(a => {
+        const initials = a.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+        const ago = Math.round((Date.now() - new Date(a.submitted_at)) / 3600000);
+        return '<div class="mob-app-row">' +
+          '<div class="mob-app-av">' + initials + '</div>' +
+          '<div class="mob-app-info"><div class="mob-app-name">' + a.name + '</div>' +
+          '<div class="mob-app-detail">Submitted ' + ago + 'h ago</div></div>' +
+          '<div class="mob-app-btns">' +
+          '<button class="mob-ok" onclick="reviewApp(' + a.id + ',\'approved\')">✓</button>' +
+          '<button class="mob-no" onclick="reviewApp(' + a.id + ',\'rejected\')">✕</button>' +
+          '</div></div>';
+      }).join('');
+    } else { appsSec.style.display = 'none'; }
+
+    // Pending leave
+    const leaveSec = document.getElementById('mobLeaveSection');
+    const leaveList = document.getElementById('mobLeaveList');
+    if (allLeave.length) {
+      leaveSec.style.display = 'block';
+      leaveList.innerHTML = allLeave.slice(0,5).map(a => {
+        const initials = (a.staff_name||'?').split(' ').map(w=>w[0]).join('').slice(0,2);
+        const startFmt = new Date(a.start_date).toLocaleDateString('en-SG',{day:'numeric',month:'short'});
+        const endFmt = a.end_date !== a.start_date ? ' – ' + new Date(a.end_date).toLocaleDateString('en-SG',{day:'numeric',month:'short'}) : '';
+        return '<div class="mob-app-row">' +
+          '<div class="mob-app-av">' + initials + '</div>' +
+          '<div class="mob-app-info"><div class="mob-app-name">' + (a.staff_name||'') + '</div>' +
+          '<div class="mob-app-detail">' + (a.leave_type||'Leave') + ' · ' + startFmt + endFmt + ' · ' + a.days + 'd</div></div>' +
+          '<div class="mob-app-btns">' +
+          '<button class="mob-ok" onclick="reviewLeaveMob(' + a.id + ',\'approved\')">✓</button>' +
+          '<button class="mob-no" onclick="reviewLeaveMob(' + a.id + ',\'rejected\')">✕</button>' +
+          '</div></div>';
+      }).join('');
+    } else { leaveSec.style.display = 'none'; }
+
+    // Naughty list — missed clock-outs this month
+    const naughtySec = document.getElementById('mobNaughtySection');
+    const naughtyList = document.getElementById('mobNaughtyList');
+    if (naughty && naughty.people && naughty.people.length) {
+      naughtySec.style.display = 'block';
+      const monthLabel = new Date((naughty.month || '') + '-01').toLocaleDateString('en-SG', {month:'long', year:'numeric'});
+      document.getElementById('mobNaughtyMonth').textContent = monthLabel && monthLabel !== 'Invalid Date' ? '· ' + monthLabel : '';
+      naughtyList.innerHTML = naughty.people.map(p => {
+        const initials = (p.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2);
+        const dates = (p.dates||'').split(',').filter(Boolean)
+          .map(d => new Date(d).toLocaleDateString('en-SG',{day:'numeric',month:'short'})).join(', ');
+        return '<div class="mob-app-row">' +
+          '<div class="mob-app-av">' + initials + '</div>' +
+          '<div class="mob-app-info"><div class="mob-app-name">' + (p.name||'') + '</div>' +
+          '<div class="mob-app-detail">' + dates + '</div></div>' +
+          '<div class="mob-naughty-count">' + p.misses + '×</div>' +
+        '</div>';
+      }).join('');
+    } else if (naughtySec) { naughtySec.style.display = 'none'; }
+
+    // Active shifts
+    const onShift = active.slice(0,5);
+    const onList = document.getElementById('mobOnShiftList');
+    if (onShift.length) {
+      onList.innerHTML = onShift.map(r => {
+        const initials = (r.staff_name||'?').split(' ').map(w=>w[0]).join('').slice(0,2);
+        const since = r.clock_in ? new Date(r.clock_in).toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:true}) : '—';
+        const hrs = r.clock_in ? ((Date.now() - new Date(r.clock_in)) / 3600000).toFixed(1) : '—';
+        return '<div class="mob-onshift">' +
+          '<div class="mob-onshift-av">' + initials + '</div>' +
+          '<div class="mob-onshift-info"><div class="mob-onshift-name">' + (r.staff_name||'—') + '</div>' +
+          '<div class="mob-onshift-detail">' + (r.outlet_name||'—') + ' · ' + (r.role||'') + '</div></div>' +
+          '<div style="text-align:right"><div class="mob-onshift-time">Since ' + since + '</div>' +
+          '<div class="mob-onshift-hrs">' + hrs + ' hrs</div></div></div>';
+      }).join('');
+    } else {
+      onList.innerHTML = '<div style="text-align:center;padding:16px;color:var(--ink-60);font-size:13px">No active shifts</div>';
+    }
+  }
+
+  async function reviewApp(id, status) {
+    try {
+      const r = await fetch('/api/applications/' + id + '/review', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ status })
+      });
+      if (r.ok) { allApps = allApps.filter(a => a.id !== id); renderMobHome(); }
+    } catch(e){}
+  }
+
+  async function reviewLeaveMob(id, status) {
+    let reject_reason = null;
+    if (status === 'rejected') { reject_reason = prompt('Reason for rejection (optional):'); if (reject_reason === null) return; }
+    try {
+      const r = await fetch('/api/leave/' + id + '/review', {
+        method:'PUT', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ status, reject_reason })
+      });
+      if (r.ok) { allLeave = allLeave.filter(a => a.id !== id); renderMobHome(); }
+    } catch(e){}
+  }
+
+  mobInit();
+}
+</script>
+
+</body>
+</html>

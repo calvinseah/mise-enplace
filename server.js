@@ -54,6 +54,27 @@ app.use(session({
   cookie: { maxAge: 8 * 60 * 60 * 1000 },
 }));
 
+// ── MISE sign-in pass (see mise-sso.js) ───────────────────────────────────────
+// A valid pass signs in the active login with the same email. A session that came from the pass ends
+// when the pass is gone (signed out in any MISE app) or belongs to someone else.
+const sso = require('./mise-sso');
+app.use(async (req, res, next) => {
+  if (!sso.on() || !req.session) return next();
+  try {
+    const pass = sso.read(req);
+    const cur = req.session.user;
+    if (cur && cur.viaSso && (!pass || pass.email !== cur.email)) delete req.session.user;
+    // The Punch tick in Think › Team & access (checked with Think, at most once a minute per person).
+    const u = req.session.user;
+    if (u && u.email && !(await sso.allowed('punch', u.email, u.viaSso ? pass : null))) delete req.session.user;
+    if (!req.session.user && pass && (await sso.allowed('punch', pass.email, pass))) {
+      const row = dbGet(`SELECT * FROM users WHERE is_active=1 AND (lower(email)=? OR lower(username)=?) ORDER BY (lower(email)=?) DESC LIMIT 1`, [pass.email, pass.email, pass.email]);
+      if (row) req.session.user = { ...require('./routes/auth').sessionUserFor(row), email: pass.email, viaSso: true };
+    }
+    next();
+  } catch (e) { next(e); }
+});
+
 // ── Auth helpers ──────────────────────────────────────────────────────────────
 function getUser(req)    { return req.session?.user || null; }
 function isAdmin(req)    { return getUser(req)?.role === 'admin'; }
@@ -118,6 +139,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/auth/users', requireAuthAPI, requireAdminAPI, authRoutes); // user mgmt is admin only
 // Read-only figures for MISE Think. Own key; off unless THINK_KEY is set.
 app.use('/api/think', require('./routes/think'));
+// Read-only feed for MISE Cook: recipe book, staff names and the PIN check. Only answers MISE Cook.
+app.use('/api/cook', require('./routes/cook'));
 
 // ── Route imports ─────────────────────────────────────────────────────────────
 const attendanceRoutes    = require('./routes/attendance');
@@ -249,10 +272,21 @@ app.get('/reset-admin', async (req, res) => {
 
 
 // ── Admin DB backup download ──────────────────────────────────────────────────
-app.get('/api/backup', (req, res) => {
-  const { token } = req.query;
-  const validToken = process.env.BACKUP_TOKEN;
-  if (!validToken || token !== validToken) return res.status(403).send('Invalid token');
+// Two ways in: an admin who is signed in (the Backup buttons), or deploy.sh with the backup key in the
+// X-Backup-Key header. The key is BACKUP_TOKEN in Railway: 32 characters or more, or it's refused.
+// It is never taken from the address, where it would end up in logs and browser history.
+function backupKeyOK(req) {
+  const crypto = require('crypto'), want = String(process.env.BACKUP_TOKEN || '').trim(), got = String(req.headers['x-backup-key'] || '').trim();
+  if (want.length < 32 || !got) return false;
+  const h = (s) => crypto.createHash('sha256').update(s).digest();
+  return crypto.timingSafeEqual(h(want), h(got));
+}
+app.get('/api/backup', (req, res, next) => {
+  if (backupKeyOK(req)) return next();
+  if (req.headers['x-backup-key']) return res.status(403).send('Wrong backup key');
+  requireAuthAPI(req, res, () => requireAdminAPI(req, res, next));
+}, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   try {
     const db = require('./database');
     const data = db.exportDB();

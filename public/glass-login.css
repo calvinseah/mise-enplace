@@ -61,3 +61,18 @@ body.gl-body,body.gl-on{margin:0;font-family:'Plus Jakarta Sans',system-ui,-appl
 body.gl-on #app{max-width:none!important;margin:0!important;padding:0!important;display:block}
 body.gl-on .t-mods,body.gl-on .t-rail{display:none!important}
 body.gl-on::before,body.gl-on::after{display:none!important}
+
+/* the app's own drawing, on the left (a light and a dark version) */
+.gl-side{justify-content:flex-start;gap:18px}
+.gl-side p{margin-bottom:0}
+.gl-lock{width:132px;height:84px;flex:none}
+.gl-art{display:block;flex:1 1 0;min-height:230px;background:var(--art) center/contain no-repeat}
+html[data-theme="dark"] .gl-art{background-image:var(--art-dark)}
+@media (max-width:760px){
+  .gl-side{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"lock art" "text art";gap:6px 12px;align-items:center}
+  .gl-side>:first-child{grid-area:lock}.gl-side>:last-child{grid-area:text}
+  .gl-lock{width:104px;height:66px}
+  .gl-art{grid-area:art;height:168px;min-height:0;align-self:center}
+  .gl-side h2{font-size:21px}
+  .gl-chip{margin-top:4px;margin-bottom:10px}
+}

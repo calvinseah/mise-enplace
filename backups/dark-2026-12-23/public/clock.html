@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#EAE3D9">
+<title>Clock In / Out · MISE Punch</title>
+<meta name="apple-mobile-web-app-title" content="Punch">
+<style>
+:root {
+  --bg: #EAE3D9; --green: #865D36; --green-l: rgba(134,93,54,.14); --green-m: #AC8968;
+  --card: rgba(255,255,255,.62); --card2: rgba(255,255,255,.42);
+  --text: #3E362E; --muted: rgba(62,54,46,.55);
+  --danger: #C0392B; --success: #2E6B3E;
+  --font: 'Plus Jakarta Sans', system-ui, sans-serif; --font-d: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --accent: #865D36; --ink: #3E362E; --ivory: #EDE7DE;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { font-family: var(--font); background: var(--bg); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+
+/* Header */
+.header {
+  padding: 16px 20px;
+  padding-top: max(16px, env(safe-area-inset-top));
+  display: flex; align-items: center; gap: 12px; background: var(--bg); flex-shrink: 0;
+}
+.back-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--card); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 4px rgba(62,54,46,.1); flex-shrink: 0; text-decoration: none;
+  transition: transform .12s;
+}
+.back-btn:active { transform: scale(.93); }
+.back-btn svg { width: 18px; height: 18px; stroke: var(--text); }
+.header-title { font-size: 18px; font-weight: 400; font-family: var(--font-d); color: var(--text); }
+.header-time { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* PH banner */
+.ph-banner {
+  margin: 0 20px 4px;
+  background: rgba(134,93,54,.08); border: 1px solid rgba(134,93,54,.15);
+  border-radius: 14px; padding: 10px 16px;
+  font-size: 13px; font-weight: 500; color: var(--green);
+  display: none; align-items: center; gap: 8px;
+}
+.ph-banner svg { width: 14px; height: 14px; flex-shrink: 0; stroke: var(--green); }
+
+/* Content */
+.content {
+  flex: 1; overflow-y: auto; padding: 12px 20px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+/* Steps pill */
+.steps-pill {
+  background: var(--card2); border-radius: 20px; padding: 4px;
+  display: flex; margin-bottom: 20px;
+}
+.step-seg {
+  flex: 1; padding: 7px 10px; border-radius: 16px;
+  font-size: 12px; font-weight: 500; color: var(--muted);
+  text-align: center; transition: all .2s;
+}
+.step-seg.active { background: var(--green); color: #fff; }
+.step-seg.done { color: var(--green-m); }
+
+/* Card */
+.card {
+  background: var(--card); border-radius: 24px;
+  padding: 22px 20px; margin-bottom: 12px;
+  box-shadow: 0 2px 16px rgba(62,54,46,.06), 0 1px 4px rgba(62,54,46,.04);
+}
+.card-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+
+/* Select */
+.sel-wrap { position: relative; }
+select {
+  width: 100%; height: 54px; padding: 0 44px 0 16px;
+  background: var(--card2); border: none; border-radius: 16px;
+  font-size: 16px; font-family: var(--font); color: var(--text);
+  outline: none; -webkit-appearance: none; cursor: pointer;
+  font-weight: 500;
+}
+.sel-wrap::after {
+  content: ''; position: absolute; right: 16px; top: 50%;
+  transform: translateY(-50%); width: 0; height: 0;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 6px solid var(--muted); pointer-events: none;
+}
+
+/* Status chip */
+.status-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 12px;
+  font-size: 13px; font-weight: 500; margin-top: 10px;
+}
+.chip-in { background: rgba(46,107,62,.1); color: var(--success); }
+.chip-out { background: var(--card2); color: var(--muted); }
+
+/* Confirm rows */
+.confirm-card { background: var(--card2); border-radius: 16px; padding: 16px; }
+.confirm-row { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.confirm-row:last-child { margin-bottom: 0; }
+.confirm-row svg { width: 16px; height: 16px; stroke: var(--green-m); flex-shrink: 0; }
+.confirm-row strong { color: var(--text); }
+
+/* Break grid */
+.break-label { font-size: 13px; font-weight: 500; color: var(--muted); margin: 16px 0 10px; display: block; }
+.break-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.break-btn {
+  height: 48px; border-radius: 14px; border: none;
+  background: var(--card2); font-size: 13px; font-weight: 500;
+  font-family: var(--font); color: var(--muted); cursor: pointer; transition: all .15s;
+}
+.break-btn.sel { background: var(--green); color: #fff; }
+.break-btn:active { transform: scale(.95); }
+
+/* Action button */
+.action-btn {
+  width: 100%; height: 58px; border-radius: 18px; border: none;
+  font-size: 17px; font-weight: 600; font-family: var(--font);
+  cursor: pointer; transition: all .15s; margin-top: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  letter-spacing: -.02em;
+}
+.action-btn svg { width: 20px; height: 20px; }
+.action-btn:active { transform: scale(.97); }
+.action-btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-in { background: var(--green); color: #fff; box-shadow: 0 4px 16px rgba(134,93,54,.3); }
+.btn-out { background: var(--danger); color: #fff; box-shadow: 0 4px 16px rgba(192,57,43,.25); }
+
+/* Error */
+.err-msg {
+  background: rgba(192,57,43,.08); border-radius: 12px;
+  padding: 12px 16px; font-size: 13px; font-weight: 500;
+  color: var(--danger); margin-top: 12px; display: none;
+  align-items: center; gap: 8px;
+}
+.err-msg svg { width: 15px; height: 15px; flex-shrink: 0; stroke: var(--danger); }
+
+/* Success */
+#successScreen { display: none; text-align: center; padding: 20px 0; }
+.success-circle {
+  width: 80px; height: 80px; background: rgba(46,107,62,.1);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+}
+.success-circle svg { width: 36px; height: 36px; stroke: var(--success); }
+.success-title { font-size: 32px; font-weight: 400; font-family: var(--font-d); color: var(--text); margin-bottom: 8px; }
+.success-sub { font-size: 14px; color: var(--muted); line-height: 1.65; white-space: pre-line; margin-bottom: 28px; }
+.back-home {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 50px; padding: 0 24px; border-radius: 16px;
+  background: var(--card2); border: none;
+  font-size: 14px; font-weight: 600; color: var(--green);
+  cursor: pointer; font-family: var(--font); text-decoration: none;
+  transition: transform .12s;
+}
+.back-home:active { transform: scale(.96); }
+
+/* ===== Kōzōwood glass + big round button ===== */
+body{background:var(--bg);position:relative}
+body::before{content:"";position:fixed;inset:-12%;z-index:-1;filter:blur(10px);pointer-events:none;
+  background:
+   radial-gradient(46% 46% at 10% 12%,rgba(134,93,54,.50),transparent 62%),
+   radial-gradient(42% 42% at 92% 8%,rgba(172,137,104,.52),transparent 62%),
+   radial-gradient(48% 48% at 88% 92%,rgba(147,120,91,.46),transparent 64%),
+   radial-gradient(48% 48% at 12% 94%,rgba(166,144,128,.50),transparent 62%),
+   linear-gradient(135deg,#E7DFD4,#EAE3D9 55%,#EDE7DE);}
+.header{background:transparent}
+.header-title{font-family:var(--font);font-weight:800;letter-spacing:-.01em}
+.back-btn{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.65);
+  backdrop-filter:blur(12px) saturate(135%);-webkit-backdrop-filter:blur(12px) saturate(135%)}
+.header div[style*="--green"]{background:var(--ink)!important}
+.card{background:rgba(255,255,255,.55);backdrop-filter:blur(12px) saturate(135%);-webkit-backdrop-filter:blur(12px) saturate(135%);
+  border:1px solid rgba(255,255,255,.65);box-shadow:0 6px 20px rgba(60,45,30,.08),inset 0 1px 0 rgba(255,255,255,.7)}
+.card-label{text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:var(--muted)}
+select,#staffSearch,#nricInput{background:rgba(255,255,255,.5)!important;border:1px solid rgba(255,255,255,.6)!important}
+.steps-pill{background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.6)}
+.step-seg{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.step-seg.active{background:var(--accent);color:#fff}
+.step-seg.done{color:var(--accent)}
+/* big round clock-in / out button */
+.action-btn{width:206px;height:206px;border-radius:50%;flex-direction:column;gap:6px;margin:20px auto 6px;
+  font-size:23px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+  box-shadow:0 14px 34px rgba(134,93,54,.3),inset 0 2px 0 rgba(255,255,255,.3)}
+.action-btn svg{width:30px;height:30px}
+.btn-in{background:rgba(255,255,255,.5);background:color-mix(in srgb, var(--accent) 30%, rgba(255,255,255,.55));
+  color:var(--accent);border:1.5px solid rgba(255,255,255,.72);
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 12px 30px rgba(60,45,30,.18),inset 0 2px 0 rgba(255,255,255,.78)}
+.btn-out{background:rgba(255,255,255,.5);background:color-mix(in srgb, var(--danger) 28%, rgba(255,255,255,.55));
+  color:var(--danger);border:1.5px solid rgba(255,255,255,.72);
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 12px 30px rgba(120,40,30,.16),inset 0 2px 0 rgba(255,255,255,.78)}
+.confirm-card{background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.55)}
+.break-btn{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.55);font-weight:700}
+.break-btn.sel{background:var(--accent);color:#fff}
+.status-chip{backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(255,255,255,.55)}
+.chip-in{background:rgba(46,107,62,.12);color:var(--success)}
+.chip-out{background:rgba(255,255,255,.32);color:var(--muted)}
+.success-title{font-family:var(--font);font-weight:800}
+.back-home{background:rgba(255,255,255,.5);color:var(--accent)}
+.bigclock{text-align:center;font-weight:800;font-size:44px;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums;color:var(--text)}
+.bigdate{text-align:center;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:10px}
+/* clean, open confirm screen (no step pills / no confirm card) */
+.steps-pill{display:none}
+#mainCard{background:transparent!important;box-shadow:none!important;border:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:6px 4px}
+.ci-who{text-align:center;font-weight:800;font-size:22px;letter-spacing:-.01em;color:var(--text);margin-top:2px}
+.ci-role{text-align:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:3px}
+.ci-outlet{text-align:center;margin-top:12px}
+.ci-outlet span{display:inline-block;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.32);
+  border:1px solid rgba(255,255,255,.68);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.bigclock{margin-top:22px}
+#statusChip{text-align:center;margin-top:2px}
+.status-chip{display:inline-flex}
+.err-msg{justify-content:center}
+</style>
+  <script src="/mise-loader.js" data-app="Punch"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/mise-theme.css">
+  <link rel="stylesheet" href="/phone.css">
+  <link rel="stylesheet" href="/glass-staff.css">
+  <script src="/phone.js"></script>
+</head>
+<body class="gs-clock">
+
+<div class="header">
+  <a href="/" class="back-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+    </svg>
+  </a>
+  <div class="punch" role="img" aria-label="MISE Punch"><i></i><b>Punch</b></div>
+  <div class="header-time" id="topTime"></div>
+</div>
+
+<div class="ph-banner" id="phBanner">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+  </svg>
+  <span id="phText"></span>
+</div>
+
+<div class="content">
+
+  <div id="mainCard" class="card">
+    <div id="mainSection">
+
+      <!-- Step pills -->
+      <div class="steps-pill" id="stepPills">
+        <div class="step-seg active" id="sp1">1 · Name</div>
+        <div class="step-seg" id="sp2">2 · Outlet</div>
+        <div class="step-seg" id="sp3">3 · Confirm</div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="stepName">
+        <div class="card-label">Who are you?</div>
+        <input type="text" id="staffSearch" placeholder="Search your name…" autocomplete="off" autocorrect="off"
+          oninput="filterStaff()"
+          onfocus="document.getElementById('staffResults').style.display='block'"
+          style="width:100%;height:52px;padding:0 16px;background:var(--card2);border:none;border-radius:14px;font-size:16px;font-family:var(--font);color:var(--text);outline:none;transition:box-shadow .15s">
+        <div id="staffResults" style="display:none;margin-top:6px;background:var(--card);border-radius:12px;border:1px solid var(--ink-08);overflow:hidden;box-shadow:0 4px 16px rgba(62,54,46,.1);max-height:220px;overflow-y:auto"></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="stepOutlet" style="display:none;margin-top:16px">
+        <div class="card-label">Which outlet?</div>
+        <div class="sel-wrap">
+          <select id="outletSel" onchange="onOutletSelect()">
+            <option value="">Select outlet…</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <!-- NRIC verification -->
+      <div id="nricSection" style="display:none;margin-top:16px;background:#fff;border-radius:14px;padding:16px;border:1px solid var(--ink-08)">
+        <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px">Verify your identity</div>
+        <div style="font-size:12px;color:var(--ink-60);margin-bottom:12px">Enter your NRIC/FIN to continue</div>
+        <input type="text" id="nricInput" placeholder="e.g. S1234567A" maxlength="9"
+          style="width:100%;height:42px;padding:0 14px;border:1.5px solid var(--ink-08);border-radius:10px;font-size:15px;font-family:var(--font);outline:none;background:var(--surface);color:var(--ink);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px"
+          onkeydown="if(event.key==='Enter')verifyAndShowConfirm()">
+        <div id="nricError" style="display:none;font-size:12px;color:#C0392B;margin-bottom:8px"></div>
+        <button id="nricVerifyBtn" onclick="verifyAndShowConfirm()"
+          style="width:100%;height:44px;border-radius:12px;background:var(--green);color:#fff;border:none;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer">Verify</button>
+        <button onclick="document.getElementById('nricSection').style.display='none';setStep(1)"
+          style="width:100%;height:36px;border-radius:10px;background:none;color:var(--ink-60);border:1px solid var(--ink-08);font-size:13px;font-family:var(--font);cursor:pointer;margin-top:8px">Back</button>
+      </div>
+
+      <div id="confirmSection" style="display:none;margin-top:16px">
+        <div class="ci-who"><strong id="confirmName"></strong></div>
+        <div class="ci-role" id="confirmRole"></div>
+        <div class="ci-outlet" id="confirmOutletRow"><span id="confirmOutlet"></span></div>
+        <span id="confirmTime" style="display:none"></span>
+        <div class="bigclock" id="bigClock"></div>
+        <div class="bigdate" id="bigDate"></div>
+
+        <div id="statusChip" style="display:none"></div>
+
+        <div id="breakSection" style="display:none">
+          <span class="break-label">Break duration</span>
+          <div class="break-grid">
+            <button class="break-btn sel" onclick="selBreak(0,this)">No break</button>
+            <button class="break-btn" onclick="selBreak(15,this)">15 min</button>
+            <button class="break-btn" onclick="selBreak(30,this)">30 min</button>
+            <button class="break-btn" onclick="selBreak(45,this)">45 min</button>
+            <button class="break-btn" onclick="selBreak(60,this)">60 min</button>
+            <button class="break-btn" onclick="selBreak(90,this)">90 min</button>
+          </div>
+        </div>
+
+        <button class="action-btn btn-in" id="actionBtn" onclick="doAction()">
+          <svg id="actionIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          <span id="actionLabel">Clock in</span>
+        </button>
+
+        <div class="err-msg" id="errMsg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="errText"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div id="successScreen">
+      <div class="success-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 12 4 10"/>
+        </svg>
+      </div>
+      <div class="success-title" id="successTitle"></div>
+      <div class="success-sub" id="successSub"></div>
+      <a href="/" class="back-home">Back to home</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let staffId=null, outletId=null, isIn=false, breakMins=0, multiOutlet=false;
+const icDot=(c)=>`<svg width="9" height="9" viewBox="0 0 24 24" fill="${c}" stroke="none"><circle cx="12" cy="12" r="8"/></svg>`;
+
+function tick(){
+  const d=new Date();
+  document.getElementById('topTime').textContent=d.toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:true});
+  const bc=document.getElementById('bigClock'); if(bc) bc.textContent=d.toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:true});
+  const bd=document.getElementById('bigDate'); if(bd) bd.textContent=d.toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+tick(); setInterval(tick,15000);
+function now12(){ return new Date().toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:true}); }
+
+// Per-outlet accent colour (Kōzōwood family)
+function outletAccent(name){
+  const n=(name||'').toLowerCase();
+  if(n.includes('ela')||n.includes('éla')) return '#6E7149';           // Ela — olive
+  if(n.includes('sailor')) return '#3C5A6E';                            // Mad Sailors — slate blue
+  if(n.includes('small batch')||n.includes('batch')) return '#8A5A4E';  // Small Batch — clay
+  if(n.includes('granary')) return '#9A7B3F';                           // Granary — wheat
+  if(n.includes('strada')) return '#A6553A';                            // Tipo Strada — terracotta
+  if(n.includes('tipo')) return '#865D36';                              // Tipo Pasta Bar — caramel
+  return '#865D36';
+}
+function applyOutletColor(name){
+  document.documentElement.style.setProperty('--accent', outletAccent(name));
+}
+
+async function init(){
+  try{
+    const r=await fetch('/api/attendance/active-staff');
+    window._allStaff=await r.json();
+    filterStaff();
+  }catch(e){}
+  try{
+    const r=await fetch('/api/attendance/outlets'); const outlets=await r.json();
+    if(outlets.length===1){ outletId=outlets[0].id; multiOutlet=false; applyOutletColor(outlets[0].name); document.getElementById('sp2').style.display='none'; document.getElementById('confirmOutletRow').style.display='none'; }
+    else{ multiOutlet=true; const sel=document.getElementById('outletSel'); outlets.forEach(o=>{const opt=document.createElement('option');opt.value=o.id;opt.textContent=o.name;sel.appendChild(opt);}); }
+  }catch(e){}
+  try{
+    const today=new Date().toISOString().slice(0,10);
+    const r=await fetch('/api/attendance/holiday-check?date='+today); const d=await r.json();
+    if(d.isHoliday){ document.getElementById('phText').textContent='Today is '+d.holiday.name+' — public holiday rates apply'; document.getElementById('phBanner').style.display='flex'; }
+  }catch(e){}
+}
+
+function setStep(n){
+  [1,2,3].forEach(i=>{
+    const el=document.getElementById('sp'+i); if(!el)return;
+    el.classList.remove('active','done');
+    if(i<n)el.classList.add('done'); else if(i===n)el.classList.add('active');
+  });
+}
+
+function filterStaff(){
+  const q=(document.getElementById('staffSearch').value||'').toLowerCase().trim();
+  const staff=window._allStaff||[];
+  const filtered=q?staff.filter(s=>s.name.toLowerCase().includes(q)):staff;
+  const res=document.getElementById('staffResults');
+  if(!filtered.length){
+    res.innerHTML='<div style="padding:14px 16px;font-size:13px;color:var(--muted)">No staff found</div>';
+    res.style.display='block';
+    return;
+  }
+  res.innerHTML=filtered.map(s=>{
+    const esc=s.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<div onclick="selectStaff(${s.id},'${esc}')"
+      style="padding:14px 16px;font-size:15px;font-weight:500;color:var(--text);cursor:pointer;border-bottom:1px solid var(--card2);-webkit-tap-highlight-color:rgba(134,93,54,.1)"
+      onmousedown="event.preventDefault()"
+      onmouseover="this.style.background='var(--card2)'" onmouseout="this.style.background=''">
+      ${s.name}
+    </div>`;
+  }).join('');
+  res.style.display = q || document.activeElement===document.getElementById('staffSearch') ? 'block' : 'none';
+}
+
+async function selectStaff(id, name){
+  staffId=id;
+  document.getElementById('staffSearch').value=name;
+  document.getElementById('staffResults').style.display='none';
+  document.getElementById('confirmSection').style.display='none';
+  document.getElementById('errMsg').style.display='none';
+  try{ const r=await fetch('/api/attendance/current/'+staffId); const d=await r.json(); isIn=d.active; }catch(e){ isIn=false; }
+  if(multiOutlet){ document.getElementById('stepOutlet').style.display='block'; document.getElementById('outletSel').value=''; outletId=null; setStep(2); }
+  else{ showConfirm(); }
+}
+
+async function onStaffSelect(){
+  // kept for compatibility — not used with search
+}
+
+function onOutletSelect(){
+  outletId=document.getElementById('outletSel').value;
+  if(!outletId){ document.getElementById('confirmSection').style.display='none'; setStep(2); return; }
+  const os=document.getElementById('outletSel'); applyOutletColor(os.options[os.selectedIndex]?.text||'');
+  showConfirm();
+}
+
+function showConfirm(){
+  document.getElementById('confirmName').textContent=document.getElementById('staffSearch').value||'';
+  try{ const st=(window._allStaff||[]).find(s=>String(s.id)===String(staffId)); document.getElementById('confirmRole').textContent = st&&st.role ? st.role : ''; }catch(e){}
+  if(multiOutlet){ const os=document.getElementById('outletSel'); document.getElementById('confirmOutlet').textContent=os.options[os.selectedIndex]?.text||''; }
+  document.getElementById('confirmTime').textContent=now12();
+  const chip=document.getElementById('statusChip'); chip.style.display='block';
+  if(isIn){
+    chip.innerHTML=`<div class="status-chip chip-in">${icDot('var(--success)')} Currently clocked in — tap to clock out</div>`;
+    document.getElementById('breakSection').style.display='block';
+    document.getElementById('actionBtn').className='action-btn btn-out';
+    document.getElementById('actionIcon').innerHTML='<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>';
+    document.getElementById('actionLabel').textContent='Clock out';
+  } else {
+    chip.innerHTML=`<div class="status-chip chip-out">${icDot('var(--muted)')} Not clocked in</div>`;
+    document.getElementById('breakSection').style.display='none';
+    document.getElementById('actionBtn').className='action-btn btn-in';
+    document.getElementById('actionIcon').innerHTML='<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>';
+    document.getElementById('actionLabel').textContent='Clock in';
+  }
+  document.getElementById('confirmSection').style.display='block';
+  setStep(3);
+}
+
+function selBreak(m,btn){ breakMins=m; document.querySelectorAll('.break-btn').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); }
+
+
+
+
+// Auto-open leave tab if redirected from index
+window.addEventListener('DOMContentLoaded', () => {
+  if (sessionStorage.getItem('openLeave') || window.location.hash === '#leave') {
+    sessionStorage.removeItem('openLeave');
+    showTab('leave');
+  }
+});
+
+// ── Leave Tab ─────────────────────────────────────────────────────────────────
+let leaveStaffId = null;
+let leaveBalances = [];
+
+function showTab(tab) {
+  // Hide/show main content vs leave panel
+  const mainSections = ['searchSection','confirmSection','breakStatus','breakBtn','actionBtn'];
+  mainSections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = tab === 'leave' ? 'none' : '';
+  });
+  document.getElementById('leave-panel').style.display = tab === 'leave' ? 'block' : 'none';
+  // Update tab button styles
+  const leaveBtn = document.getElementById('tab-leave-btn');
+  if (leaveBtn) leaveBtn.style.fontWeight = tab === 'leave' ? '600' : '400';
+  if (tab === 'leave') {
+    document.getElementById('leaveYear').textContent = new Date().getFullYear();
+    // Set default dates
+    const today = new Date().toISOString().slice(0,10);
+    document.getElementById('leaveFrom').value = today;
+    document.getElementById('leaveTo').value = today;
+  }
+}
+
+async function searchLeaveStaff() {
+  const q = document.getElementById('leaveStaffSearch').value.trim();
+  const res = document.getElementById('leaveStaffResults');
+  if (q.length < 2) { res.innerHTML = ''; return; }
+  try {
+    const r = await fetch('/api/staff/public-search?q=' + encodeURIComponent(q));
+    const active = await r.json();
+    if (!active.length) { res.innerHTML = '<div style="font-size:13px;color:var(--ink-60);padding:8px">No full-time staff found</div>'; return; }
+    res.innerHTML = active.slice(0,6).map(s => {
+      const safeName = s.name.replace(/'/g, "\'");
+      const safeRole = (s.role||'').replace(/'/g, "\'");
+      return '<div onclick="selectLeaveStaff(' + s.id + ',\'' + safeName + '\',\'' + safeRole + '\')" ' +
+        'style="padding:10px 12px;background:#fff;border-radius:10px;border:1px solid var(--ink-08);margin-bottom:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink)">' +
+        s.name + '<span style="font-size:11px;color:var(--ink-60);margin-left:6px">' + (s.role||'') + ' · Full-time</span></div>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function selectLeaveStaff(id, name, role) {
+  leaveStaffId = id;
+  document.getElementById('leaveStaffSearch').value = '';
+  document.getElementById('leaveStaffResults').innerHTML = '';
+  document.getElementById('leave-staff-section').style.display = 'none';
+  document.getElementById('leave-content').style.display = 'block';
+  document.getElementById('leaveAvatarCircle').textContent = name.split(' ').map(w=>w[0]).slice(0,2).join('');
+  document.getElementById('leaveStaffName').textContent = name;
+  document.getElementById('leaveStaffRole').textContent = role + ' · Full-time';
+  await loadLeaveBalances();
+  await loadLeaveHistory();
+}
+
+function clearLeaveStaff() {
+  leaveStaffId = null;
+  document.getElementById('leave-staff-section').style.display = 'block';
+  document.getElementById('leave-content').style.display = 'none';
+}
+
+async function loadLeaveBalances() {
+  try {
+    const r = await fetch('/api/leave/balances?staffId=' + leaveStaffId + '&year=' + new Date().getFullYear());
+    leaveBalances = await r.json();
+    const el = document.getElementById('leaveBalances');
+    el.innerHTML = leaveBalances.map(b => {
+      const pct = b.total_days > 0 ? Math.round((b.remaining / b.total_days) * 100) : 0;
+      const color = pct > 50 ? 'var(--green)' : pct > 20 ? '#B7791F' : '#C0392B';
+      const unit = ['Maternity Leave','Paternity Leave'].includes(b.leave_type) ? 'days' : 'days';
+      const shortName = b.leave_type.replace(' Leave','').replace('Annual','Annual').replace('Medical','Medical').replace('Childcare','Childcare').replace('Maternity','Maternity').replace('Paternity','Paternity').replace('Unpaid','Unpaid');
+      return '<div style="background:#fff;border-radius:12px;border:1px solid var(--ink-08);padding:12px">' +
+        '<div style="font-size:10px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">' + shortName + '</div>' +
+        '<div style="display:flex;align-items:baseline;gap:4px">' +
+        '<div style="font-size:22px;font-weight:400;font-family:var(--font-d);color:' + color + '">' + b.remaining + '</div>' +
+        '<div style="font-size:11px;color:var(--ink-30)">/ ' + b.total_days + ' ' + unit + '</div></div>' +
+        '<div style="height:4px;background:var(--surface);border-radius:2px;margin-top:8px;overflow:hidden">' +
+        '<div style="height:100%;border-radius:2px;background:' + color + ';width:' + pct + '%"></div></div></div>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function loadLeaveHistory() {
+  try {
+    const r = await fetch('/api/leave/applications?staffId=' + leaveStaffId + '&year=' + new Date().getFullYear());
+    const apps = await r.json();
+    const el = document.getElementById('leaveHistory');
+    if (!apps.length) { el.innerHTML = '<div style="font-size:13px;color:var(--ink-60);text-align:center;padding:16px">No applications yet</div>'; return; }
+    el.innerHTML = apps.map(a => {
+      const statusColor = a.status === 'approved' ? '#2E6B3E' : a.status === 'rejected' ? '#C0392B' : '#B7791F';
+      const statusBg = a.status === 'approved' ? '#F0FDF4' : a.status === 'rejected' ? '#FEF2F2' : '#FFFBEB';
+      const startFmt = new Date(a.start_date).toLocaleDateString('en-SG',{day:'numeric',month:'short'});
+      const endFmt = a.end_date !== a.start_date ? ' – ' + new Date(a.end_date).toLocaleDateString('en-SG',{day:'numeric',month:'short'}) : '';
+      return '<div style="background:#fff;border-radius:12px;border:1px solid var(--ink-08);padding:12px;margin-bottom:8px">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">' +
+        '<div style="font-size:13px;font-weight:600;color:var(--ink)">' + a.leave_type + '</div>' +
+        '<span style="background:' + statusBg + ';color:' + statusColor + ';border-radius:6px;padding:2px 8px;font-size:10.5px;font-weight:600;border:1px solid ' + statusColor + '33">' + a.status.charAt(0).toUpperCase() + a.status.slice(1) + '</span></div>' +
+        '<div style="font-size:12px;color:var(--ink-60)">' + startFmt + endFmt + ' 2026</div>' +
+        '<div style="font-size:11.5px;color:var(--ink-30)">' + a.days + ' day' + (a.days !== 1 ? 's' : '') + (a.status === 'pending' ? '' : '') + '</div>' +
+        (a.status === 'pending' ? '<button onclick="cancelLeave(' + a.id + ')" style="margin-top:6px;height:26px;padding:0 12px;border-radius:6px;border:1px solid rgba(192,57,43,.2);background:rgba(192,57,43,.06);color:#C0392B;font-size:11px;cursor:pointer;font-family:var(--font)">Cancel</button>' : '') +
+        '</div>';
+    }).join('');
+  } catch(e) {}
+}
+
+function calcDays() {
+  const from = document.getElementById('leaveFrom').value;
+  const to = document.getElementById('leaveTo').value;
+  const badge = document.getElementById('leaveDaysBadge');
+  if (!from || !to || to < from) { badge.style.display = 'none'; return; }
+  let count = 0;
+  const cur = new Date(from);
+  const last = new Date(to);
+  while (cur <= last) {
+    const dow = cur.getDay();
+    if (dow !== 0 && dow !== 6) count++;
+    cur.setDate(cur.getDate() + 1);
+  }
+  document.getElementById('leaveDaysText').textContent = count + ' working day' + (count !== 1 ? 's' : '');
+  badge.style.display = 'block';
+}
+
+async function submitLeave() {
+  const type = document.getElementById('leaveType').value;
+  const from = document.getElementById('leaveFrom').value;
+  const to = document.getElementById('leaveTo').value;
+  const reason = document.getElementById('leaveReason').value;
+  const msgEl = document.getElementById('leaveFormMsg');
+
+  if (!type) { showLeaveMsg('Please select a leave type', 'err'); return; }
+  if (!from || !to) { showLeaveMsg('Please select dates', 'err'); return; }
+  if (to < from) { showLeaveMsg('End date must be after start date', 'err'); return; }
+
+  try {
+    const r = await fetch('/api/leave/apply', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ staffId: leaveStaffId, leave_type: type, start_date: from, end_date: to, reason })
+    });
+    const d = await r.json();
+    if (d.success) {
+      showLeaveMsg('Application submitted (' + d.days + ' day' + (d.days !== 1 ? 's' : '') + ')', 'ok');
+      document.getElementById('leaveType').value = '';
+      document.getElementById('leaveReason').value = '';
+      document.getElementById('leaveDaysBadge').style.display = 'none';
+      await loadLeaveBalances();
+      await loadLeaveHistory();
+    } else {
+      showLeaveMsg(d.error || 'Error submitting', 'err');
+    }
+  } catch(e) { showLeaveMsg('Network error', 'err'); }
+}
+
+async function cancelLeave(id) {
+  if (!confirm('Cancel this leave application?')) return;
+  try {
+    const r = await fetch('/api/leave/' + id, { method: 'DELETE' });
+    const d = await r.json();
+    if (d.success) { await loadLeaveBalances(); await loadLeaveHistory(); }
+  } catch(e) {}
+}
+
+function showLeaveMsg(msg, type) {
+  const el = document.getElementById('leaveFormMsg');
+  el.style.display = 'block';
+  el.style.background = type === 'ok' ? '#F0FDF4' : '#FEF2F2';
+  el.style.color = type === 'ok' ? '#2E6B3E' : '#C0392B';
+  el.style.border = '1px solid ' + (type === 'ok' ? 'rgba(46,107,62,.2)' : 'rgba(192,57,43,.2)');
+  el.textContent = msg;
+  setTimeout(() => el.style.display = 'none', 4000);
+}
+
+// ── Geofence ──────────────────────────────────────────────────────────────────
+let _outletGeo = {}; // cache of outlet lat/lng/radius
+
+function haversineM(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function setGeoStatus(state, title, sub) {
+  const el = document.getElementById('geoStatus');
+  const icon = document.getElementById('geoIcon');
+  const titleEl = document.getElementById('geoTitle');
+  const subEl = document.getElementById('geoSub');
+  el.style.display = 'flex';
+  titleEl.textContent = title;
+  subEl.textContent = sub || '';
+  if (state === 'checking') {
+    el.style.background = 'var(--card2)'; el.style.border = '1px solid var(--ink-08)'; el.style.color = 'var(--ink-60)';
+    icon.style.background = 'rgba(62,54,46,.08)';
+    icon.innerHTML = '<div style="width:12px;height:12px;border:2px solid rgba(62,54,46,.2);border-top-color:var(--ink-60);border-radius:50%;animation:spin .8s linear infinite"></div>';
+    document.getElementById('actionBtn').disabled = true;
+    document.getElementById('actionBtn').style.opacity = '.5';
+  } else if (state === 'ok') {
+    el.style.background = '#F0FDF4'; el.style.border = '1px solid rgba(46,107,62,.2)'; el.style.color = '#2E6B3E';
+    icon.style.background = 'rgba(46,107,62,.15)';
+    icon.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2E6B3E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    document.getElementById('actionBtn').disabled = false;
+    document.getElementById('actionBtn').style.opacity = '1';
+  } else if (state === 'warn') {
+    el.style.background = '#FFFBEB'; el.style.border = '1px solid #FDE68A'; el.style.color = '#B7791F';
+    icon.style.background = 'rgba(183,121,31,.15)';
+    icon.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B7791F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+    document.getElementById('actionBtn').disabled = false;
+    document.getElementById('actionBtn').style.opacity = '1';
+  } else {
+    el.style.display = 'none';
+    document.getElementById('actionBtn').disabled = false;
+    document.getElementById('actionBtn').style.opacity = '1';
+  }
+}
+
+async function detectLocation(outletId) {
+  geoFlagged = false; geoDistanceM = null;
+  // Get outlet coords
+  if (!_outletGeo[outletId]) {
+    try {
+      const r = await fetch('/api/staff/outlets/list');
+      const outlets = await r.json();
+      outlets.forEach(o => { _outletGeo[o.id] = o; });
+    } catch(e) {}
+  }
+  const outlet = _outletGeo[outletId];
+  if (!outlet || !outlet.lat || !outlet.lng) {
+    // No geofence set for this outlet
+    setGeoStatus('hidden');
+    return;
+  }
+
+  setGeoStatus('checking', 'Detecting location…', 'Please wait');
+  if (!navigator.geolocation) {
+    setGeoStatus('hidden');
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const dist = Math.round(haversineM(pos.coords.latitude, pos.coords.longitude, outlet.lat, outlet.lng));
+      geoDistanceM = dist;
+      const radius = outlet.radius_m || 200;
+      if (dist <= radius) {
+        geoFlagged = false;
+        setGeoStatus('ok', 'At ' + outlet.name, dist + ' m from outlet');
+      } else {
+        geoFlagged = true;
+        const distStr = dist >= 1000 ? (dist/1000).toFixed(1) + ' km' : dist + ' m';
+        setGeoStatus('warn', 'Outside outlet range', distStr + ' from ' + outlet.name + ' · will be flagged');
+      }
+    },
+    err => {
+      // Location denied/unavailable — now required to clock in (server enforces).
+      geoFlagged = true; geoDistanceM = null;
+      setGeoStatus('warn', 'Location is off', 'Required to clock in — turn it on, then tap');
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+
+async function getCoords(){
+  return new Promise(resolve=>{
+    if(!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      ()  => resolve(null),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  });
+}
+
+async function doBreak(){
+  const btn = document.getElementById('breakBtn');
+  const isOnBreak = btn.textContent.includes('End');
+  btn.disabled=true;
+  try{
+    const r = await fetch('/api/attendance/break/'+(isOnBreak?'end':'start'),{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({staffId})
+    });
+    const d = await r.json();
+    if(d.success){
+      if(isOnBreak){
+        showMsg('Break ended · '+d.duration_mins+' min', false);
+      } else {
+        showMsg('Break started', false);
+      }
+      await showConfirm();
+    } else {
+      showMsg(d.error||'Error', true);
+    }
+  }catch(e){ showMsg('Network error', true); }
+  btn.disabled=false;
+}
+
+async function doAction(override){
+  const btn=document.getElementById('actionBtn'); btn.disabled=true;
+  document.getElementById('errMsg').style.display='none';
+  const orig = btn.textContent;
+  btn.textContent = 'Checking location…';
+  const coords = await getCoords();   // {lat,lng} or null (denied/unavailable)
+  btn.textContent = orig;
+  const extra = override ? { overrideUser: override.user, overridePassword: override.pw } : {};
+  try{
+    if(isIn){
+      const r=await fetch('/api/attendance/clock-out',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId,breakMinutes:breakMins,lat:coords?coords.lat:null,lng:coords?coords.lng:null,...extra})});
+      const d=await r.json();
+      if(d.success) showSuccess('Clocked out',`${now12()} · ${d.totalHours?d.totalHours.toFixed(2):'—'} hrs worked.\nGreat shift!`);
+      else if(d.error==='location_required'||d.error==='too_far') showGeoBlock(d.error, d.message, !!override);
+      else showErr(d.error||'Error');
+    } else {
+      const r=await fetch('/api/attendance/clock-in',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId,outletId,lat:coords?coords.lat:null,lng:coords?coords.lng:null,...extra})});
+      const d=await r.json();
+      if(d.success) showSuccess('Clocked in',`Time: ${now12()}.\nSee you on the floor!`);
+      else if(d.error==='location_required'||d.error==='too_far') showGeoBlock(d.error, d.message, !!override);
+      else showErr(d.error||'Error');
+    }
+  }catch(e){ showErr('Network error. Try again.'); }
+  btn.disabled=false;
+}
+
+function closeGeoBlock(){ const e=document.getElementById('geoBlockOv'); if(e) e.remove(); }
+function showGeoBlock(kind, message){
+  closeGeoBlock();
+  const steps = kind==='location_required' ? `<div style="background:#F7F5EF;border-radius:12px;padding:12px 14px;font-size:12px;color:#555;line-height:1.55;margin-top:12px;text-align:left"><b>How to turn location on</b><br>• <b>iPhone:</b> Settings → Privacy &amp; Security → Location Services → On, then Settings → your browser → Location → While Using.<br>• <b>In the browser bar:</b> tap the <b>aA</b> or lock icon → Location → Allow, then reload.<br>• <b>Android:</b> Settings → Location → On, and allow location for your browser.</div>` : '';
+  const ov=document.createElement('div');
+  ov.id='geoBlockOv';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(62,54,46,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';
+  ov.innerHTML=`<div style="background:radial-gradient(170px 170px at 112% -12%,rgba(134,93,54,.16),transparent 66%),radial-gradient(150px 150px at -10% 114%,rgba(147,120,91,.13),transparent 70%),#FAF7F0;border-radius:24px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(60,45,30,.3),inset 0 1px 0 rgba(255,255,255,.6)">
+    <div style="font-size:34px">📍</div>
+    <div style="font-weight:800;text-transform:uppercase;letter-spacing:.01em;font-size:16px;margin:6px 0 4px;color:#3E362E">${kind==='too_far'?'Too far from the outlet':'Location needed'}</div>
+    <div style="font-size:13px;color:#6B6257;line-height:1.5">${message||''}</div>
+    ${steps}
+    <button id="gbRetry" style="width:100%;margin-top:16px;padding:13px;border:none;border-radius:14px;background:#865D36;color:#fff;font-weight:800;font-size:14px;cursor:pointer">Try again</button>
+    <button id="gbCancel" style="width:100%;margin-top:8px;padding:10px;border:none;background:none;color:#6B6257;font-size:13px;font-weight:600;cursor:pointer">Cancel</button>
+  </div>`;
+  document.body.appendChild(ov);
+  document.getElementById('gbRetry').onclick=()=>{ closeGeoBlock(); doAction(); };
+  document.getElementById('gbCancel').onclick=closeGeoBlock;
+}
+
+function showErr(m){ document.getElementById('errText').textContent=m; document.getElementById('errMsg').style.display='flex'; }
+function showSuccess(title,sub){ document.getElementById('mainSection').style.display='none'; document.getElementById('successScreen').style.display='block'; document.getElementById('successTitle').textContent=title; document.getElementById('successSub').textContent=sub; }
+
+// Close staff results when tapping outside
+document.addEventListener('click', function(e){
+  const search=document.getElementById('staffSearch');
+  const results=document.getElementById('staffResults');
+  if(results && !search.contains(e.target) && !results.contains(e.target)){
+    results.style.display='none';
+  }
+});
+
+init();
+</script>
+
+<!-- Leave Tab Panel -->
+<div id="leave-panel" style="display:none;padding:16px">
+
+  <!-- Staff search -->
+  <div id="leave-staff-section">
+    <div style="font-size:13px;font-weight:500;color:var(--ink-60);margin-bottom:10px">Search your name to view leave</div>
+    <input type="text" id="leaveStaffSearch" placeholder="Search name…"
+      oninput="searchLeaveStaff()"
+      style="width:100%;height:40px;padding:0 14px;border:1px solid var(--ink-08);border-radius:12px;font-size:14px;font-family:var(--font);outline:none;background:#fff;color:var(--ink);margin-bottom:8px">
+    <div id="leaveStaffResults"></div>
+  </div>
+
+  <!-- Leave content (shown after staff selected) -->
+  <div id="leave-content" style="display:none">
+
+    <!-- Selected staff -->
+    <div style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;border:1px solid var(--ink-08);padding:12px 14px;margin-bottom:14px">
+      <div id="leaveAvatarCircle" style="width:36px;height:36px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff;flex-shrink:0"></div>
+      <div>
+        <div id="leaveStaffName" style="font-size:14px;font-weight:600;color:var(--ink)"></div>
+        <div id="leaveStaffRole" style="font-size:11.5px;color:var(--ink-60)"></div>
+      </div>
+      <button onclick="clearLeaveStaff()" style="margin-left:auto;height:28px;padding:0 12px;border-radius:7px;border:1px solid var(--ink-08);background:var(--surface);font-size:11.5px;color:var(--ink-60);cursor:pointer;font-family:var(--font)">Change</button>
+    </div>
+
+    <!-- Balances -->
+    <div style="font-size:10.5px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Your leave balance — <span id="leaveYear"></span></div>
+    <div id="leaveBalances" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"></div>
+
+    <!-- Application form -->
+    <div style="background:#fff;border-radius:12px;border:1px solid var(--ink-08);padding:14px;margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:12px">Apply for leave</div>
+      <div style="margin-bottom:10px">
+        <label style="font-size:10.5px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Leave type</label>
+        <select id="leaveType" onchange="calcDays()" style="width:100%;height:38px;padding:0 12px;border:1px solid var(--ink-08);border-radius:8px;font-size:13px;font-family:var(--font);color:var(--ink);background:var(--surface);outline:none;-webkit-appearance:none">
+          <option value="">— Select type —</option>
+          <option>Annual Leave</option>
+          <option>Medical Leave</option>
+          <option>Childcare Leave</option>
+          <option>Maternity Leave</option>
+          <option>Paternity Leave</option>
+          <option>Off in Lieu</option>
+          <option>Unpaid Leave</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div>
+          <label style="font-size:10.5px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">From</label>
+          <input type="date" id="leaveFrom" onchange="calcDays()" style="width:100%;height:38px;padding:0 10px;border:1px solid var(--ink-08);border-radius:8px;font-size:13px;font-family:var(--font);outline:none;background:var(--surface);color:var(--ink)">
+        </div>
+        <div>
+          <label style="font-size:10.5px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">To</label>
+          <input type="date" id="leaveTo" onchange="calcDays()" style="width:100%;height:38px;padding:0 10px;border:1px solid var(--ink-08);border-radius:8px;font-size:13px;font-family:var(--font);outline:none;background:var(--surface);color:var(--ink)">
+        </div>
+      </div>
+      <div id="leaveDaysBadge" style="display:none;margin-bottom:10px">
+        <span style="display:inline-flex;align-items:center;gap:5px;background:#F0FDF4;border:1px solid rgba(46,107,62,.2);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:500;color:#2E6B3E">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="leaveDaysText"></span>
+        </span>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="font-size:10.5px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px">Reason (optional)</label>
+        <textarea id="leaveReason" placeholder="e.g. Family trip" rows="2" style="width:100%;padding:10px 12px;border:1px solid var(--ink-08);border-radius:8px;font-size:13px;font-family:var(--font);outline:none;background:var(--surface);color:var(--ink);resize:none"></textarea>
+      </div>
+      <div id="leaveFormMsg" style="display:none;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:500;margin-bottom:10px"></div>
+      <button onclick="submitLeave()" style="width:100%;height:44px;border-radius:12px;background:var(--green);color:#fff;border:none;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer">Submit application</button>
+    </div>
+
+    <!-- Recent applications -->
+    <div style="font-size:10.5px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Recent applications</div>
+    <div id="leaveHistory"></div>
+
+  </div>
+</div>
+
+</body>
+</html>

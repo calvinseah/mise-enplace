@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MISE Punch · Sign in</title>
+<meta name="theme-color" content="#3E362E">
+<style>
+@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
+.pw{position:relative}.pw input{padding-right:46px!important}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;cursor:pointer;color:rgba(62,54,46,.5);display:flex;align-items:center;justify-content:center}
+.eye:hover{color:#3E362E}.eye svg{width:18px;height:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<link rel="stylesheet" href="/glass-login.css">
+<script src="/mise-loader.js" data-app="Punch"></script>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body class="gl-body">
+<div class="gl-wrap">
+  <div class="gl-slab">
+    <section class="gl-side">
+      <a href="/" aria-label="MISE Punch home"><i class="gl-lock" style="--mark:url(/mise-punch.svg)"></i></a>
+      <div>
+        <span class="gl-chip">Manager access</span>
+        <h2>Every person,<br>in place.</h2>
+        <p>Rosters, clock-ins, leave and payroll for every outlet in the group.</p>
+        <div class="gl-tiles">
+          <div class="gl-tile"><b>Roster</b><span>Shifts for every outlet</span></div>
+          <div class="gl-tile"><b>Punch</b><span>Clock-ins and breaks</span></div>
+          <div class="gl-tile"><b>Payroll</b><span>Payslips and CPF</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="gl-card">
+      <h1>Welcome back</h1>
+      <p class="gl-sub">Sign in to MISE Punch.</p>
+      <div id="ssoBox" style="display:none">
+        <a class="gl-btn" id="ssoBtn" href="#" style="text-decoration:none">Sign in with MISE</a>
+        <p class="gl-note" style="margin:12px 0 16px">One sign-in for every MISE app · or use your Punch login below</p>
+      </div>
+      <div class="gl-err" id="errBox" style="display:none"><span id="errText"></span></div>
+      <label class="gl-field"><span>Username</span>
+        <input type="text" id="username" placeholder="Your username" autocomplete="username" autocapitalize="none" onkeydown="if(event.key==='Enter')document.getElementById('password').focus()">
+      </label>
+      <label class="gl-field"><span>Password</span>
+        <div class="pw">
+          <input type="password" id="password" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+          <button class="eye" type="button" onclick="togglePw()" tabindex="-1" aria-label="Show password"><svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </label>
+      <button class="gl-btn" id="loginBtn" onclick="login()">Sign in</button>
+      <p class="gl-note"><a href="/">← Back to Punch</a></p>
+    </section>
+    <div class="gl-foot">Powered by mise</div>
+  </div>
+</div>
+<script>
+const eyeOpen='<svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const eyeClosed='<svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function togglePw(){const i=document.getElementById('password');const show=i.type==='text';i.type=show?'password':'text';document.getElementById('eyeIcon').outerHTML=show?eyeOpen:eyeClosed;}
+async function login(){
+  const username=document.getElementById('username').value.trim();
+  const password=document.getElementById('password').value;
+  const btn=document.getElementById('loginBtn');
+  if(!username||!password){showErr('Please enter your username and password.');return;}
+  btn.disabled=true;
+  btn.innerHTML='<svg style="animation:spin 1s linear infinite;width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Signing in…';
+  document.getElementById('errBox').style.display='none';
+  try{
+    const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+    const d=await r.json();
+    if(d.success){const p=new URLSearchParams(location.search);location.href=p.get('next')||'/dashboard';}
+    else{showErr(d.error||'Incorrect username or password.');btn.disabled=false;btn.textContent='Sign in';}
+  }catch(e){showErr('Network error. Please try again.');btn.disabled=false;btn.textContent='Sign in';}
+}
+function showErr(m){document.getElementById('errText').textContent=m;document.getElementById('errBox').style.display='block';}
+document.getElementById('username').focus();
+// Already signed in (with the MISE pass, or a Punch session)? Go straight in.
+// Otherwise offer "Sign in with MISE" when it's switched on.
+(async()=>{
+  const next=(()=>{const n=new URLSearchParams(location.search).get('next')||'';return /^\/(?!\/)/.test(n)?n:'/dashboard';})();
+  try{const s=await (await fetch('/api/auth/status',{credentials:'same-origin'})).json();if(s.loggedIn&&(s.role==='admin'||s.role==='manager')){location.replace(next);return;}}catch(e){}
+  try{const m=await (await fetch('/api/auth/sso',{credentials:'same-origin'})).json();if(m.on){document.getElementById('ssoBtn').href=m.login+'?next='+encodeURIComponent(location.origin+next);document.getElementById('ssoBox').style.display='';}}catch(e){}
+})();
+</script>
+</body>
+</html>

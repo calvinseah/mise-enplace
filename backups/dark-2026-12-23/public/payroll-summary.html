@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Mise — Payroll Summary</title>
+<style>
+:root{--ink:#3E362E;--accent:#865D36;--surface:#EAE3D9;--white:#fff;--ink-60:rgba(62,54,46,.6);--ink-30:rgba(62,54,46,.3);--ink-08:rgba(62,54,46,.08);--font:'Inter',sans-serif;--font-display:'DM Serif Display',serif;--success:#2E6B3E;--danger:#C0392B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--surface);color:var(--ink);display:flex;min-height:100vh;font-size:13px}
+.sidebar{width:216px;background:#3E362E;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:9px}
+.sb-icon{width:28px;height:28px;background:#865D36;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.sb-icon span{font-family:var(--font-display);font-size:16px;color:#fff;font-style:italic}
+.sb-name{font-size:15px;color:#fff;font-family:var(--font-display)}
+.sb-nav{padding:8px;flex:1;overflow-y:auto}
+.sb-nav a{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:10px;color:rgba(255,255,255,.45);text-decoration:none;font-size:12.5px;font-weight:500;margin-bottom:1px;transition:all .12s}
+.sb-nav a:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.05)}
+.sb-nav a.active{color:#fff;background:rgba(255,255,255,.09)}
+.sb-nav a svg{width:15px;height:15px;flex-shrink:0;opacity:.6}
+.sb-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:8px}
+.sb-user{color:rgba(255,255,255,.5);font-size:11.5px}
+.sb-logout{background:none;border:none;color:rgba(255,255,255,.3);font-size:11.5px;font-family:var(--font);cursor:pointer;display:flex;align-items:center;gap:6px;padding:0}
+.main{flex:1;padding:28px 32px;min-width:0}
+.page-title{font-size:22px;font-weight:400;font-family:var(--font-display);color:var(--ink)}
+.page-sub{font-size:12.5px;color:var(--ink-60);margin-top:3px;margin-bottom:20px}
+
+/* Summary cards */
+.summary-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sum-card{background:var(--white);border-radius:12px;border:1px solid var(--ink-08);padding:14px 16px}
+.sum-label{font-size:10px;font-weight:600;color:var(--ink-30);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.sum-val{font-size:22px;font-weight:400;font-family:var(--font-display);color:var(--ink)}
+
+/* Filters */
+.filters{background:var(--white);border-radius:12px;border:1px solid var(--ink-08);padding:16px 18px;margin-bottom:20px}
+.filter-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:10.5px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em}
+.fg input,.fg select{height:34px;padding:0 10px;border:1px solid var(--ink-08);border-radius:8px;font-size:12.5px;font-family:var(--font);color:var(--ink);background:var(--surface);outline:none}
+.fg input[type=month]{min-width:150px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 16px;border-radius:8px;font-size:12.5px;font-weight:600;font-family:var(--font);cursor:pointer;border:none;transition:opacity .12s}
+.btn:hover{opacity:.85}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--surface);color:var(--ink-60);border:1px solid var(--ink-08)}
+.btn-sm{height:28px;padding:0 12px;font-size:12px}
+
+.filter-row2{display:flex;gap:12px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--ink-08);flex-wrap:wrap}
+.company-label{font-size:10.5px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em}
+
+/* Table */
+.table-wrap{background:var(--white);border-radius:12px;border:1px solid var(--ink-08);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 12px;text-align:left;font-size:10px;font-weight:600;color:var(--ink-30);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--ink-08);white-space:nowrap}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--ink-08);font-size:12.5px;color:var(--ink);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface);cursor:pointer}
+.empty-row td{text-align:center;color:var(--ink-30);padding:32px;font-style:italic}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:600}
+.badge-ft{background:#F3ECE3;color:#865D36}
+.badge-pt{background:#F0FDF4;color:var(--success)}
+
+/* Alert */
+.alert{padding:8px 14px;border-radius:8px;font-size:12.5px;font-weight:500;margin-bottom:14px;display:none;align-items:center;gap:8px}
+.alert-ok{background:#F0FDF4;color:var(--success);border:1px solid rgba(46,107,62,.2)}
+.alert-err{background:#FEF2F2;color:var(--danger);border:1px solid rgba(192,57,43,.2)}
+
+/* Staff detail panel */
+.detail-overlay{display:none;position:fixed;inset:0;background:rgba(62,54,46,.4);z-index:300;align-items:flex-start;justify-content:flex-end}
+.detail-overlay.open{display:flex}
+.detail-panel{width:520px;height:100vh;background:var(--surface);overflow-y:auto;display:flex;flex-direction:column}
+.detail-header{padding:20px;border-bottom:1px solid var(--ink-08);background:var(--white);display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:1}
+.detail-close{width:32px;height:32px;border-radius:50%;border:1px solid var(--ink-08);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.detail-name{font-size:16px;font-weight:400;font-family:var(--font-display);color:var(--ink)}
+.detail-body{padding:16px;flex:1}
+
+/* Punch cards */
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.sum-mini{background:var(--white);border-radius:10px;padding:10px 12px;border:1px solid var(--ink-08)}
+.sum-mini-label{font-size:9.5px;font-weight:600;color:var(--ink-30);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.sum-mini-val{font-size:17px;font-weight:400;font-family:var(--font-display);color:var(--accent)}
+.outlet-row{display:flex;align-items:center;justify-content:space-between;background:var(--white);border-radius:9px;padding:10px 12px;margin-bottom:6px;border:1px solid var(--ink-08)}
+.outlet-name{font-size:13px;font-weight:600;color:var(--ink)}
+.outlet-detail{font-size:11px;color:var(--ink-60)}
+.outlet-cost{font-size:13px;font-weight:600;color:var(--accent)}
+.outlet-hrs{font-size:11px;color:var(--ink-30)}
+.sec-label{font-size:10px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;margin-top:14px}
+.punch-card{background:var(--white);border:1px solid var(--ink-08);border-radius:12px;padding:12px 14px;margin-bottom:8px;position:relative;overflow:hidden}
+.punch-card.ph{border-color:#FDE68A}
+.ph-badge{position:absolute;top:0;right:0;background:#FEF3C7;color:#92400E;font-size:9px;font-weight:700;padding:3px 9px;border-radius:0 12px 0 8px}
+.edited-badge{position:absolute;top:0;left:0;background:#F3ECE3;color:#865D36;font-size:9px;font-weight:700;padding:3px 9px;border-radius:12px 0 8px 0}
+.punch-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.punch-date{font-size:13px;font-weight:700;color:var(--ink)}
+.punch-cost{font-size:13px;font-weight:600;color:var(--accent)}
+.punch-outlet{font-size:11px;color:var(--ink-60);margin-bottom:8px}
+.punch-times{display:flex;align-items:center;gap:5px}
+.time-box{flex:1;background:var(--surface);border-radius:8px;padding:7px 8px;text-align:center}
+.time-box-label{font-size:9px;font-weight:600;color:var(--ink-30);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.time-box-val{font-size:12.5px;font-weight:600;color:var(--ink)}
+.time-box-val.active{color:var(--success)}
+.punch-arrow{color:var(--ink-30);font-size:13px;flex-shrink:0}
+.punch-break{font-size:10.5px;color:var(--ink-30);text-align:center;margin-top:5px}
+</style>
+  <script src="/mise-loader.js" data-app="Punch"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/mise-theme.css">
+  <link rel="stylesheet" href="/think.css">
+  <script src="/think.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-icon"><span>M</span></div>
+    <div class="sb-name">Mise</div>
+  </div>
+  <nav class="sb-nav">
+    <a href="/dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/></svg>Dashboard</a>
+    <a href="/staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Staff</a>
+    <a href="/applications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>Applications</a>
+    <a href="/roster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Roster</a>
+    <a href="/payslip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Payslip</a>
+    <a href="/payroll-summary" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Payroll</a>
+    <a href="/companies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Companies</a>
+    <a href="/labour-cost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Labour Cost</a>
+    <a href="/audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Audit Log</a>
+    <a href="/maise-kb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>MAIse KB</a>
+    <a href="/recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Recipes</a>
+    <a href="/users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Users</a>
+    <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>Clock-in page</a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user" id="sbUser"></div>
+    <button class="sb-logout" onclick="logout()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign out
+    </button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-title">Payroll Summary</div>
+  <div class="page-sub">All staff for a pay period — export as Excel or PDF</div>
+
+  <div id="alertBox" class="alert"></div>
+
+  <!-- Summary cards -->
+  <div class="summary-cards">
+    <div class="sum-card"><div class="sum-label">Staff</div><div class="sum-val" id="cardStaff">—</div></div>
+    <div class="sum-card"><div class="sum-label">Total Hours</div><div class="sum-val" id="cardHours">—</div></div>
+    <div class="sum-card"><div class="sum-label">Gross Pay</div><div class="sum-val" id="cardGross">—</div></div>
+    <div class="sum-card"><div class="sum-label">Net Pay</div><div class="sum-val" id="cardNet">—</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="filter-row">
+      <div class="fg">
+        <label>Month</label>
+        <input type="month" id="psMonth">
+      </div>
+      <div class="fg">
+        <label>From</label>
+        <input type="date" id="psFrom">
+      </div>
+      <div class="fg">
+        <label>To</label>
+        <input type="date" id="psTo">
+      </div>
+      <div class="fg">
+        <label>Outlet</label>
+        <select id="psOutlet"><option value="">All outlets</option></select>
+      </div>
+      <div class="fg">
+        <label>Staff</label>
+        <select id="psStaff"><option value="">All staff</option></select>
+      </div>
+      <button class="btn btn-primary" onclick="generate()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Generate
+      </button>
+    </div>
+    <div class="filter-row2">
+      <div class="company-label">Company (for export)</div>
+      <select id="psCompany" style="height:30px;padding:0 10px;border:1px solid var(--ink-08);border-radius:8px;font-size:12.5px;font-family:var(--font);color:var(--ink);background:var(--surface);outline:none;min-width:200px">
+        <option value="">— Select company —</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="openAssignEntities()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Assign entities
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="exportExcel()" id="exportExcelBtn" style="display:none">Export Excel</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportPDF()" id="exportPDFBtn" style="display:none">Export PDF</button>
+      <span id="selCount" style="font-size:11px;color:var(--ink-60);align-self:center;margin-left:2px"></span>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:34px;text-align:center"><input type="checkbox" id="selAll" onclick="toggleAll(this)" checked title="Select all"></th>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Type</th>
+          <th>Shifts</th>
+          <th>Hours</th>
+          <th>OT Hrs</th>
+          <th>Gross Pay</th>
+          <th>Emp CPF (−)</th>
+          <th>Net Pay</th>
+          <th>Er CPF *</th>
+        </tr>
+      </thead>
+      <tbody id="payrollBody">
+        <tr class="empty-row"><td colspan="11">Select a pay period and click Generate</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:11px;color:var(--ink-30);margin-top:8px">* Employer CPF is for company records and is not deducted from staff pay.</p>
+</main>
+
+<!-- Staff detail overlay -->
+<div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-panel" id="detailPanel">
+    <div class="detail-header">
+      <button class="detail-close" onclick="closeDetail()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div>
+        <div class="detail-name" id="detailName">—</div>
+        <div style="font-size:11.5px;color:var(--ink-60)" id="detailPeriod">—</div>
+      </div>
+    </div>
+    <div class="detail-body" id="detailBody"></div>
+  </div>
+</div>
+
+<script>
+var payrollData = [];
+var currentFrom = '', currentTo = '';
+
+// Set default month on load
+(function(){
+  var now = new Date();
+  var y = now.getFullYear();
+  var m = String(now.getMonth() + 1).padStart(2, '0');
+  document.getElementById('psMonth').value = y + '-' + m;
+  setDatesFromMonth(y + '-' + m);
+})();
+
+document.getElementById('psMonth').addEventListener('change', function() {
+  setDatesFromMonth(this.value);
+});
+
+function setDatesFromMonth(val) {
+  if (!val) return;
+  var parts = val.split('-');
+  var yr = parts[0], mo = parts[1];
+  var lastDay = new Date(parseInt(yr), parseInt(mo), 0).getDate();
+  document.getElementById('psFrom').value = yr + '-' + mo + '-01';
+  document.getElementById('psTo').value = yr + '-' + mo + '-' + String(lastDay).padStart(2, '0');
+}
+
+// Load outlets
+fetch('/api/attendance/outlets').then(function(r){ return r.json(); }).then(function(outlets){
+  var sel = document.getElementById('psOutlet');
+  outlets.forEach(function(o){
+    sel.innerHTML += '<option value="' + o.id + '">' + o.name + '</option>';
+  });
+});
+
+// Load staff
+fetch('/api/staff').then(function(r){ return r.json(); }).then(function(staff){
+  var sel = document.getElementById('psStaff');
+  staff.filter(function(s){ return s.is_active; }).forEach(function(s){
+    sel.innerHTML += '<option value="' + s.id + '">' + s.name + '</option>';
+  });
+});
+
+// Load companies
+fetch('/api/companies').then(function(r){ return r.json(); }).then(function(companies){
+  var sel = document.getElementById('psCompany');
+  companies.forEach(function(c){
+    sel.innerHTML += '<option value="' + c.id + '">' + c.name + '</option>';
+  });
+});
+
+async function generate() {
+  var from = document.getElementById('psFrom').value;
+  var to = document.getElementById('psTo').value;
+  if (!from || !to) { showAlert('Please select a month or date range', 'err'); return; }
+  currentFrom = from; currentTo = to;
+
+  var outlet = document.getElementById('psOutlet').value;
+  var staff = document.getElementById('psStaff').value;
+  var url = '/api/payroll-summary/summary?from=' + from + '&to=' + to;
+  if (outlet) url += '&outlet_id=' + outlet;
+  if (staff) url += '&staff_id=' + staff;
+
+  var tbody = document.getElementById('payrollBody');
+  tbody.innerHTML = '<tr class="empty-row"><td colspan="11">Loading…</td></tr>';
+
+  try {
+    var r = await fetch(url);
+    var data = await r.json();
+    if (data.error) { showAlert(data.error, 'err'); return; }
+    payrollData = data;
+    renderTable(data);
+    document.getElementById('exportExcelBtn').style.display = 'inline-flex';
+    document.getElementById('exportPDFBtn').style.display = 'inline-flex';
+  } catch(e) {
+    showAlert('Error loading payroll data', 'err');
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="11">Error loading data</td></tr>';
+  }
+}
+
+function renderTable(data) {
+  var tbody = document.getElementById('payrollBody');
+  var rows = (data && data.rows) ? data.rows : (Array.isArray(data) ? data : []);
+  if (!rows.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="11">No records found for this period</td></tr>';
+    document.getElementById('cardStaff').textContent = '0';
+    document.getElementById('cardHours').textContent = '0h';
+    document.getElementById('cardGross').textContent = '$0';
+    document.getElementById('cardNet').textContent = '$0';
+    return;
+  }
+
+  var totHours = 0, totGross = 0, totNet = 0;
+  tbody.innerHTML = rows.map(function(s) {
+    totHours += s.totalHours || 0;
+    totGross += s.grossPay || 0;
+    totNet += s.netPay || 0;
+    var empCPF = s.empCPF || 0;
+    var erCPF = s.erCPF || 0;
+    var type = s.staff_type === 'fulltime' ? '<span class="badge badge-ft">FT</span>' : '<span class="badge badge-pt">PT</span>';
+    return '<tr onclick="openDetail(' + s.id + ')">' +
+      '<td style="text-align:center" onclick="event.stopPropagation()">' +
+        '<input type="checkbox" class="rowChk" value="' + s.id + '" checked onchange="updateSelCount()">' +
+      '</td>' +
+      '<td style="font-weight:600">' + s.name + '</td>' +
+      '<td>' + (s.role || '—') + '</td>' +
+      '<td>' + type + '</td>' +
+      '<td>' + (s.shifts || 0) + '</td>' +
+      '<td>' + (s.totalHours || 0).toFixed(1) + '</td>' +
+      '<td>' + (s.otHours || 0).toFixed(1) + '</td>' +
+      '<td>$' + (s.grossPay || 0).toFixed(2) + '</td>' +
+      '<td>' + (empCPF > 0 ? '$' + empCPF.toFixed(2) : '—') + '</td>' +
+      '<td style="font-weight:600">$' + (s.netPay || 0).toFixed(2) + '</td>' +
+      '<td style="color:var(--ink-60)">' + (erCPF > 0 ? '$' + erCPF.toFixed(2) : '—') + '</td>' +
+    '</tr>';
+  }).join('');
+
+  updateSelCount();
+
+  var t = (data && data.totals) ? data.totals : { totalHours: totHours, grossPay: totGross, netPay: totNet };
+  document.getElementById('cardStaff').textContent = rows.length;
+  document.getElementById('cardHours').textContent = (t.totalHours || 0).toFixed(1) + 'h';
+  document.getElementById('cardGross').textContent = '$' + (t.grossPay || 0).toFixed(2);
+  document.getElementById('cardNet').textContent = '$' + (t.netPay || 0).toFixed(2);
+}
+
+async function openDetail(staffId) {
+  var list = (payrollData && payrollData.rows) ? payrollData.rows : (Array.isArray(payrollData) ? payrollData : []);
+  var s = list.find(function(x){ return x.id === staffId; });
+  if (!s) return;
+  document.getElementById('detailName').textContent = s.name;
+  document.getElementById('detailPeriod').textContent = currentFrom + ' to ' + currentTo;
+  document.getElementById('detailBody').innerHTML = '<div style="padding:24px;text-align:center;color:var(--ink-30)">Loading…</div>';
+  document.getElementById('detailOverlay').classList.add('open');
+
+  var empCPF = s.empCPF || 0;
+  var erCPF = s.erCPF || 0;
+  var html = '<div class="sum-grid">' +
+    '<div class="sum-mini"><div class="sum-mini-label">Gross Pay</div><div class="sum-mini-val">$' + (s.grossPay||0).toFixed(2) + '</div></div>' +
+    '<div class="sum-mini"><div class="sum-mini-label">Net Pay</div><div class="sum-mini-val">$' + (s.netPay||0).toFixed(2) + '</div></div>' +
+    '<div class="sum-mini"><div class="sum-mini-label">Total Hours</div><div class="sum-mini-val" style="color:var(--ink)">' + (s.totalHours||0).toFixed(1) + 'h</div></div>' +
+    '<div class="sum-mini"><div class="sum-mini-label">Employer CPF</div><div class="sum-mini-val" style="color:var(--ink)">' + (erCPF > 0 ? '$'+erCPF.toFixed(2) : '—') + '</div></div>' +
+  '</div>';
+
+  // Fetch detail
+  try {
+    var detail = await fetch('/api/payroll-summary/detail/' + staffId + '?from=' + currentFrom + '&to=' + currentTo).then(function(r){ return r.json(); });
+
+    if (detail.outletSummary && detail.outletSummary.length) {
+      html += '<div class="sec-label">Outlets worked</div>';
+      detail.outletSummary.forEach(function(o){
+        html += '<div class="outlet-row">' +
+          '<div><div class="outlet-name">' + o.name + '</div><div class="outlet-detail">' + o.shifts + ' shifts</div></div>' +
+          '<div style="text-align:right"><div class="outlet-cost">$' + o.cost.toFixed(2) + '</div><div class="outlet-hrs">' + o.hours.toFixed(1) + ' hrs</div></div>' +
+        '</div>';
+      });
+    }
+
+    if (detail.records && detail.records.length) {
+      html += '<div class="sec-label">Shift records</div>';
+      detail.records.forEach(function(r){
+        var date = new Date(r.clock_in);
+        var dateStr = date.toLocaleDateString('en-SG', {weekday:'short', day:'numeric', month:'short'});
+        var inTime = date.toLocaleTimeString('en-SG', {hour:'2-digit', minute:'2-digit', hour12:true});
+        var outTime = r.clock_out ? new Date(r.clock_out).toLocaleTimeString('en-SG', {hour:'2-digit', minute:'2-digit', hour12:true}) : null;
+        html += '<div class="punch-card' + (r.is_public_holiday ? ' ph' : '') + '">' +
+          (r.is_public_holiday ? '<div class="ph-badge">PH</div>' : '') +
+          (r.is_amended ? '<div class="edited-badge">Edited</div>' : '') +
+          '<div class="punch-top"' + (r.is_amended ? ' style="padding-top:8px"' : '') + '>' +
+            '<div class="punch-date">' + dateStr + '</div>' +
+            '<div class="punch-cost">$' + (r.total_cost||0).toFixed(2) + '</div>' +
+          '</div>' +
+          '<div class="punch-outlet">' + (r.outlet_name||'—') + '</div>' +
+          '<div class="punch-times">' +
+            '<div class="time-box"><div class="time-box-label">Clock in</div><div class="time-box-val">' + inTime + '</div></div>' +
+            '<div class="punch-arrow">→</div>' +
+            '<div class="time-box"><div class="time-box-label">Clock out</div><div class="time-box-val' + (!outTime?' active':'') + '">' + (outTime||'● Active') + '</div></div>' +
+            '<div class="punch-arrow">·</div>' +
+            '<div class="time-box"><div class="time-box-label">Hours</div><div class="time-box-val">' + (r.total_hours||0).toFixed(1) + 'h</div></div>' +
+          '</div>' +
+          (r.break_minutes > 0 ? '<div class="punch-break">' + r.break_minutes + 'm break</div>' : '') +
+        '</div>';
+      });
+    }
+  } catch(e) {}
+
+  html += '<div style="height:24px"></div>';
+  document.getElementById('detailBody').innerHTML = html;
+}
+
+function closeDetail() {
+  document.getElementById('detailOverlay').classList.remove('open');
+}
+
+// ── Row selection for export ────────────────────────────────────────────────
+function toggleAll(master) {
+  document.querySelectorAll('.rowChk').forEach(function(c){ c.checked = master.checked; });
+  updateSelCount();
+}
+function updateSelCount() {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.rowChk'));
+  var sel = boxes.filter(function(c){ return c.checked; }).length;
+  var master = document.getElementById('selAll');
+  if (master) {
+    master.checked = boxes.length > 0 && sel === boxes.length;
+    master.indeterminate = sel > 0 && sel < boxes.length;
+  }
+  var lbl = document.getElementById('selCount');
+  if (lbl) lbl.textContent = boxes.length ? (sel + ' of ' + boxes.length + ' selected') : '';
+  // Nothing ticked → disable export so you can't download an empty file
+  var ex = document.getElementById('exportExcelBtn'), pf = document.getElementById('exportPDFBtn');
+  if (ex) ex.style.opacity = pf.style.opacity = sel ? '1' : '.5';
+  if (ex) ex.style.pointerEvents = pf.style.pointerEvents = sel ? 'auto' : 'none';
+}
+function selectedStaffIds() {
+  return Array.prototype.slice.call(document.querySelectorAll('.rowChk'))
+    .filter(function(c){ return c.checked; })
+    .map(function(c){ return c.value; });
+}
+
+function exportExcel() {
+  var from = document.getElementById('psFrom').value;
+  var to = document.getElementById('psTo').value;
+  var company = document.getElementById('psCompany').value;
+  var outlet = document.getElementById('psOutlet').value;
+  var url = '/api/payroll-summary/export/excel?from=' + from + '&to=' + to;
+  if (company) url += '&company_id=' + company;
+  if (outlet) url += '&outlet_id=' + outlet;
+  // Ticked rows drive the export. If some but not all are ticked, send that subset;
+  // if all are ticked, omit staff_id so the backend returns everyone (matches "all").
+  var ids = selectedStaffIds();
+  var total = document.querySelectorAll('.rowChk').length;
+  if (!ids.length) { showAlert('Select at least one person to export', 'err'); return; }
+  if (ids.length < total) url += '&staff_id=' + ids.join(',');
+  window.location.href = url;
+}
+
+function exportPDF() {
+  var from = document.getElementById('psFrom').value;
+  var to = document.getElementById('psTo').value;
+  var company = document.getElementById('psCompany').value;
+  var outlet = document.getElementById('psOutlet').value;
+  var url = '/api/payroll-summary/export/pdf?from=' + from + '&to=' + to;
+  if (company) url += '&company_id=' + company;
+  if (outlet) url += '&outlet_id=' + outlet;
+  var ids = selectedStaffIds();
+  var total = document.querySelectorAll('.rowChk').length;
+  if (!ids.length) { showAlert('Select at least one person to export', 'err'); return; }
+  if (ids.length < total) url += '&staff_id=' + ids.join(',');
+  window.location.href = url;
+}
+
+function openAssignEntities() {
+  var from = document.getElementById('psFrom').value;
+  var to = document.getElementById('psTo').value;
+  if (!from) { showAlert('Generate payroll first', 'err'); return; }
+  window.location.href = '/staff?assign=1&from=' + from + '&to=' + to;
+}
+
+function showAlert(msg, type) {
+  var el = document.getElementById('alertBox');
+  el.className = 'alert alert-' + type;
+  el.textContent = msg;
+  el.style.display = 'flex';
+  setTimeout(function(){ el.style.display = 'none'; }, 4000);
+}
+
+async function logout() { await fetch('/api/auth/logout', {method:'POST'}); location.href='/login'; }
+
+// Auth check
+fetch('/api/me').then(function(r){
+  if (!r.ok) { location.href = '/login'; return; }
+  return r.json();
+}).then(function(u){
+  if (u) document.getElementById('sbUser').textContent = u.name || u.username;
+});
+</script>
+</body>
+</html>

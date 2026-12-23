@@ -89,6 +89,31 @@ function buildContext({ from, to, outletId }) {
     staffHours[a.name].shifts++;
   });
 
+  // ── Labour by outlet and by day, for the last 120 days ───────────────────
+  // Lets MAIse answer for any outlet and any dates in that window ("Mad Sailors, 4 to 10 Dec"),
+  // whatever period the question is about. Dates are Singapore dates of the clock-in.
+  const since = new Date(Date.now() + 8*3600e3 - 120*86400e3).toISOString().slice(0,10);
+  const byOutletDay = db.all(
+    `SELECT COALESCE(o.name,'No outlet') AS outlet, date(a.clock_in,'+8 hours') AS day,
+            ROUND(SUM(a.total_cost),2) AS cost, ROUND(SUM(a.total_hours),2) AS hours, COUNT(*) AS shifts,
+            COUNT(DISTINCT a.staff_id) AS staff
+     FROM attendance a LEFT JOIN outlets o ON a.outlet_id=o.id
+     WHERE date(a.clock_in,'+8 hours')>=? AND a.clock_out IS NOT NULL
+     GROUP BY outlet, day ORDER BY outlet, day`, [since]);
+  const labourByOutletByDay = {};
+  byOutletDay.forEach(r => {
+    (labourByOutletByDay[r.outlet] = labourByOutletByDay[r.outlet] || {})[r.day] = [r.cost || 0, r.hours || 0, r.shifts, r.staff]; // kept short: it's a lot of days
+  });
+  // and who worked where in the period asked about (or the last 30 days)
+  const staffByOutlet = {};
+  attendance.forEach(a => {
+    const o = a.outlet_name || 'No outlet';
+    const k = staffByOutlet[o] = staffByOutlet[o] || {};
+    const s = k[a.name] = k[a.name] || { hours: 0, cost: 0, shifts: 0 };
+    s.hours += a.total_hours || 0; s.cost += a.total_cost || 0; s.shifts++;
+  });
+  Object.values(staffByOutlet).forEach(k => Object.values(k).forEach(v => { v.hours = Math.round(v.hours*10)/10; v.cost = Math.round(v.cost*100)/100; }));
+
   const totalLabour  = attendance.reduce((s,a) => s + (a.total_cost||0), 0);
   const totalRevenue = revenue.reduce((s,r) => s + (r.revenue||0), 0);
 
@@ -104,6 +129,8 @@ function buildContext({ from, to, outletId }) {
       totalStaff:   staff.length,
     },
     weeklyLabourPct: weeklyPct,
+    labourByOutletByDay: { from: since, to: today, format: 'outlet -> date -> [labour cost SGD, hours, shifts, staff]', note: 'Labour cost and hours of completed shifts, by outlet and Singapore date of clock-in. Add up the days for any date range. This is shift labour cost as recorded on each shift, not a payroll run (CPF, allowances and deductions are not in it).', outlets: labourByOutletByDay },
+    staffByOutletInPeriod: staffByOutlet,
     salesByDayOfWeek: dowAvg,
     staffHoursSummary: Object.fromEntries(
       Object.entries(staffHours).map(([n,v]) => [n, { hours: Math.round(v.hours*10)/10, cost: Math.round(v.cost*100)/100, shifts: v.shifts }])
@@ -159,6 +186,7 @@ GUIDELINES:
 - If the data doesn't cover the question, say so clearly rather than guessing
 - Use Singapore context (SGD, F&B industry norms: healthy labour % is 25-35%, concern above 40%)
 - Never make up data that isn't in the context
+- For an outlet over particular dates (e.g. "Mad Sailors payroll 4 to 10 December"), add up that outlet's days in labourByOutletByDay, say it is shift labour cost (not a payroll run), and give the total, hours and shifts
 - RECIPES: For recipes in the RECIPE BOOK, cite only the book's exact ingredients, quantities, and method — never a modified version. For recipes not in the book, you may offer a suggestion, but clearly mark it as "not from the Recipe Book" and never imply it has been saved.
 - When suggesting rosters, prioritise staff who marked availability and consider sales trends by day of week
 - Format roster suggestions as a clear list: Day → Staff names → Estimated hours`;

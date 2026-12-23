@@ -22,6 +22,7 @@
     '<div class="t-status" aria-hidden="true"><span class="t-time"></span><span class="t-island"></span><span class="t-icons"><i></i><i></i><i></i></span></div>' +
     '<iframe title="Punch staff app" src="' + esc(src) + '"></iframe>' +
     '</div></div></body>';
+  if (window.MiseTheme) window.MiseTheme.reattach(); // light/dark mode for the frame around the phone
 
   var clock = function () {
     var t = document.querySelector('.t-time');

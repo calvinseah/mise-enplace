@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="/mise-theme.js" data-switch-host=".t-top .t-right" data-switch-before=":first-child"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -118,6 +119,7 @@ tbody tr:last-child td{border-bottom:none}
   <link rel="stylesheet" href="/mise-theme.css">
   <link rel="stylesheet" href="/think.css">
   <script src="/think.js" defer></script>
+<script src="/mise-maise.js" defer data-endpoint="/api/maise/chat" data-style="punch" data-host=".t-top" data-before=".t-right" data-hint="What was labour % last week?" data-scope="Punch: staff, shifts, pay and the knowledge base" data-tries="What was labour % last week by outlet?|Who is on leave this week?|Which outlet had the most overtime this month?|Suggest a roster for The Mad Sailors this weekend"></script>
 </head>
 <body>
 <aside class="sidebar">
@@ -169,8 +171,8 @@ tbody tr:last-child td{border-bottom:none}
 
   <div class="card">
     <table>
-      <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Outlets</th><th>Status</th><th></th></tr></thead>
-      <tbody id="usersBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+      <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Outlets</th><th>Status</th><th></th></tr></thead>
+      <tbody id="usersBody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
     </table>
   </div>
 </main>
@@ -182,6 +184,7 @@ tbody tr:last-child td{border-bottom:none}
     <input type="hidden" id="userId">
     <div class="fg"><label>Username</label><input type="text" id="uUsername" placeholder="e.g. john.manager" autocapitalize="none"></div>
     <div class="fg"><label>Display name</label><input type="text" id="uName" placeholder="e.g. John Tan"></div>
+    <div class="fg"><label>Email <span style="font-weight:400;color:var(--ink-30)">· for the MISE sign-in</span></label><input type="email" id="uEmail" placeholder="The same email as their MISE login" autocapitalize="none" autocomplete="off"></div>
     <div class="fg"><label>Role</label>
       <select id="uRole" onchange="onRoleChange()">
         <option value="manager">Manager</option>
@@ -241,7 +244,7 @@ async function loadUsers() {
     const r = await fetch('/api/auth/users');
     const users = await r.json();
     const tb = document.getElementById('usersBody');
-    if (!users.length) { tb.innerHTML = '<tr><td colspan="6" class="empty">No users yet</td></tr>'; return; }
+    if (!users.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">No users yet</td></tr>'; return; }
     tb.innerHTML = users.map(u => {
       const outletPills = u.outlets?.map(o => `<span class="outlet-pill">${o.name}</span>`).join('') || '—';
       const roleBadge = u.role === 'admin'
@@ -253,6 +256,7 @@ async function loadUsers() {
       return `<tr>
         <td style="font-weight:500;font-family:monospace;font-size:12px">${u.username}</td>
         <td>${u.name||'—'}</td>
+        <td style="font-size:12px">${u.email?String(u.email).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])):'<span style="color:var(--ink-30)">—</span>'}</td>
         <td>${roleBadge}</td>
         <td>${u.role==='admin'?'<span style="color:var(--ink-30);font-size:11.5px">All outlets</span>':outletPills}</td>
         <td>${status}</td>
@@ -280,6 +284,7 @@ function openAdd() {
   document.getElementById('userId').value = '';
   document.getElementById('uUsername').value = '';
   document.getElementById('uName').value = '';
+  document.getElementById('uEmail').value = '';
   document.getElementById('uRole').value = 'manager';
   document.getElementById('uPassword').value = '';
   document.getElementById('pwHint').style.display = 'none';
@@ -294,6 +299,7 @@ function openEdit(u) {
   document.getElementById('userId').value = u.id;
   document.getElementById('uUsername').value = u.username;
   document.getElementById('uName').value = u.name || '';
+  document.getElementById('uEmail').value = u.email || '';
   document.getElementById('uRole').value = u.role;
   document.getElementById('uPassword').value = '';
   document.getElementById('pwHint').style.display = '';
@@ -320,7 +326,8 @@ async function saveUser() {
   if (!username) { showAlert('Username is required','err'); return; }
   if (!editingId && !password) { showAlert('Password is required for new users','err'); return; }
 
-  const payload = { username, name, role, outlet_ids };
+  const email    = document.getElementById('uEmail').value.trim();
+  const payload = { username, name, email, role, outlet_ids };
   if (password) payload.password = password;
 
   try {
@@ -372,9 +379,7 @@ document.querySelectorAll('.sb-nav a').forEach(a=>a.addEventListener('click',()=
 
 <script>
 async function backupDB() {
-  const token = prompt('Enter your BACKUP_TOKEN to download the database:');
-  if (!token) return;
-  window.location.href = '/api/backup?token=' + encodeURIComponent(token);
+  window.location.href = '/api/backup'; // admins only, checked by the server
 }
 </script>
 </body>

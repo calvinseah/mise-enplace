@@ -1,5 +1,5 @@
 /* MISE Think shell for the Punch manager pages.
-   Adds the glass top bar and the module bar, and labels the rail icons.
+   Adds the glass top bar and labels the rail icons. (The MISE module bar lives in Think only.)
    It only adds to the page: every link, button and script already on the page keeps working. */
 (function () {
   function build() {
@@ -26,21 +26,6 @@
     });
     document.body.insertBefore(top, document.body.firstChild);
 
-    // Module bar.
-    var bar = document.createElement('div');
-    bar.className = 't-mods t-glass';
-    bar.setAttribute('role', 'navigation');
-    bar.setAttribute('aria-label', 'MISE modules');
-    bar.innerHTML =
-      '<span title="MISE Think overview: coming soon">Overview</span>' +
-      '<span title="Order (POS): coming soon">Order</span>' +
-      '<span title="Reward (CRM): coming soon">Reward</span>' +
-      '<span title="Cook (recipes): coming soon">Cook</span>' +
-      '<a href="/dashboard" class="on" aria-current="page">Punch</a>' +
-      '<a href="https://mise-procure.up.railway.app">Procure</a>' +
-      '<a href="https://settle-payables.up.railway.app">Settle</a>' +
-      '<a href="/roster" class="t-plus" aria-label="Roster" title="Roster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>';
-    document.body.appendChild(bar);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();

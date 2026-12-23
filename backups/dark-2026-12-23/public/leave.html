@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Leave · MISE Punch</title>
+<meta name="apple-mobile-web-app-title" content="Punch">
+<style>
+:root{--ink:#3E362E;--green:#865D36;--surface:#EAE3D9;--card:#fff;--ink-60:rgba(62,54,46,.6);--ink-30:rgba(62,54,46,.3);--ink-08:rgba(62,54,46,.08);--font:'Inter',sans-serif;--font-d:'DM Serif Display',serif;--success:#2E6B3E;--success-bg:#F0FDF4;--danger:#C0392B;--warn:#B7791F;--warn-bg:#FFFBEB;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--surface);color:var(--ink);min-height:100vh;max-width:480px;margin:0 auto}
+.header{background:#3E362E;padding:14px 20px;display:flex;align-items:center;gap:10px}
+.icon{width:28px;height:28px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.icon span{font-family:var(--font-d);font-size:16px;color:#fff;font-style:italic}
+.brand{font-family:var(--font-d);font-size:16px;color:#fff}
+.back-btn{margin-left:auto;color:rgba(255,255,255,.5);text-decoration:none;font-size:12px;display:flex;align-items:center;gap:4px}
+.body{padding:16px}
+.section-title{font-size:10.5px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+
+/* Staff search */
+.search-box{background:var(--card);border-radius:12px;border:1px solid var(--ink-08);padding:14px;margin-bottom:14px}
+.search-input{width:100%;height:40px;padding:0 14px;border:1px solid var(--ink-08);border-radius:10px;font-size:14px;font-family:var(--font);outline:none;background:var(--surface);color:var(--ink)}
+.result-item{padding:10px 12px;background:var(--card);border-radius:10px;border:1px solid var(--ink-08);margin-top:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink)}
+.result-item:active{background:var(--surface)}
+
+/* Selected staff */
+.staff-card{background:var(--card);border-radius:12px;border:1px solid var(--ink-08);padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff;flex-shrink:0}
+.change-btn{margin-left:auto;height:28px;padding:0 12px;border-radius:7px;border:1px solid var(--ink-08);background:var(--surface);font-size:11.5px;color:var(--ink-60);cursor:pointer;font-family:var(--font)}
+
+/* Balances */
+.balances{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.bal-card{background:var(--card);border-radius:12px;border:1px solid var(--ink-08);padding:12px}
+.bal-label{font-size:10px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.bal-num{font-size:22px;font-weight:400;font-family:var(--font-d)}
+.bal-total{font-size:11px;color:var(--ink-30)}
+.bal-bar{height:4px;background:var(--surface);border-radius:2px;margin-top:8px;overflow:hidden}
+.bal-fill{height:100%;border-radius:2px}
+
+/* Form */
+.form-card{background:var(--card);border-radius:12px;border:1px solid var(--ink-08);padding:14px;margin-bottom:14px}
+.fg{margin-bottom:10px}
+.fg label{font-size:10.5px;font-weight:600;color:var(--ink-60);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px}
+.fg select,.fg input,.fg textarea{width:100%;height:38px;padding:0 12px;border:1px solid var(--ink-08);border-radius:8px;font-size:13px;font-family:var(--font);color:var(--ink);background:var(--surface);outline:none;-webkit-appearance:none}
+.fg textarea{height:64px;padding:10px 12px;resize:none}
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.days-badge{display:inline-flex;align-items:center;gap:5px;background:var(--success-bg);border:1px solid rgba(46,107,62,.2);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:500;color:var(--success);margin-bottom:10px}
+.submit-btn{width:100%;height:44px;border-radius:12px;background:var(--green);color:#fff;border:none;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer}
+.msg{padding:10px 12px;border-radius:8px;font-size:12.5px;font-weight:500;margin-bottom:10px;display:none}
+.msg-ok{background:var(--success-bg);color:var(--success);border:1px solid rgba(46,107,62,.2)}
+.msg-err{background:#FEF2F2;color:var(--danger);border:1px solid rgba(192,57,43,.2)}
+
+/* History */
+.hist-item{background:var(--card);border-radius:12px;border:1px solid var(--ink-08);padding:12px;margin-bottom:8px}
+.hist-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.hist-type{font-size:13px;font-weight:600;color:var(--ink)}
+.hist-badge{border-radius:6px;padding:2px 8px;font-size:10.5px;font-weight:600}
+.badge-pending{background:var(--warn-bg);color:var(--warn);border:1px solid #FDE68A}
+.badge-approved{background:var(--success-bg);color:var(--success);border:1px solid rgba(46,107,62,.2)}
+.badge-rejected{background:#FEF2F2;color:var(--danger);border:1px solid rgba(192,57,43,.2)}
+.cancel-btn{margin-top:6px;height:26px;padding:0 12px;border-radius:6px;border:1px solid rgba(192,57,43,.2);background:rgba(192,57,43,.06);color:var(--danger);font-size:11px;cursor:pointer;font-family:var(--font)}
+</style>
+  <script src="/mise-loader.js" data-app="Punch"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/mise-theme.css">
+  <link rel="stylesheet" href="/phone.css">
+  <script src="/phone.js"></script>
+<style>
+  /* fill the screen like the home screen — centre the entry card */
+  body{display:flex;flex-direction:column}
+  .body{flex:1;display:flex;flex-direction:column;min-height:0}
+  #searchSection{margin:auto 0;width:100%}
+  /* entry card as an expanded icon card (olive — matches the Leave home tile) */
+  #searchSection .search-box{
+    position:relative; overflow:hidden; border-radius:26px !important; padding:24px !important;
+    background:
+      radial-gradient(160px 160px at 112% -14%, rgba(110,113,73,.42), transparent 68%),
+      radial-gradient(140px 140px at -12% 116%, rgba(255,255,255,.4), transparent 70%),
+      rgba(110,113,73,.2) !important;
+    border:1px solid rgba(255,255,255,.6) !important;
+    backdrop-filter:blur(16px) saturate(140%); -webkit-backdrop-filter:blur(16px) saturate(140%);
+    box-shadow:0 10px 26px rgba(60,45,30,.1), inset 0 1px 0 rgba(255,255,255,.6) !important;
+  }
+  .lc-ic{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.45);
+    border:1px solid rgba(255,255,255,.55);display:grid;place-items:center;margin-bottom:18px}
+  .lc-ic svg{width:26px;height:26px;stroke:#3E362E;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #searchSection .search-box .section-title{text-transform:uppercase;letter-spacing:.06em;font-weight:800 !important;font-size:16px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="punch light" role="img" aria-label="MISE Punch"><i></i><b>Punch</b></div>
+  <a href="/" class="back-btn">← Back</a>
+</div>
+
+<div class="body">
+
+  <!-- Staff search section -->
+  <div id="searchSection">
+    <div class="search-box">
+      <div class="lc-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+      <div class="section-title" style="margin-bottom:10px">Leave Application</div>
+      <div style="font-size:13px;color:var(--ink-60);margin-bottom:10px">Search your name to continue</div>
+      <input type="text" id="staffSearch" class="search-input" placeholder="Type your name…" oninput="searchStaff()" autocomplete="off">
+      <div id="searchResults"></div>
+    </div>
+
+    <!-- NRIC verification -->
+    <div id="nricVerifySection" style="display:none" class="search-box">
+      <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px">Verify your identity</div>
+      <div style="font-size:12.5px;color:var(--ink-60);margin-bottom:12px">Enter your NRIC/FIN number to continue</div>
+      <input type="text" id="nricInput" class="search-input" placeholder="e.g. S1234567A" maxlength="9"
+        style="text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px"
+        onkeydown="if(event.key==='Enter')verifyNRIC()">
+      <div id="nricError" style="display:none;font-size:12px;color:#C0392B;margin-bottom:8px"></div>
+      <button onclick="verifyNRIC()" style="width:100%;height:40px;border-radius:10px;background:var(--green);color:#fff;border:none;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer">Verify</button>
+      <button onclick="document.getElementById('nricVerifySection').style.display='none';document.getElementById('staffSearch').value=''" style="width:100%;height:36px;border-radius:10px;background:none;color:var(--ink-60);border:1px solid var(--ink-08);font-size:13px;font-family:var(--font);cursor:pointer;margin-top:8px">Back</button>
+    </div>
+  </div>
+
+  <!-- Leave content (after staff selected) -->
+  <div id="leaveContent" style="display:none">
+
+    <!-- Staff card -->
+    <div class="staff-card" id="staffCard">
+      <div class="avatar" id="staffAvatar"></div>
+      <div>
+        <div style="font-size:14px;font-weight:600" id="staffNameEl"></div>
+        <div style="font-size:11.5px;color:var(--ink-60)" id="staffRoleEl"></div>
+      </div>
+      <button class="change-btn" onclick="reset()">Change</button>
+    </div>
+
+    <!-- Balances -->
+    <div class="section-title">Leave balance — <span id="balYear"></span></div>
+    <div class="balances" id="balances"></div>
+
+    <!-- Application form -->
+    <div class="form-card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:12px">Apply for leave</div>
+      <div class="fg">
+        <label>Leave type</label>
+        <select id="leaveType" onchange="calcDays()">
+          <option value="">— Select —</option>
+          <option>Annual Leave</option>
+          <option>Medical Leave</option>
+          <option>Hospitalisation Leave</option>
+          <option>Compassionate Leave</option>
+          <option>Childcare Leave</option>
+          <option>Maternity Leave</option>
+          <option>Paternity Leave</option>
+          <option>Off in Lieu</option>
+          <option>Unpaid Leave</option>
+        </select>
+      </div>
+      <div class="date-row">
+        <div class="fg" style="margin:0">
+          <label>From</label>
+          <input type="date" id="leaveFrom" onchange="calcDays()">
+        </div>
+        <div class="fg" style="margin:0">
+          <label>To</label>
+          <input type="date" id="leaveTo" onchange="calcDays()">
+        </div>
+      </div>
+      <div id="daysBadge" style="display:none" class="days-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="daysText"></span>
+      </div>
+      <div class="fg">
+        <label>Reason (optional)</label>
+        <textarea id="leaveReason" placeholder="e.g. Family trip"></textarea>
+      </div>
+      <div class="fg">
+        <label>Supporting document (optional) — MC, letter, etc.</label>
+        <input type="file" id="leaveDoc" accept="image/*,application/pdf" onchange="handleDoc()"
+               style="font-size:13px;font-family:var(--font);color:var(--ink-60)">
+        <div id="docInfo" style="font-size:12px;color:var(--ink-30);margin-top:6px"></div>
+      </div>
+      <div id="formMsg" class="msg"></div>
+      <button class="submit-btn" onclick="submitLeave()">Submit application</button>
+    </div>
+
+    <!-- History -->
+    <div class="section-title">Recent applications</div>
+    <div id="history"></div>
+
+  </div>
+</div>
+
+<script>
+let staffId = null;
+const yr = new Date().getFullYear();
+document.getElementById('balYear').textContent = yr;
+
+// Set today as default dates
+const today = new Date().toISOString().slice(0,10);
+document.getElementById('leaveFrom').value = today;
+document.getElementById('leaveTo').value = today;
+
+async function searchStaff() {
+  const q = document.getElementById('staffSearch').value.trim();
+  const res = document.getElementById('searchResults');
+  if (q.length < 2) { res.innerHTML = ''; return; }
+  try {
+    const r = await fetch('/api/staff/public-search?q=' + encodeURIComponent(q));
+    const staff = await r.json();
+    if (!staff.length) { res.innerHTML = '<div style="font-size:13px;color:var(--ink-60);padding:8px 0">No full-time staff found</div>'; return; }
+    res.innerHTML = staff.map(s =>
+      '<div class="result-item" onclick="selectStaff(' + s.id + ',\'' + s.name.replace(/'/g,"\\'") + '\',\'' + (s.role||'') + '\')">' +
+      s.name + '<span style="font-size:11px;color:var(--ink-60);margin-left:6px">' + (s.role||'') + ' · Full-time</span></div>'
+    ).join('');
+  } catch(e) {}
+}
+
+let _pendingStaff = null;
+
+async function selectStaff(id, name, role) {
+  _pendingStaff = { id, name, role };
+  // Show NRIC verification
+  document.getElementById('nricVerifySection').style.display = 'block';
+  document.getElementById('searchResults').innerHTML = '';
+  document.getElementById('staffSearch').value = name;
+  document.getElementById('nricInput').value = '';
+  document.getElementById('nricInput').focus();
+  document.getElementById('nricError').style.display = 'none';
+}
+
+async function verifyNRIC() {
+  const nric = document.getElementById('nricInput').value.trim().toUpperCase();
+  if (!nric || nric.length < 4) {
+    document.getElementById('nricError').textContent = 'Please enter your NRIC/FIN number';
+    document.getElementById('nricError').style.display = 'block';
+    return;
+  }
+  try {
+    const r = await fetch('/api/leave/verify-nric', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ staffId: _pendingStaff.id, nric })
+    });
+    const d = await r.json();
+    if (d.success) {
+      staffId = _pendingStaff.id;
+      document.getElementById('nricVerifySection').style.display = 'none';
+      document.getElementById('searchSection').style.display = 'none';
+      document.getElementById('leaveContent').style.display = 'block';
+      document.getElementById('staffAvatar').textContent = _pendingStaff.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+      document.getElementById('staffNameEl').textContent = _pendingStaff.name;
+      document.getElementById('staffRoleEl').textContent = _pendingStaff.role + ' · Full-time';
+      await loadBalances();
+      await loadHistory();
+    } else {
+      document.getElementById('nricError').textContent = 'NRIC does not match. Please try again.';
+      document.getElementById('nricError').style.display = 'block';
+    }
+  } catch(e) {
+    document.getElementById('nricError').textContent = 'Network error. Please try again.';
+    document.getElementById('nricError').style.display = 'block';
+  }
+}
+
+function reset() {
+  staffId = null;
+  document.getElementById('staffSearch').value = '';
+  document.getElementById('searchResults').innerHTML = '';
+  document.getElementById('searchSection').style.display = 'block';
+  document.getElementById('leaveContent').style.display = 'none';
+}
+
+async function loadBalances() {
+  try {
+    const r = await fetch('/api/leave/balances?staffId=' + staffId + '&year=' + yr);
+    const balances = await r.json();
+    document.getElementById('balances').innerHTML = balances.map(b => {
+      const pct = b.total_days > 0 ? Math.round((b.remaining / b.total_days) * 100) : 0;
+      const color = pct > 50 ? 'var(--green)' : pct > 20 ? '#B7791F' : '#C0392B';
+      const name = b.leave_type.replace(' Leave','');
+      return '<div class="bal-card">' +
+        '<div class="bal-label">' + name + '</div>' +
+        '<div style="display:flex;align-items:baseline;gap:4px">' +
+        '<div class="bal-num" style="color:' + color + '">' + b.remaining + '</div>' +
+        '<div class="bal-total">/ ' + b.total_days + ' days</div></div>' +
+        '<div class="bal-bar"><div class="bal-fill" style="width:' + pct + '%;background:' + color + '"></div></div>' +
+        '</div>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function loadHistory() {
+  try {
+    const r = await fetch('/api/leave/applications?staffId=' + staffId + '&year=' + yr);
+    const apps = await r.json();
+    const el = document.getElementById('history');
+    if (!apps.length) { el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--ink-60);font-size:13px">No applications yet</div>'; return; }
+    el.innerHTML = apps.map(a => {
+      const s = a.status;
+      const badgeCls = s === 'approved' ? 'badge-approved' : s === 'rejected' ? 'badge-rejected' : 'badge-pending';
+      const startFmt = new Date(a.start_date).toLocaleDateString('en-SG',{day:'numeric',month:'short'});
+      const endFmt = a.end_date !== a.start_date ? ' – ' + new Date(a.end_date).toLocaleDateString('en-SG',{day:'numeric',month:'short'}) : '';
+      return '<div class="hist-item">' +
+        '<div class="hist-top"><div class="hist-type">' + a.leave_type + '</div>' +
+        '<span class="hist-badge ' + badgeCls + '">' + s.charAt(0).toUpperCase() + s.slice(1) + '</span></div>' +
+        '<div style="font-size:12px;color:var(--ink-60)">' + startFmt + endFmt + '</div>' +
+        '<div style="font-size:11.5px;color:var(--ink-30)">' + a.days + ' day' + (a.days !== 1 ? 's' : '') + '</div>' +
+        (s === 'pending' ? '<button class="cancel-btn" onclick="cancelLeave(' + a.id + ')">Cancel</button>' : '') +
+        '</div>';
+    }).join('');
+  } catch(e) {}
+}
+
+function calcDays() {
+  const from = document.getElementById('leaveFrom').value;
+  const to = document.getElementById('leaveTo').value;
+  const badge = document.getElementById('daysBadge');
+  if (!from || !to || to < from) { badge.style.display = 'none'; return; }
+  let count = 0;
+  const cur = new Date(from + 'T00:00:00');
+  const last = new Date(to + 'T00:00:00');
+  while (cur <= last) { count++; cur.setDate(cur.getDate() + 1); }  // every calendar day counts
+  document.getElementById('daysText').textContent = count + ' day' + (count !== 1 ? 's' : '');
+  badge.style.display = count > 0 ? 'inline-flex' : 'none';
+}
+calcDays();
+
+let attachment = null;  // { name, type, dataUrl }
+function fmtBytes(n){ return n < 1024 ? n+' B' : n < 1048576 ? (n/1024).toFixed(0)+' KB' : (n/1048576).toFixed(1)+' MB'; }
+
+function handleDoc(){
+  const input = document.getElementById('leaveDoc');
+  const info = document.getElementById('docInfo');
+  const file = input.files && input.files[0];
+  attachment = null;
+  if (!file){ info.textContent = ''; return; }
+  info.textContent = 'Processing…';
+  if (file.type && file.type.indexOf('image/') === 0){
+    // Compress: resize to max 1600px on the long edge, re-encode JPEG ~0.72
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 1600;
+        let { width:w, height:h } = img;
+        if (w > MAX || h > MAX){ const s = MAX/Math.max(w,h); w = Math.round(w*s); h = Math.round(h*s); }
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = cv.toDataURL('image/jpeg', 0.72);
+        attachment = { name: (file.name||'photo').replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', dataUrl };
+        const approxBytes = Math.round(dataUrl.length * 0.75);
+        info.textContent = 'Image ready — ' + fmtBytes(file.size) + ' → ' + fmtBytes(approxBytes) + ' (compressed)';
+      };
+      img.onerror = () => { attachment = null; info.textContent = 'Could not read that image.'; };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  } else if (file.type === 'application/pdf'){
+    if (file.size > 1500000){ input.value=''; info.textContent = 'PDF is too large ('+fmtBytes(file.size)+'). Please keep PDFs under 1.5 MB, or upload a photo instead (photos are auto-compressed).'; return; }
+    const reader = new FileReader();
+    reader.onload = e => { attachment = { name: file.name||'document.pdf', type:'application/pdf', dataUrl: e.target.result }; info.textContent = 'PDF ready — ' + fmtBytes(file.size); };
+    reader.readAsDataURL(file);
+  } else {
+    input.value=''; info.textContent = 'Please choose an image or a PDF.';
+  }
+}
+
+async function submitLeave() {
+  const type = document.getElementById('leaveType').value;
+  const from = document.getElementById('leaveFrom').value;
+  const to = document.getElementById('leaveTo').value;
+  const reason = document.getElementById('leaveReason').value;
+  if (!type) { showMsg('Please select a leave type', 'err'); return; }
+  if (!from || !to) { showMsg('Please select dates', 'err'); return; }
+  // Annual Leave needs 21 days' notice
+  if (type === 'Annual Leave') {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const start = new Date(from + 'T00:00:00');
+    const daysAhead = Math.round((start - today) / 86400000);
+    if (daysAhead < 21) {
+      const earliest = new Date(today.getTime() + 21 * 86400000).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' });
+      showMsg(type + ' must be applied at least 21 days in advance (earliest start: ' + earliest + ')', 'err');
+      return;
+    }
+  }
+  try {
+    const r = await fetch('/api/leave/apply', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ staffId, leave_type: type, start_date: from, end_date: to, reason, attachment })
+    });
+    const d = await r.json();
+    if (d.success) {
+      showMsg('Application submitted — ' + d.days + ' day' + (d.days !== 1 ? 's' : ''), 'ok');
+      document.getElementById('leaveType').value = '';
+      document.getElementById('leaveReason').value = '';
+      document.getElementById('leaveDoc').value = '';
+      document.getElementById('docInfo').textContent = '';
+      attachment = null;
+      document.getElementById('daysBadge').style.display = 'none';
+      await loadBalances();
+      await loadHistory();
+    } else showMsg(d.error || 'Error', 'err');
+  } catch(e) { showMsg('Network error', 'err'); }
+}
+
+async function cancelLeave(id) {
+  if (!confirm('Cancel this application?')) return;
+  try {
+    const r = await fetch('/api/leave/' + id, { method: 'DELETE' });
+    const d = await r.json();
+    if (d.success) { await loadBalances(); await loadHistory(); }
+  } catch(e) {}
+}
+
+function showMsg(msg, type) {
+  const el = document.getElementById('formMsg');
+  el.className = 'msg msg-' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 4000);
+}
+</script>
+</body>
+</html>
