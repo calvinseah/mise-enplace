@@ -135,8 +135,10 @@ app.use(express.static(path.join(__dirname, 'public'), {
 
 // ── Auth routes (public) ──────────────────────────────────────────────────────
 const authRoutes = require('./routes/auth');
+// User management is admin only. This check has to come before the /api/auth routes, which include
+// /users: mounted after them (as it was), it never ran and the user list was open to anyone.
+app.use('/api/auth/users', requireAuthAPI, requireAdminAPI);
 app.use('/api/auth', authRoutes);
-app.use('/api/auth/users', requireAuthAPI, requireAdminAPI, authRoutes); // user mgmt is admin only
 // Read-only figures for MISE Think. Own key; off unless THINK_KEY is set.
 app.use('/api/think', require('./routes/think'));
 // Read-only feed for MISE Cook: recipe book, staff names and the PIN check. Only answers MISE Cook.
@@ -161,7 +163,7 @@ const maiseRoutes         = require('./routes/maise');
 const announcementRoutes  = require('./routes/announcements');
 
 // ── Public clock-in API (no auth) ─────────────────────────────────────────────
-const PUBLIC_ATT = ['/active-staff','/current/','/holiday-check','/verify-pin','/clock-in','/clock-out','/outlets','/my-shifts'];
+const PUBLIC_ATT = ['/active-staff','/current/','/holiday-check','/verify-pin','/clock-in','/clock-out','/outlets','/my-shifts','/availability'];
 app.use('/api/attendance', (req, res, next) => {
   const isPublic = PUBLIC_ATT.some(p => req.path.startsWith(p));
   if (isPublic) return attendanceRoutes(req, res, next);
@@ -195,6 +197,10 @@ app.use('/api/staff',          requireAuthAPI, staffRoutes);
 app.use('/api/applications',   requireAuthAPI, applicationRoutes);
 app.use('/api/companies',       requireAuthAPI, companyRoutes);
 app.use('/api/contracts',       requireAuthAPI, requireAdminAPI, contractRoutes);
+app.use('/api/sign',           contractRoutes.signRouter); // public: a staff member signs their contract from the link they were sent
+const hiringRoutes = require('./routes/hiring');
+app.use('/api/careers',        hiringRoutes.pub);          // public: the careers page sends job applications here
+app.use('/api/hiring',         requireAuthAPI, hiringRoutes.mgr);
 app.use('/api/recipes', recipeRoutes); // public read, auth for write handled in route
 app.use('/api/maise-kb',        requireAuthAPI, maiseKbRoutes);
 app.use('/api/audit',           requireAuthAPI, requireAdmin, auditRoutes); // public
@@ -220,7 +226,10 @@ app.get('/api/me', (req, res) => {
 app.get('/',          (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/clock',     (req, res) => res.sendFile(path.join(__dirname, 'public', 'clock.html')));
 app.get('/join',      (req, res) => res.sendFile(path.join(__dirname, 'public', 'join.html')));
+app.get(['/careers', '/apply'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'careers.html'))); // job applications
+app.get('/sign/:token', (req, res) => { res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'public', 'sign.html')); });
 app.get('/my-shifts', (req, res) => res.sendFile(path.join(__dirname, 'public', 'my-shifts.html')));
+app.get('/availability', (req, res) => res.sendFile(path.join(__dirname, 'public', 'availability.html'))); // staff submit weekly availability
 app.get('/login',     (req, res) => res.sendFile(path.join(__dirname, 'public', 'login.html')));
 
 // ── HTML pages (manager) ──────────────────────────────────────────────────────
@@ -228,6 +237,7 @@ app.get('/dashboard',       requireAuth,  (req, res) => res.sendFile(path.join(_
 app.get('/m',               requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'm.html'))); // manager dashboard for phones
 app.get('/staff',           requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'staff.html')));
 app.get('/applications',    requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'applications.html')));
+app.get('/hiring',          requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'hiring.html')));
 app.get('/leave-admin',     requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'leave-admin.html')));
 app.get('/leave-import',    requireAdmin, (req, res) => res.sendFile(path.join(__dirname, 'public', 'leave-import.html')));
 app.get('/roster',          requireAuth,  (req, res) => res.sendFile(path.join(__dirname, 'public', 'roster.html')));

@@ -187,6 +187,22 @@ body{font-family:var(--font);color:var(--ink);min-height:100vh;display:flex;flex
 .btn{height:40px;padding:0 16px;border-radius:14px;border:none;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-family:var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .btn-primary{background:var(--ink);color:var(--cream,#FAF6F0);box-shadow:0 8px 18px rgba(62,54,46,.25)}
 .btn-ghost{background:rgba(255,255,255,.6);color:var(--ink);border:1px solid var(--hair)}
+.day-card.av-free{box-shadow:inset 0 0 0 2px var(--green-m),inset 0 1px 0 rgba(255,255,255,.9)}
+.day-card.av-off{opacity:.5}
+.av-hint{font-size:9px;font-weight:800;letter-spacing:.04em;padding:3px 10px 1px}
+.av-hint.av-yes{color:var(--green)}
+.av-hint.av-no{color:var(--ink-30);font-style:italic}
+.sched-entry{position:relative}
+.sched-entry.conflict{box-shadow:0 0 0 1.5px #C9821F}
+.conflict-dot{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#C9821F;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:2}
+.av-wrap{padding:4px}
+.av-scroll{overflow:auto;border-radius:16px}
+.av-table{border-collapse:separate;border-spacing:0;font-size:11px;white-space:nowrap}
+.av-table th{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-60);padding:6px 5px;text-align:center}
+.av-table td{padding:5px 5px;text-align:center;border-top:1px solid var(--ink-04)}
+.av-table .av-c0{position:sticky;left:0;background:rgba(255,255,255,.88);text-align:left;font-weight:700;padding-right:12px;min-width:132px}
+.av-table th.av-c0{background:transparent}
+.avp{display:inline-block;width:17px;height:15px;line-height:15px;border-radius:4px;background:var(--ink);color:#fff;font-size:8.5px;font-weight:800;margin:0 1px}
 </style>
   <script src="/mise-loader.js" data-app="Punch"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -231,6 +247,7 @@ body{font-family:var(--font);color:var(--ink);min-height:100vh;display:flex;flex
   <button class="tab-btn" onclick="switchTab('overview')">Overview</button>
   <button class="tab-btn" onclick="switchTab('col')">COL</button>
   <button class="tab-btn" onclick="switchTab('uploads')">Uploads</button>
+  <button class="tab-btn" onclick="switchTab('availability')">Availability</button>
 </div>
 
 <div class="workspace" id="workspace">
@@ -334,7 +351,7 @@ async function onOutletChange() {
 }
 
 async function loadAll() {
-  await Promise.all([loadSettings(), loadSchedule()]);
+  await Promise.all([loadSettings(), loadSchedule(), loadAvailability()]);
   render();
 }
 
@@ -398,13 +415,14 @@ function selectStaff(id, name, role) {
   }
   renderStaffPanel();
   attachDropZones();
+  render();
 }
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
 function switchTab(tab) {
   curTab = tab;
   document.querySelectorAll('.tab-btn').forEach((b, i) => {
-    b.classList.toggle('active', ['schedule','overview','col','uploads'][i] === tab);
+    b.classList.toggle('active', ['schedule','overview','col','uploads','availability'][i] === tab);
   });
   document.getElementById('staffPanel').style.display = tab === 'schedule' ? 'flex' : 'none';
   render();
@@ -415,6 +433,7 @@ function render() {
   else if (curTab === 'overview') renderOverview();
   else if (curTab === 'col') renderCOL();
   else if (curTab === 'uploads') renderUploads();
+  else if (curTab === 'availability') renderAvailability();
 }
 
 // ── Calendar helpers ──────────────────────────────────────────────────────────
@@ -482,10 +501,11 @@ function renderDayCard(day) {
   }
 
   const specialBadge = overridden ? '<span class="special-badge">SPECIAL</span>' : '';
+  const _avCls = availDayClass(day); const _avHint = availDayHint(day);
   const closeBtn = '<button class="close-day-btn" onclick="toggleOverride(' + day + ')" title="Close this day">✕</button>';
 
-  return '<div class="day-card" id="daycard-' + day + '">' +
-    '<div class="day-header"><span class="day-num">' + day + '</span><span class="day-name">' + dayName + '</span>' + specialBadge + (overridden ? closeBtn : '') + '</div>' +
+  return '<div class="day-card' + _avCls + '" id="daycard-' + day + '">' +
+    '<div class="day-header"><span class="day-num">' + day + '</span><span class="day-name">' + dayName + '</span>' + specialBadge + (overridden ? closeBtn : '') + '</div>' + _avHint +
     '<div class="section"><div class="section-label foh-label">FOH</div>' +
     '<div class="drop-zone" id="dz-' + day + '-foh" data-day="' + day + '" data-group="foh">' +
     foh.map(e => renderEntry(e)).join('') +
@@ -499,9 +519,10 @@ function renderDayCard(day) {
 
 function renderEntry(e) {
   const cls = e.role_group === 'boh' ? 'boh-entry' : 'foh-entry';
+  const _conf = (typeof entryConflict==='function') && entryConflict(e);
   const startVal = e.start_time || '';
   const endVal = e.end_time || '';
-  return '<div class="sched-entry ' + cls + '" id="entry-' + e.id + '" onclick="event.stopPropagation()">' +
+  return '<div class="sched-entry ' + cls + (_conf?' conflict':'') + '" id="entry-' + e.id + '" onclick="event.stopPropagation()">' + (_conf?'<span class="conflict-dot" title="Outside their availability">!</span>':'') +
     '<div class="entry-top">' +
     '<span class="entry-name">' + e.staff_name + '</span>' +
     '<button class="entry-del" onclick="removeEntry(' + e.id + ')">' +
@@ -934,6 +955,58 @@ async function upDelete(id){
   try { const r = await fetch('/api/roster/uploads/'+id, { method:'DELETE' }); const d = await r.json();
     if (d.success) upLoadList(document.getElementById('outletSelect').value); else alert(d.error||'Admin only'); }
   catch(e){ alert('Error'); }
+}
+
+
+// ── Availability (staff submissions) ──────────────────────────────────────────
+let availRows = [];
+let availByStaff = {};
+async function loadAvailability(){
+  availRows=[]; availByStaff={};
+  try{
+    const p=new URLSearchParams({year:curYear,month:curMonth});
+    if(curOutlet)p.set('outletId',curOutlet);
+    const r=await fetch('/api/roster/availability?'+p);
+    if(r.ok){ availRows=await r.json();
+      for(const a of availRows){ (availByStaff[a.staff_id]=availByStaff[a.staff_id]||{}); (availByStaff[a.staff_id][a.day]=availByStaff[a.staff_id][a.day]||new Set()).add(a.shift_type); }
+    }
+  }catch(e){}
+}
+function availHasAny(staffId){ return !!availByStaff[staffId] && Object.keys(availByStaff[staffId]).length>0; }
+function availSet(staffId,day){ return (availByStaff[staffId]||{})[day] || null; }
+const SHIFT_LETTER={opening:'O',closing:'C',fullshift:'F'};
+function availDayClass(day){
+  const sel=selectedStaff&&selectedStaff.staffId; if(!sel||!availHasAny(sel))return '';
+  return availSet(sel,day) ? ' av-free' : ' av-off';
+}
+function availDayHint(day){
+  const sel=selectedStaff&&selectedStaff.staffId; if(!sel||!availHasAny(sel))return '';
+  const set=availSet(sel,day);
+  if(!set) return '<div class="av-hint av-no">Not available</div>';
+  const letters=['opening','closing','fullshift'].filter(k=>set.has(k)).map(k=>SHIFT_LETTER[k]).join(' ');
+  return '<div class="av-hint av-yes">Free · '+letters+'</div>';
+}
+function entryConflict(e){ return availHasAny(e.staff_id) && !availSet(e.staff_id, e.day); }
+
+function renderAvailability(){
+  const content=document.getElementById('mainContent');
+  if(!curOutlet){ content.innerHTML='<div class="empty" style="padding:80px 20px">Pick an outlet to see availability</div>'; return; }
+  const total=getDaysInMonth(curYear,curMonth);
+  const days=[]; for(let d=1;d<=total;d++) days.push(d);
+  const ids=[...new Set(availRows.map(a=>a.staff_id))];
+  const staff=allStaff.filter(s=>ids.includes(s.id));
+  if(!staff.length){ content.innerHTML='<div class="empty" style="padding:70px 20px"><div style="font-size:15px;font-weight:600">No availability submitted yet</div><div style="font-size:12.5px;color:var(--ink-60);margin-top:6px">Staff submit at <b>/availability</b> on their phone. It appears here for '+MONTHS[curMonth-1]+' '+curYear+'.</div></div>'; return; }
+  const head='<th class="av-c0">Staff</th>'+days.map(d=>`<th>${getDayShort(d)}<br><span style="font-weight:600;color:var(--ink-30)">${d}</span></th>`).join('');
+  const rows=staff.map(s=>{
+    const dot=(s.role||'').toUpperCase()==='BOH'?'#8A5A12':'var(--green)';
+    const cells=days.map(d=>{ const set=availSet(s.id,d);
+      if(!set)return '<td></td>';
+      const pills=['opening','closing','fullshift'].filter(k=>set.has(k)).map(k=>`<span class="avp">${SHIFT_LETTER[k]}</span>`).join('');
+      return `<td>${pills}</td>`; }).join('');
+    return `<tr><td class="av-c0"><span class="role-dot" style="background:${dot};display:inline-block;margin-right:7px"></span>${s.name}</td>${cells}</tr>`;
+  }).join('');
+  content.innerHTML=`<div class="av-wrap"><div style="font-size:12.5px;color:var(--ink-60);margin:0 2px 12px">What each person said they can work this month — <b>O</b> opening · <b>C</b> closing · <b>F</b> full. Staff submit at <b>/availability</b>; it updates here, and lights up the Schedule tab when you pick a name.</div>
+    <div class="av-scroll"><table class="av-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
 </script>

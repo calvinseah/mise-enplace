@@ -728,4 +728,49 @@ router.post('/edit-lock', (req, res) => {
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
+// ── Staff self-service availability (identity: name + NRIC last 4) ────────────
+// Public (see PUBLIC_ATT). Staff submit when they can work; it feeds the roster
+// builder's availability view. No PIN — a name + NRIC last-4 match is enough.
+function staffByNameNric(name, nric4) {
+  if (!name || !nric4) return null;
+  const rows = db.all(`SELECT id, name, role, nric_last4 FROM staff WHERE is_active=1 AND lower(name)=lower(?)`, [String(name).trim()]);
+  return rows.find(r => String(r.nric_last4 || '').trim() === String(nric4).trim()) || null;
+}
+
+// Verify + return the staff member's current availability (for prefill / editing)
+router.get('/availability', (req, res) => {
+  const s = staffByNameNric(req.query.name, req.query.nric4);
+  if (!s) return res.status(401).json({ error: "That name and NRIC don't match our records." });
+  try {
+    const rows = db.all(
+      `SELECT outlet_id, year, month, day, shift_type, available
+       FROM roster_availability WHERE staff_id=? AND available=1`, [s.id]);
+    res.json({ ok: true, staffId: s.id, name: s.name, role: s.role, rows });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// Save availability for the chosen outlets (same week picks apply to each)
+router.post('/availability', (req, res) => {
+  const { name, nric4, outletIds, entries } = req.body;
+  const s = staffByNameNric(name, nric4);
+  if (!s) return res.status(401).json({ error: "That name and NRIC don't match our records." });
+  if (!Array.isArray(outletIds) || !outletIds.length) return res.status(400).json({ error: 'Pick at least one outlet.' });
+  if (!Array.isArray(entries)) return res.status(400).json({ error: 'Nothing to save.' });
+  try {
+    for (const oid of outletIds) {
+      for (const e of entries) {
+        if (!['opening','closing','fullshift'].includes(e.shift_type)) continue;
+        if (!e.year || !e.month || !e.day) continue;
+        db.run(
+          `INSERT INTO roster_availability (staff_id, outlet_id, year, month, day, shift_type, available)
+           VALUES (?,?,?,?,?,?,?)
+           ON CONFLICT(staff_id,outlet_id,year,month,day,shift_type) DO UPDATE SET available=excluded.available`,
+          [s.id, oid, e.year, e.month, e.day, e.shift_type, e.available ? 1 : 0]);
+      }
+    }
+    db.saveDB();
+    res.json({ success: true, staffId: s.id, name: s.name });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 module.exports = router;
