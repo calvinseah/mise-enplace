@@ -202,7 +202,7 @@ body{font-family:var(--font);color:var(--ink);min-height:100vh;display:flex;flex
 .av-table td{padding:5px 5px;text-align:center;border-top:1px solid var(--ink-04)}
 .av-table .av-c0{position:sticky;left:0;background:rgba(255,255,255,.88);text-align:left;font-weight:700;padding-right:12px;min-width:132px}
 .av-table th.av-c0{background:transparent}
-.avp{display:inline-block;width:17px;height:15px;line-height:15px;border-radius:4px;background:var(--ink);color:#fff;font-size:8.5px;font-weight:800;margin:0 1px}
+.avp{display:inline-block;padding:2px 5px;border-radius:5px;background:var(--ink);color:#fff;font-size:9px;font-weight:800;white-space:nowrap;letter-spacing:.01em}
 </style>
   <script src="/mise-loader.js" data-app="Punch"></script>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -968,25 +968,33 @@ async function loadAvailability(){
     if(curOutlet)p.set('outletId',curOutlet);
     const r=await fetch('/api/roster/availability?'+p);
     if(r.ok){ availRows=await r.json();
-      for(const a of availRows){ (availByStaff[a.staff_id]=availByStaff[a.staff_id]||{}); (availByStaff[a.staff_id][a.day]=availByStaff[a.staff_id][a.day]||new Set()).add(a.shift_type); }
+      for(const a of availRows){ (availByStaff[a.staff_id]=availByStaff[a.staff_id]||{}); availByStaff[a.staff_id][a.day]={start:a.start_min,end:a.end_min}; }
     }
   }catch(e){}
 }
 function availHasAny(staffId){ return !!availByStaff[staffId] && Object.keys(availByStaff[staffId]).length>0; }
 function availSet(staffId,day){ return (availByStaff[staffId]||{})[day] || null; }
-const SHIFT_LETTER={opening:'O',closing:'C',fullshift:'F'};
+function hmShort(min){ if(min==null) return ''; const h=Math.floor(min/60), m=min%60; return m? (h+':'+(m<10?'0':'')+m) : (''+h); }
+function tmin(t){ const m=/^(\d{1,2}):(\d{2})/.exec(String(t||'')); return m? (+m[1])*60+(+m[2]) : null; }
 function availDayClass(day){
   const sel=selectedStaff&&selectedStaff.staffId; if(!sel||!availHasAny(sel))return '';
   return availSet(sel,day) ? ' av-free' : ' av-off';
 }
 function availDayHint(day){
   const sel=selectedStaff&&selectedStaff.staffId; if(!sel||!availHasAny(sel))return '';
-  const set=availSet(sel,day);
-  if(!set) return '<div class="av-hint av-no">Not available</div>';
-  const letters=['opening','closing','fullshift'].filter(k=>set.has(k)).map(k=>SHIFT_LETTER[k]).join(' ');
-  return '<div class="av-hint av-yes">Free · '+letters+'</div>';
+  const w=availSet(sel,day);
+  if(!w) return '<div class="av-hint av-no">Not available</div>';
+  return '<div class="av-hint av-yes">Free · '+hmShort(w.start)+'\u2013'+hmShort(w.end)+'</div>';
 }
-function entryConflict(e){ return availHasAny(e.staff_id) && !availSet(e.staff_id, e.day); }
+// amber ! when the day is off, or the rostered times fall outside the window they gave
+function entryConflict(e){
+  if(!availHasAny(e.staff_id)) return false;
+  const w=availSet(e.staff_id, e.day);
+  if(!w) return true;
+  const es=tmin(e.start_time), ee=tmin(e.end_time);
+  if(es==null||ee==null) return false;
+  return es < w.start || ee > w.end;
+}
 
 function renderAvailability(){
   const content=document.getElementById('mainContent');
@@ -999,13 +1007,12 @@ function renderAvailability(){
   const head='<th class="av-c0">Staff</th>'+days.map(d=>`<th>${getDayShort(d)}<br><span style="font-weight:600;color:var(--ink-30)">${d}</span></th>`).join('');
   const rows=staff.map(s=>{
     const dot=(s.role||'').toUpperCase()==='BOH'?'#8A5A12':'var(--green)';
-    const cells=days.map(d=>{ const set=availSet(s.id,d);
-      if(!set)return '<td></td>';
-      const pills=['opening','closing','fullshift'].filter(k=>set.has(k)).map(k=>`<span class="avp">${SHIFT_LETTER[k]}</span>`).join('');
-      return `<td>${pills}</td>`; }).join('');
+    const cells=days.map(d=>{ const w=availSet(s.id,d);
+      if(!w)return '<td></td>';
+      return `<td><span class="avp">${hmShort(w.start)}\u2013${hmShort(w.end)}</span></td>`; }).join('');
     return `<tr><td class="av-c0"><span class="role-dot" style="background:${dot};display:inline-block;margin-right:7px"></span>${s.name}</td>${cells}</tr>`;
   }).join('');
-  content.innerHTML=`<div class="av-wrap"><div style="font-size:12.5px;color:var(--ink-60);margin:0 2px 12px">What each person said they can work this month — <b>O</b> opening · <b>C</b> closing · <b>F</b> full. Staff submit at <b>/availability</b>; it updates here, and lights up the Schedule tab when you pick a name.</div>
+  content.innerHTML=`<div class="av-wrap"><div style="font-size:12.5px;color:var(--ink-60);margin:0 2px 12px">The hours each person said they can work this month (24h). Staff submit at <b>/availability</b>; it updates here, and lights up the Schedule tab when you pick a name.</div>
     <div class="av-scroll"><table class="av-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 

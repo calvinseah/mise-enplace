@@ -743,8 +743,8 @@ router.get('/availability', (req, res) => {
   if (!s) return res.status(401).json({ error: "That name and NRIC don't match our records." });
   try {
     const rows = db.all(
-      `SELECT outlet_id, year, month, day, shift_type, available
-       FROM roster_availability WHERE staff_id=? AND available=1`, [s.id]);
+      `SELECT outlet_id, year, month, day, available, start_min, end_min
+       FROM roster_availability WHERE staff_id=?`, [s.id]);
     res.json({ ok: true, staffId: s.id, name: s.name, role: s.role, rows });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -756,16 +756,18 @@ router.post('/availability', (req, res) => {
   if (!s) return res.status(401).json({ error: "That name and NRIC don't match our records." });
   if (!Array.isArray(outletIds) || !outletIds.length) return res.status(400).json({ error: 'Pick at least one outlet.' });
   if (!Array.isArray(entries)) return res.status(400).json({ error: 'Nothing to save.' });
+  const toMin = t => { const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||'')); if(!m) return null; const h=+m[1], mi=+m[2]; if(h>23||mi>59) return null; return h*60+mi; };
   try {
     for (const oid of outletIds) {
       for (const e of entries) {
-        if (!['opening','closing','fullshift'].includes(e.shift_type)) continue;
         if (!e.year || !e.month || !e.day) continue;
+        let avail = e.available ? 1 : 0, sm = null, em = null;
+        if (avail) { sm = toMin(e.start); em = toMin(e.end); if (sm==null || em==null || em<=sm) { avail=0; sm=null; em=null; } }
         db.run(
-          `INSERT INTO roster_availability (staff_id, outlet_id, year, month, day, shift_type, available)
-           VALUES (?,?,?,?,?,?,?)
-           ON CONFLICT(staff_id,outlet_id,year,month,day,shift_type) DO UPDATE SET available=excluded.available`,
-          [s.id, oid, e.year, e.month, e.day, e.shift_type, e.available ? 1 : 0]);
+          `INSERT INTO roster_availability (staff_id, outlet_id, year, month, day, available, start_min, end_min)
+           VALUES (?,?,?,?,?,?,?,?)
+           ON CONFLICT(staff_id,outlet_id,year,month,day) DO UPDATE SET available=excluded.available, start_min=excluded.start_min, end_min=excluded.end_min`,
+          [s.id, oid, e.year, e.month, e.day, avail, sm, em]);
       }
     }
     db.saveDB();

@@ -381,6 +381,8 @@ function createSchema() {
     is_active INTEGER DEFAULT 1
   )`);
 
+  // Weekly availability: ONE time window per staff/outlet/day (minutes from midnight).
+  // available=0 means "can't work" that day. (Replaced the old opening/closing/full model.)
   db.run(`CREATE TABLE IF NOT EXISTS roster_availability (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     staff_id    INTEGER NOT NULL,
@@ -388,10 +390,29 @@ function createSchema() {
     year        INTEGER NOT NULL,
     month       INTEGER NOT NULL,
     day         INTEGER NOT NULL,
-    shift_type  TEXT NOT NULL CHECK(shift_type IN ('opening','closing','fullshift')),
     available   INTEGER NOT NULL DEFAULT 0,
-    UNIQUE(staff_id, outlet_id, year, month, day, shift_type)
+    start_min   INTEGER,
+    end_min     INTEGER,
+    UNIQUE(staff_id, outlet_id, year, month, day)
   )`);
+  // Migrate an older DB that still has the opening/closing/full columns: collapse each
+  // day's shifts into a single window (opening 08:00-16:00, closing 15:00-23:00, full 08:00-23:00).
+  const _raCols = all(`PRAGMA table_info(roster_availability)`).map(r => r.name);
+  if (_raCols.includes('shift_type')) {
+    db.run(`ALTER TABLE roster_availability RENAME TO roster_availability_old`);
+    db.run(`CREATE TABLE roster_availability (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, staff_id INTEGER NOT NULL, outlet_id INTEGER,
+      year INTEGER NOT NULL, month INTEGER NOT NULL, day INTEGER NOT NULL,
+      available INTEGER NOT NULL DEFAULT 0, start_min INTEGER, end_min INTEGER,
+      UNIQUE(staff_id, outlet_id, year, month, day))`);
+    db.run(`INSERT OR IGNORE INTO roster_availability (staff_id,outlet_id,year,month,day,available,start_min,end_min)
+      SELECT staff_id,outlet_id,year,month,day,1,
+             MIN(CASE shift_type WHEN 'closing' THEN 900 ELSE 480 END),
+             MAX(CASE shift_type WHEN 'opening' THEN 960 ELSE 1380 END)
+      FROM roster_availability_old WHERE available=1
+      GROUP BY staff_id,outlet_id,year,month,day`);
+    db.run(`DROP TABLE roster_availability_old`);
+  }
 
   db.run(`CREATE TABLE IF NOT EXISTS roster_schedule (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,

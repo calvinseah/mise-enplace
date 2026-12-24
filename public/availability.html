@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="/mise-theme.js"></script>
+<script src="/mise-theme.js" data-default="light"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MISE Punch — My availability</title>
 <link rel="icon" href="/mise-punch.svg">
@@ -49,6 +49,10 @@ select.field{-webkit-appearance:none;appearance:none}
 .chip{flex:1;border:1px solid rgba(62,54,46,.14);background:rgba(255,255,255,.6);border-radius:13px;padding:9px 6px;font-size:11.5px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .chip small{font-size:9px;font-weight:600;color:var(--ink30)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip.on small{color:rgba(250,246,240,.7)}
+.times{display:flex;gap:8px;margin-top:4px}
+.tf{flex:1;min-width:0}
+.tl{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink60);margin:0 2px 4px}
+.tf input[type=time]{width:100%;min-width:0;height:44px;border-radius:13px;border:1px solid rgba(62,54,46,.14);background:rgba(255,255,255,.82);padding:0 9px;font-size:15px;font-weight:700;color:var(--ink);font-family:inherit}
 .btn{width:100%;height:52px;border:0;border-radius:999px;background:var(--ink);color:var(--cream);font-size:15px;font-weight:800;margin-top:12px;box-shadow:0 14px 30px rgba(62,54,46,.28);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn.ghost{background:rgba(255,255,255,.62);color:var(--ink);box-shadow:none;border:1px solid var(--hair)}
 .btn:disabled{opacity:.5}
@@ -83,7 +87,7 @@ svg{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-l
   <!-- STEP 2 -->
   <section id="step2" class="hide">
     <h1 id="s2title">My availability</h1>
-    <div class="sub">Tap the shifts you can work. Leave a day off if you can't. You can change this anytime.</div>
+    <div class="sub">Set the hours you can work each day, or flip a day to “Can’t work”. You can change this anytime.</div>
     <div class="seg"><button id="wkThis" class="on" onclick="setWeek(0)"></button><button id="wkNext" onclick="setWeek(1)"></button></div>
     <div id="days"></div>
     <div class="err" id="err2"></div>
@@ -102,7 +106,8 @@ svg{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-l
 </div>
 
 <script>
-const SHIFTS=[['opening','Opening'],['closing','Closing'],['fullshift','Full']];
+const DEF_FROM='10:00', DEF_TO='22:00';
+const m2hm=min=>{ if(min==null)return ''; const h=Math.floor(min/60),m=min%60; return (h<10?'0':'')+h+':'+(m<10?'0':'')+m; };
 const api=(u,o)=>fetch(u,o).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong');return d;});
 const pad=n=>String(n).padStart(2,'0');
 const ymd=dt=>({year:dt.getFullYear(),month:dt.getMonth()+1,day:dt.getDate()});
@@ -113,7 +118,7 @@ function fmtRange(weekIdx){const d=weekDays(weekIdx);const a=d[0],b=d[6];const m
   return (weekIdx===0?'This week · ':'Next week · ')+a.getDate()+(a.getMonth()!==b.getMonth()?' '+mo(a):'')+'–'+b.getDate()+' '+mo(b);}
 
 let STAFF=[], OUTLETS=[], picked=new Set(), me=null;
-// picks[weekIdx][dayKey] = Set of shift_type ; dayKey = 'YYYY-MM-DD'
+// picks[weekIdx][dayKey] = {from:'HH:MM',to:'HH:MM'} when available, or null when off; dayKey = 'YYYY-MM-DD'
 let picks={0:{},1:{}}, curWeek=0;
 const dayKey=dt=>`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
 
@@ -151,13 +156,15 @@ async function identify(){
   btn.disabled=false;
 }
 function prefill(rows){
+  // default every visible day to available with the default window
   picks={0:{},1:{}};
+  [0,1].forEach(w=>weekDays(w).forEach(dt=>{ picks[w][dayKey(dt)]={from:DEF_FROM,to:DEF_TO}; }));
   const keyToWeek={};
   [0,1].forEach(w=>weekDays(w).forEach(dt=>keyToWeek[dayKey(dt)]=w));
   for(const r of rows){
     const k=`${r.year}-${pad(r.month)}-${pad(r.day)}`;
     const w=keyToWeek[k]; if(w===undefined)continue;
-    (picks[w][k]=picks[w][k]||new Set()).add(r.shift_type);
+    picks[w][k] = r.available ? {from:m2hm(r.start_min), to:m2hm(r.end_min)} : null;
   }
 }
 function setWeek(w){ curWeek=w;
@@ -170,25 +177,26 @@ function renderDays(){
   document.getElementById('wkNext').textContent=fmtRange(1);
   const days=weekDays(curWeek);
   document.getElementById('days').innerHTML=days.map(dt=>{
-    const k=dayKey(dt); const set=picks[curWeek][k]||new Set(); const off=set.size===0;
+    const k=dayKey(dt); const w=picks[curWeek][k]; const off=!w;
     const nm=dt.toLocaleDateString('en-SG',{weekday:'short'});
     const dd=dt.getDate()+' '+dt.toLocaleDateString('en-SG',{month:'short'});
-    const chips=SHIFTS.map(([k2,lab])=>`<button type="button" class="chip ${set.has(k2)?'on':''}" onclick="toggleShift('${k}','${k2}')">${lab}</button>`).join('');
+    const times=off?'':`<div class="times"><div class="tf"><span class="tl">From</span><input type="time" value="${w.from}" onchange="setTime('${k}','from',this.value)"></div><div class="tf"><span class="tl">To</span><input type="time" value="${w.to}" onchange="setTime('${k}','to',this.value)"></div></div>`;
     return `<div class="day ${off?'off':''}"><div class="dhead"><div class="dname">${nm}<small>${dd}</small></div>
-      <button type="button" class="na ${off?'on':''}" onclick="markOff('${k}')">${off?'Day off':'Can\u2019t work'}</button></div>
-      <div class="chips">${chips}</div></div>`;
+      <button type="button" class="na ${off?'on':''}" onclick="toggleCant('${k}')">${off?'Day off':'Can\u2019t work'}</button></div>
+      ${times}</div>`;
   }).join('');
 }
-function toggleShift(k,st){ const set=picks[curWeek][k]=picks[curWeek][k]||new Set();
-  if(set.has(st))set.delete(st);else set.add(st); if(set.size===0)delete picks[curWeek][k]; renderDays(); }
-function markOff(k){ delete picks[curWeek][k]; renderDays(); }
+function setTime(k,which,val){ const w=picks[curWeek][k]; if(w) w[which]=val; }
+function toggleCant(k){ picks[curWeek][k] = picks[curWeek][k] ? null : {from:DEF_FROM,to:DEF_TO}; renderDays(); }
 
 async function save(){
   const err=document.getElementById('err2'); err.textContent='';
+  for(const w of [0,1]) for(const dt of weekDays(w)){ const win=picks[w][dayKey(dt)]; if(win && win.from>=win.to){ err.textContent='Check your times — “To” must be after “From”.'; return; } }
   const entries=[];
   [0,1].forEach(w=>weekDays(w).forEach(dt=>{
-    const k=dayKey(dt); const set=picks[w][k]||new Set(); const {year,month,day}=ymd(dt);
-    SHIFTS.forEach(([st])=>entries.push({year,month,day,shift_type:st,available:set.has(st)?1:0}));
+    const k=dayKey(dt); const win=picks[w][k]; const {year,month,day}=ymd(dt);
+    if(win) entries.push({year,month,day,available:1,start:win.from,end:win.to});
+    else entries.push({year,month,day,available:0});
   }));
   const btn=document.getElementById('saveBtn');btn.disabled=true;btn.textContent='Saving…';
   try{

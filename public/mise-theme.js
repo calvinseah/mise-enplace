@@ -20,6 +20,7 @@
   var SELF = document.currentScript;
   var SW_HOST = SELF && SELF.getAttribute('data-switch-host') || '';
   var SW_BEFORE = SELF && SELF.getAttribute('data-switch-before') || '';
+  var DEF = SELF && SELF.getAttribute('data-default') || '';  // page default when no saved choice (else follow device)
   var KEY = 'mise_theme';
 
   // ---- the choice -------------------------------------------------------------------------------
@@ -27,7 +28,7 @@
     var m = /(?:^|;\s*)mise_theme=(light|dark)/.exec(document.cookie);
     if (m) return m[1];
     try { var v = localStorage.getItem(KEY); if (v === 'light' || v === 'dark') return v; } catch (e) {}
-    return 'auto';
+    return (DEF === 'light' || DEF === 'dark') ? DEF : 'auto';
   }
   function saveChoice(v) {
     var host = location.hostname, dom = /(^|\.)hellomise\.ai$/.test(host) ? '; domain=.hellomise.ai' : '';

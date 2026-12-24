@@ -73,16 +73,19 @@ router.get('/availability', (req, res) => {
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
+const _toMin = t => { const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||'')); return m ? (+m[1])*60+(+m[2]) : null; };
 router.post('/availability', (req, res) => {
-  const { staffId, outletId, year, month, day, shift_type, available } = req.body;
-  if (!staffId || !year || !month || !day || !shift_type)
-    return res.status(400).json({ error: 'staffId, year, month, day, shift_type required' });
+  const { staffId, outletId, year, month, day, available, start, end } = req.body;
+  if (!staffId || !year || !month || !day)
+    return res.status(400).json({ error: 'staffId, year, month, day required' });
   try {
+    const avail = available ? 1 : 0;
+    const sm = avail ? _toMin(start) : null, em = avail ? _toMin(end) : null;
     db.run(
-      `INSERT INTO roster_availability (staff_id, outlet_id, year, month, day, shift_type, available)
-       VALUES (?,?,?,?,?,?,?)
-       ON CONFLICT(staff_id,outlet_id,year,month,day,shift_type) DO UPDATE SET available=excluded.available`,
-      [staffId, outletId || null, year, month, day, shift_type, available ? 1 : 0]
+      `INSERT INTO roster_availability (staff_id, outlet_id, year, month, day, available, start_min, end_min)
+       VALUES (?,?,?,?,?,?,?,?)
+       ON CONFLICT(staff_id,outlet_id,year,month,day) DO UPDATE SET available=excluded.available, start_min=excluded.start_min, end_min=excluded.end_min`,
+      [staffId, outletId || null, year, month, day, avail, sm, em]
     );
     res.json({ success: true });
   } catch(e) { res.status(500).json({ error: e.message }); }
@@ -94,11 +97,13 @@ router.post('/availability/bulk', (req, res) => {
   if (!staffId || !year || !month || !entries) return res.status(400).json({ error: 'Missing fields' });
   try {
     for (const e of entries) {
+      const avail = e.available ? 1 : 0;
+      const sm = avail ? _toMin(e.start) : null, em = avail ? _toMin(e.end) : null;
       db.run(
-        `INSERT INTO roster_availability (staff_id, outlet_id, year, month, day, shift_type, available)
-         VALUES (?,?,?,?,?,?,?)
-         ON CONFLICT(staff_id,outlet_id,year,month,day,shift_type) DO UPDATE SET available=excluded.available`,
-        [staffId, outletId || null, year, month, e.day, e.shift_type, e.available ? 1 : 0]
+        `INSERT INTO roster_availability (staff_id, outlet_id, year, month, day, available, start_min, end_min)
+         VALUES (?,?,?,?,?,?,?,?)
+         ON CONFLICT(staff_id,outlet_id,year,month,day) DO UPDATE SET available=excluded.available, start_min=excluded.start_min, end_min=excluded.end_min`,
+        [staffId, outletId || null, year, month, e.day, avail, sm, em]
       );
     }
     res.json({ success: true });

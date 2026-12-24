@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/mise-theme.js" data-default="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MISE Punch — My availability</title>
+<link rel="icon" href="/mise-punch.svg">
+<style>
+@font-face{font-family:'Plus Jakarta Sans';font-weight:400;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:600;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:700;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
+:root{--ink:#3E362E;--ink60:rgba(62,54,46,.6);--ink30:rgba(62,54,46,.34);--green:#865D36;--oak:#AC8968;--linen:#E7D9C8;--cream:#FAF6F0;--good:#2E6B3E;--stop:#C0392B;--hair:rgba(255,255,255,.72)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);min-height:100vh;
+background:#E4D7C4 url(/think-bg.jpg) center/cover fixed no-repeat;
+display:flex;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+input,select,button{font:inherit;color:inherit}
+.slab{width:100%;max-width:440px;align-self:flex-start;border-radius:34px;padding:16px 14px 18px;margin-top:8px;
+background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 45%,rgba(255,255,255,.22));
+-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 30px 80px rgba(62,54,46,.26)}
+.top{display:flex;align-items:center;gap:10px;padding:4px 4px 10px}
+.logo{width:92px;height:30px;background:var(--ink);-webkit-mask:url(/mise-punch.svg) left center/contain no-repeat;mask:url(/mise-punch.svg) left center/contain no-repeat}
+.me{margin-left:auto;width:34px;height:34px;border-radius:999px;background:var(--ink);color:var(--cream);display:none;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:0;cursor:pointer}
+h1{font-size:22px;font-weight:800;letter-spacing:-.02em;padding:2px 4px}
+.sub{font-size:12.5px;color:var(--ink60);padding:3px 4px 12px;line-height:1.5}
+.lab{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink60);margin:12px 4px 6px}
+.field,select.field{width:100%;height:50px;border-radius:15px;border:1px solid rgba(62,54,46,.14);background:rgba(255,255,255,.75);padding:0 14px;font-size:16px;font-weight:600;outline:none}
+select.field{-webkit-appearance:none;appearance:none}
+.nric{letter-spacing:.3em;text-transform:uppercase;font-weight:800}
+.ochips{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px}
+.ochip{border:1px solid rgba(62,54,46,.14);background:rgba(255,255,255,.62);border-radius:999px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.ochip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:flex;gap:3px;padding:4px;border-radius:999px;background:rgba(62,54,46,.08);margin:2px 2px 14px}
+.seg button{flex:1;border:0;background:transparent;font-size:12.5px;font-weight:700;color:var(--ink60);padding:10px 4px;border-radius:999px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(62,54,46,.15)}
+.day{border-radius:18px;padding:11px 12px;margin:0 2px 9px;background:linear-gradient(170deg,rgba(255,255,255,.74),rgba(255,255,255,.5));border:1px solid rgba(255,255,255,.9)}
+.day.off{opacity:.6}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.dname{font-size:13.5px;font-weight:700}.dname small{color:var(--ink30);font-weight:600;margin-left:5px}
+.na{font-size:11px;font-weight:700;color:var(--stop);background:rgba(192,57,43,.1);border:0;border-radius:999px;padding:6px 11px;cursor:pointer}
+.na.on{background:var(--stop);color:#fff}
+.chips{display:flex;gap:7px}
+.chip{flex:1;border:1px solid rgba(62,54,46,.14);background:rgba(255,255,255,.6);border-radius:13px;padding:9px 6px;font-size:11.5px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.chip small{font-size:9px;font-weight:600;color:var(--ink30)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip.on small{color:rgba(250,246,240,.7)}
+.btn{width:100%;height:52px;border:0;border-radius:999px;background:var(--ink);color:var(--cream);font-size:15px;font-weight:800;margin-top:12px;box-shadow:0 14px 30px rgba(62,54,46,.28);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:rgba(255,255,255,.62);color:var(--ink);box-shadow:none;border:1px solid var(--hair)}
+.btn:disabled{opacity:.5}
+.err{color:var(--stop);font-size:12.5px;font-weight:600;padding:8px 4px 0;min-height:10px}
+.hide{display:none}
+.done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:24px 12px}
+.tick{width:76px;height:76px;border-radius:999px;background:rgba(46,107,62,.14);display:flex;align-items:center;justify-content:center;color:var(--good)}
+.done h2{font-size:21px;font-weight:800;letter-spacing:-.02em}.done p{font-size:13.5px;color:var(--ink60);line-height:1.55}
+svg{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.foot{text-align:center;font-size:10.5px;color:var(--ink30);padding:12px 4px 2px}
+</style>
+</head>
+<body>
+<div class="slab">
+  <div class="top"><span class="logo"></span><button class="me" id="meBtn" title="Switch person" onclick="resetFlow()"></button></div>
+
+  <!-- STEP 1 -->
+  <section id="step1">
+    <h1>Submit your availability</h1>
+    <div class="sub">So your manager can build the roster around when you can work.</div>
+    <div class="lab">Your name</div>
+    <select class="field" id="nameSel"><option value="">Loading…</option></select>
+    <div class="lab">NRIC — last 4</div>
+    <input class="field nric" id="nric" maxlength="4" placeholder="567A" autocomplete="off" inputmode="latin">
+    <div class="lab">Outlets you can work · tap all that apply</div>
+    <div class="ochips" id="outlets"></div>
+    <div class="err" id="err1"></div>
+    <button class="btn" id="goBtn" onclick="identify()"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Continue</button>
+    <div class="foot">Your manager set you up with this. Trouble? Ask them.</div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="step2" class="hide">
+    <h1 id="s2title">My availability</h1>
+    <div class="sub">Tap the shifts you can work. Leave a day off if you can't. You can change this anytime.</div>
+    <div class="seg"><button id="wkThis" class="on" onclick="setWeek(0)"></button><button id="wkNext" onclick="setWeek(1)"></button></div>
+    <div id="days"></div>
+    <div class="err" id="err2"></div>
+    <button class="btn" id="saveBtn" onclick="save()"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Submit availability</button>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="step3" class="hide">
+    <div class="done">
+      <div class="tick"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <h2>Availability sent</h2>
+      <p id="doneMsg"></p>
+      <button class="btn ghost" onclick="backToDays()">Change it</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const SHIFTS=[['opening','Opening'],['closing','Closing'],['fullshift','Full']];
+const api=(u,o)=>fetch(u,o).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong');return d;});
+const pad=n=>String(n).padStart(2,'0');
+const ymd=dt=>({year:dt.getFullYear(),month:dt.getMonth()+1,day:dt.getDate()});
+function sgNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Singapore'}));}
+function mondayOffset(weekIdx){const d=sgNow();const dow=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-dow+weekIdx*7);return d;}
+function weekDays(weekIdx){const mon=mondayOffset(weekIdx);const out=[];for(let i=0;i<7;i++){const dt=new Date(mon);dt.setDate(mon.getDate()+i);out.push(dt);}return out;}
+function fmtRange(weekIdx){const d=weekDays(weekIdx);const a=d[0],b=d[6];const mo=x=>x.toLocaleDateString('en-SG',{month:'short'});
+  return (weekIdx===0?'This week · ':'Next week · ')+a.getDate()+(a.getMonth()!==b.getMonth()?' '+mo(a):'')+'–'+b.getDate()+' '+mo(b);}
+
+let STAFF=[], OUTLETS=[], picked=new Set(), me=null;
+// picks[weekIdx][dayKey] = Set of shift_type ; dayKey = 'YYYY-MM-DD'
+let picks={0:{},1:{}}, curWeek=0;
+const dayKey=dt=>`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+
+async function boot(){
+  try{
+    STAFF=await api('/api/attendance/active-staff');
+    const sel=document.getElementById('nameSel');
+    sel.innerHTML='<option value="">Select your name…</option>'+STAFF.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  }catch(e){ document.getElementById('nameSel').innerHTML='<option>Could not load names</option>'; }
+  try{
+    OUTLETS=await api('/api/attendance/outlets');
+    document.getElementById('outlets').innerHTML=OUTLETS.map(o=>`<button type="button" class="ochip" data-id="${o.id}" onclick="toggleOutlet(${o.id},this)">${o.name}</button>`).join('');
+  }catch(e){ document.getElementById('outlets').innerHTML='<div class="sub">Could not load outlets</div>'; }
+}
+function toggleOutlet(id,el){ if(picked.has(id)){picked.delete(id);el.classList.remove('on');}else{picked.add(id);el.classList.add('on');} }
+
+async function identify(){
+  const err=document.getElementById('err1'); err.textContent='';
+  const sel=document.getElementById('nameSel');
+  const name=sel.selectedOptions[0]&&sel.value?sel.selectedOptions[0].textContent:'';
+  const nric4=document.getElementById('nric').value.trim().toUpperCase();
+  if(!name){err.textContent='Pick your name.';return;}
+  if(nric4.length<4){err.textContent='Enter the last 4 of your NRIC.';return;}
+  if(!picked.size){err.textContent='Tap at least one outlet.';return;}
+  const btn=document.getElementById('goBtn');btn.disabled=true;
+  try{
+    const d=await api(`/api/attendance/availability?name=${encodeURIComponent(name)}&nric4=${encodeURIComponent(nric4)}`);
+    me={name:d.name,nric4,staffId:d.staffId};
+    prefill(d.rows||[]);
+    document.getElementById('s2title').textContent='Hi '+d.name.split(' ')[0];
+    document.getElementById('meBtn').textContent=(d.name.match(/\b\w/g)||[]).slice(0,2).join('').toUpperCase();
+    document.getElementById('meBtn').style.display='flex';
+    show('step2'); setWeek(0);
+  }catch(e){ err.textContent=e.message; }
+  btn.disabled=false;
+}
+function prefill(rows){
+  picks={0:{},1:{}};
+  const keyToWeek={};
+  [0,1].forEach(w=>weekDays(w).forEach(dt=>keyToWeek[dayKey(dt)]=w));
+  for(const r of rows){
+    const k=`${r.year}-${pad(r.month)}-${pad(r.day)}`;
+    const w=keyToWeek[k]; if(w===undefined)continue;
+    (picks[w][k]=picks[w][k]||new Set()).add(r.shift_type);
+  }
+}
+function setWeek(w){ curWeek=w;
+  document.getElementById('wkThis').classList.toggle('on',w===0);
+  document.getElementById('wkNext').classList.toggle('on',w===1);
+  renderDays();
+}
+function renderDays(){
+  document.getElementById('wkThis').textContent=fmtRange(0);
+  document.getElementById('wkNext').textContent=fmtRange(1);
+  const days=weekDays(curWeek);
+  document.getElementById('days').innerHTML=days.map(dt=>{
+    const k=dayKey(dt); const set=picks[curWeek][k]||new Set(); const off=set.size===0;
+    const nm=dt.toLocaleDateString('en-SG',{weekday:'short'});
+    const dd=dt.getDate()+' '+dt.toLocaleDateString('en-SG',{month:'short'});
+    const chips=SHIFTS.map(([k2,lab])=>`<button type="button" class="chip ${set.has(k2)?'on':''}" onclick="toggleShift('${k}','${k2}')">${lab}</button>`).join('');
+    return `<div class="day ${off?'off':''}"><div class="dhead"><div class="dname">${nm}<small>${dd}</small></div>
+      <button type="button" class="na ${off?'on':''}" onclick="markOff('${k}')">${off?'Day off':'Can\u2019t work'}</button></div>
+      <div class="chips">${chips}</div></div>`;
+  }).join('');
+}
+function toggleShift(k,st){ const set=picks[curWeek][k]=picks[curWeek][k]||new Set();
+  if(set.has(st))set.delete(st);else set.add(st); if(set.size===0)delete picks[curWeek][k]; renderDays(); }
+function markOff(k){ delete picks[curWeek][k]; renderDays(); }
+
+async function save(){
+  const err=document.getElementById('err2'); err.textContent='';
+  const entries=[];
+  [0,1].forEach(w=>weekDays(w).forEach(dt=>{
+    const k=dayKey(dt); const set=picks[w][k]||new Set(); const {year,month,day}=ymd(dt);
+    SHIFTS.forEach(([st])=>entries.push({year,month,day,shift_type:st,available:set.has(st)?1:0}));
+  }));
+  const btn=document.getElementById('saveBtn');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    await api('/api/attendance/availability',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:me.name,nric4:me.nric4,outletIds:[...picked],entries})});
+    const outlets=OUTLETS.filter(o=>picked.has(o.id)).map(o=>o.name).join(', ');
+    document.getElementById('doneMsg').innerHTML=`Thanks, ${me.name.split(' ')[0]}. Your manager will see this for <b>${outlets}</b>.<br><br>You can come back and change it anytime.`;
+    show('step3');
+  }catch(e){ err.textContent=e.message; }
+  btn.disabled=false;btn.textContent='Submit availability';
+}
+function backToDays(){ show('step2'); }
+function resetFlow(){ me=null; picked=new Set(); document.querySelectorAll('.ochip.on').forEach(e=>e.classList.remove('on'));
+  document.getElementById('nric').value=''; document.getElementById('meBtn').style.display='none'; show('step1'); }
+function show(id){ ['step1','step2','step3'].forEach(s=>document.getElementById(s).classList.toggle('hide',s!==id)); window.scrollTo(0,0); }
+boot();
+</script>
+</body>
+</html>

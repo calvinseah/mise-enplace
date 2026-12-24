@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="/mise-theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EAE3D9">
+<title>Your document to sign · MISE Punch</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#EAE3D9;--accent:#865D36;--accent-l:#E7D9C8;--card:#fff;--card2:#EDE7DE;--text:#3E362E;--muted:rgba(62,54,46,.6);--line:#DDD2C5;--danger:#C0392B;--font:'Inter',sans-serif;--font-d:'DM Serif Display',serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom))}
+.paper{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 2px 14px rgba(62,54,46,.08);margin-bottom:14px}
+.lh{background:#3E362E;color:#fff;padding:20px 22px;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.lh b{display:block;font-size:17px}
+.lh small{display:block;color:#DCCFC0;font-size:12px;margin-top:3px;line-height:1.5}
+.lh .t{text-align:right;color:#DCCFC0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.body{padding:20px 22px;font-size:14.5px;line-height:1.6}
+.sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:18px 0 8px}
+.sec:first-child{margin-top:0}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:520px){.parties{grid-template-columns:1fr}}
+.parties .k{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.kv{background:#F6F1EA;border-radius:12px;padding:6px 14px}
+.kv div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid #ECE3D8}.kv div:last-child{border:none}
+.kv span{width:42%;color:var(--muted);flex-shrink:0}.kv b{font-weight:600}
+.body>p{margin:0 0 10px}
+.cl{margin:12px 0}.cl h3{font-size:14.5px;font-weight:600;margin-bottom:2px}
+.cl p{margin:3px 0}.cl ul{margin:3px 0 3px 20px}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+@media(max-width:520px){.sigs{grid-template-columns:1fr}}
+.sigs img{height:56px;max-width:100%;object-fit:contain;display:block}
+.sigs .ln{border-top:1px solid var(--text);padding-top:4px;font-size:12.5px;color:var(--muted)}
+.sigs .ln b{display:block;color:var(--text)}
+.card{background:var(--card);border-radius:22px;padding:20px;margin-bottom:12px;box-shadow:0 2px 12px rgba(62,54,46,.06)}
+h1{font:400 26px/1.2 var(--font-d);margin-bottom:6px}
+.lede{color:var(--muted);font-size:14.5px;line-height:1.55;margin-bottom:16px}
+.fg{margin-bottom:14px}
+.fg label,.fg .l{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.fg input{width:100%;height:50px;padding:0 15px;background:var(--card2);border:none;border-radius:14px;font:16px var(--font);color:var(--text);outline:none}
+.fg input:focus{box-shadow:0 0 0 3px rgba(134,93,54,.18)}
+.pad{position:relative;background:var(--card2);border-radius:14px;height:180px;touch-action:none}
+.pad canvas{width:100%;height:100%;display:block;border-radius:14px;cursor:crosshair}
+.pad .hint{position:absolute;left:0;right:0;bottom:44%;text-align:center;color:var(--muted);font-size:14px;pointer-events:none}
+.pad .base{position:absolute;left:18px;right:18px;bottom:36px;border-bottom:1px dashed rgba(62,54,46,.3);pointer-events:none}
+.clear{background:none;border:none;color:var(--accent);font:600 13px var(--font);cursor:pointer;padding:6px 0;margin-top:4px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;margin:6px 0 4px}
+.consent input{width:22px;height:22px;flex-shrink:0;margin-top:1px;accent-color:var(--accent)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;border:none;border-radius:16px;background:var(--text);color:#fff;font:600 16px var(--font);cursor:pointer;text-decoration:none;margin-top:10px}
+.btn.ghost{background:var(--card2);color:var(--text)}
+.btn:disabled{opacity:.5}
+.err{color:var(--danger);font-size:14px;margin-top:10px;min-height:1em}
+.banner{border-radius:16px;padding:14px 16px;margin-bottom:12px;font-size:14px;line-height:1.5}
+.banner.ok{background:#E4EDE2;color:#2E5A35}.banner.bad{background:#F6E1DD;color:#8E2B1F}
+.center{text-align:center;padding:60px 20px;color:var(--muted)}
+.foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="center">Loading your document…</div></div>
+<script>
+(function(){
+  var token=location.pathname.split('/').pop();
+  var app=document.getElementById('app');
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var fmt=function(iso){var d=new Date(iso);return d.toLocaleString('en-SG',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Singapore'})};
+  function text(t){ // lines starting "- " become bullets
+    var out='',list=[];
+    String(t).split('\n').forEach(function(ln){ if(/^\s*-\s+/.test(ln)) list.push('<li>'+esc(ln.replace(/^\s*-\s+/,''))+'</li>'); else { if(list.length){out+='<ul>'+list.join('')+'</ul>';list=[];} if(ln.trim()) out+='<p>'+esc(ln)+'</p>'; } });
+    if(list.length) out+='<ul>'+list.join('')+'</ul>'; return out;
+  }
+  function kv(rows){ return '<div class="kv">'+rows.map(function(r){return '<div><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'}).join('')+'</div>'; }
+  function paper(d,x){
+    var c=d.doc, h='';
+    h+='<div class="lh"><div><b>'+esc(c.company.name)+'</b><small>'+esc([c.company.uen?'UEN '+c.company.uen:'',(c.company.address||'').replace(/\n/g,', ')].filter(Boolean).join(' · '))+'</small></div><div class="t">'+esc(c.title)+'<br>Ref '+esc(d.ref)+'</div></div><div class="body">';
+    if(c.kind==='confirmation'){
+      h+='<p style="color:var(--muted)">PRIVATE &amp; CONFIDENTIAL</p><p style="margin:10px 0 12px"><b>'+esc(c.employee.name)+'</b></p><p>Dear '+esc(c.employee.name.split(' ')[0])+',</p><p style="font-weight:600;margin:10px 0">RE: CONFIRMATION OF EMPLOYMENT</p>';
+      c.paragraphs.forEach(function(p){ h+= p==='[terms]' ? '<div style="margin:12px 0">'+kv(c.rows)+'</div>' : text(p); });
+    } else {
+      h+='<div class="sec">Parties</div><div class="parties"><div><div class="k">Employer</div><b>'+esc(c.company.name)+'</b>'+(c.company.uen?'<div>UEN '+esc(c.company.uen)+'</div>':'')+'</div><div><div class="k">Employee</div><b>'+esc(c.employee.name)+'</b>'+(c.employee.nric?'<div>NRIC/FIN '+esc(c.employee.nric)+'</div>':'')+(c.employee.bank?'<div>Bank '+esc(c.employee.bank)+'</div>':'')+'</div></div>';
+      h+='<div class="sec">Employment details</div>'+kv(c.rows)+'<div class="sec">Terms and conditions</div>';
+      c.clauses.forEach(function(cl,i){ h+='<div class="cl"><h3>'+(i+1)+'. '+esc(cl.h)+'</h3>'+text(cl.t)+'</div>'; });
+    }
+    var e=d.employer||{};
+    h+='<div class="sigs"><div>'+(e.image?'<img src="'+esc(e.image)+'" alt="Signature of '+esc(e.name)+'">':'<div style="height:56px"></div>')+'<div class="ln"><b>'+esc(e.name||'')+'</b>'+esc(e.designation||'')+' · for '+esc(c.company.name)+'</div></div>'+
+      '<div><div style="height:56px;display:flex;align-items:flex-end;color:var(--muted);font-size:13px">'+(d.signed?'Signed '+esc(fmt(d.signed.at)):'Your signature goes here')+'</div><div class="ln"><b>'+esc(d.signed?d.signed.name:c.employee.name)+'</b>'+(c.kind==='confirmation'?'Acknowledged and accepted':'Employee')+'</div></div></div>';
+    return '<div class="paper">'+h+'</div></div>';
+  }
+  function done(d){
+    app.innerHTML='<div class="banner ok"><b>Signed.</b> Thank you, '+esc((d.signed&&d.signed.name||'').split(' ')[0])+'. Your manager has your signed copy, and you can keep one too.</div>'+
+      '<a class="btn" href="/api/sign/'+encodeURIComponent(token)+'/pdf?download=1">Download your signed copy (PDF)</a>'+
+      '<a class="btn ghost" href="/api/sign/'+encodeURIComponent(token)+'/pdf" target="_blank" rel="noopener">Open it</a>'+
+      '<div style="margin-top:14px"></div>'+paper(d)+'<div class="foot">Powered by MISE</div>';
+  }
+  fetch('/api/sign/'+encodeURIComponent(token)).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(x){
+    if(!x.ok){ app.innerHTML='<div class="center"><h1>Link not valid</h1><p class="lede">'+esc(x.j.error||'')+'</p></div>'; return; }
+    var d=x.j; document.title=d.doc.title+' · '+d.doc.company.name;
+    if(d.status==='signed') return done(d);
+    if(d.status==='void'){ app.innerHTML='<div class="banner bad"><b>This document was withdrawn.</b> Ask your manager for the current one.</div>'+paper(d); return; }
+    var isLetter=d.doc.kind==='confirmation';
+    app.innerHTML='<h1>'+esc(isLetter?'Your confirmation letter':'Your employment contract')+'</h1><p class="lede">From '+esc(d.doc.company.name)+'. Read it through, then sign at the bottom.</p>'+paper(d)+
+      '<div class="card"><h1 style="font-size:22px">Sign</h1><p class="lede" style="margin-bottom:12px">Signing here is the same as signing on paper.</p>'+
+      '<div class="fg"><label for="nm">Your full name, as in your NRIC or pass</label><input id="nm" autocomplete="name" value="'+esc(d.doc.employee.name)+'"></div>'+
+      (isLetter?'':'<div class="fg"><label for="mb">Your mobile number</label><input id="mb" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 9123 4567"></div>')+
+      '<div class="fg"><span class="l">Sign with your finger</span><div class="pad"><canvas id="pad" aria-label="Signature box"></canvas><div class="base"></div><div class="hint" id="hint">Sign here</div></div><button class="clear" id="clr" type="button">Clear and sign again</button></div>'+
+      '<label class="consent"><input type="checkbox" id="ag"><span>'+(isLetter?'I have read this letter and accept the terms in it.':'I have read this contract and agree to its terms.')+'</span></label>'+
+      '<button class="btn" id="go">Sign</button><div class="err" id="err" role="alert"></div></div><div class="foot">Powered by MISE</div>';
+    // signature pad
+    var cv=document.getElementById('pad'), ctx=cv.getContext('2d'), drawing=false, inked=0, last=null;
+    function size(){ var r=cv.getBoundingClientRect(), k=window.devicePixelRatio||1; var img=inked?cv.toDataURL():null; cv.width=r.width*k; cv.height=r.height*k; ctx.setTransform(k,0,0,k,0,0); ctx.lineWidth=2.4; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#1d1a17'; if(img){var i=new Image();i.onload=function(){ctx.drawImage(i,0,0,r.width,r.height)};i.src=img;} }
+    size(); window.addEventListener('resize',size);
+    var pos=function(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+    cv.addEventListener('pointerdown',function(e){ e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing=true; last=pos(e); document.getElementById('hint').style.display='none'; });
+    cv.addEventListener('pointermove',function(e){ if(!drawing) return; var p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); inked+=Math.abs(p.x-last.x)+Math.abs(p.y-last.y); last=p; });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(t){cv.addEventListener(t,function(){drawing=false})});
+    document.getElementById('clr').onclick=function(){ ctx.clearRect(0,0,cv.width,cv.height); inked=0; document.getElementById('hint').style.display=''; };
+    document.getElementById('go').onclick=function(){
+      var err=document.getElementById('err'); err.textContent='';
+      var name=document.getElementById('nm').value.trim();
+      if(name.length<3){ err.textContent='Type your full name.'; return; }
+      if(inked<60){ err.textContent='Sign in the box with your finger first.'; return; }
+      if(!document.getElementById('ag').checked){ err.textContent='Tick the box to confirm you agree.'; return; }
+      // a trimmed, white-backed copy of the signature
+      var out=document.createElement('canvas'); out.width=cv.width; out.height=cv.height; var o=out.getContext('2d'); o.fillStyle='#fff'; o.fillRect(0,0,out.width,out.height); o.drawImage(cv,0,0);
+      var b=this; b.disabled=true; b.textContent='Signing…';
+      fetch('/api/sign/'+encodeURIComponent(token),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mobile:(document.getElementById('mb')||{}).value||'',signature:out.toDataURL('image/png'),agree:true})})
+        .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(x){ if(!x.ok) throw new Error(x.j.error); return fetch('/api/sign/'+encodeURIComponent(token)).then(function(r){return r.json()}); })
+        .then(function(d2){ done(d2); window.scrollTo(0,0); })
+        .catch(function(e){ err.textContent=e.message||'Something went wrong. Try again.'; b.disabled=false; b.textContent='Sign'; });
+    };
+  }).catch(function(){ app.innerHTML='<div class="center">Couldn’t load the document. Check your connection and try again.</div>'; });
+})();
+</script>
+</body>
+</html>
