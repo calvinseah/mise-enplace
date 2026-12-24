@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="/mise-theme.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#E4D7C4">
+<title>Work with us · The Black Hole Group</title>
+<meta name="description" content="Apply for a job at The Black Hole Group's restaurants in Singapore: Tipo, Éla, Small Batch, The Mad Sailors and Granary.">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--bg:#EAE3D9;--accent:#865D36;--accent-l:#E7D9C8;--card:#fff;--card2:#EDE7DE;--text:#3E362E;--muted:rgba(62,54,46,.58);--danger:#C0392B;--ok:#2E6B3E;--font:'Inter',sans-serif;--font-d:'DM Serif Display',serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:620px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px max(40px,env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.brand i{width:34px;height:34px;border-radius:11px;background:var(--text);display:flex;align-items:center;justify-content:center;color:#fff;font:italic 19px var(--font-d)}
+.brand b{font:400 17px var(--font-d)}
+h1{font:400 34px/1.15 var(--font-d);margin-bottom:10px}
+.lede{font-size:15px;line-height:1.6;color:var(--muted);margin-bottom:22px}
+.card{background:var(--card);border-radius:24px;padding:20px;margin-bottom:12px;box-shadow:0 2px 12px rgba(62,54,46,.06)}
+.lab{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.fg{margin-bottom:14px}.fg:last-child{margin-bottom:0}
+.fg>label,.fg>.l{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.fg input,.fg select,.fg textarea{width:100%;min-height:50px;padding:0 15px;background:var(--card2);border:none;border-radius:14px;font:16px var(--font);color:var(--text);outline:none;-webkit-appearance:none}
+.fg textarea{padding:13px 15px;min-height:96px;resize:vertical;line-height:1.5}
+.fg input:focus,.fg select:focus,.fg textarea:focus{box-shadow:0 0 0 3px rgba(134,93,54,.18)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--card2);font-size:14px;cursor:pointer;user-select:none}
+.chip input:checked+span{background:var(--text);color:#fff}
+.chip input:focus-visible+span{box-shadow:0 0 0 3px rgba(134,93,54,.3)}
+.file{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:14px;padding:12px 14px;cursor:pointer;font-size:14px}
+.file b{font-weight:600}.file small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--muted)}
+.consent input{width:22px;height:22px;flex-shrink:0;margin-top:1px;accent-color:var(--accent)}
+.btn{width:100%;height:56px;border:none;border-radius:16px;background:var(--text);color:#fff;font:600 16px var(--font);cursor:pointer;margin-top:6px}
+.btn:disabled{opacity:.5}
+.err{color:var(--danger);font-size:14px;margin:10px 2px 0;min-height:1em}
+.hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.done{text-align:center;padding:40px 10px}
+.done .tick{width:64px;height:64px;border-radius:50%;background:var(--accent-l);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px}
+.foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:22px}
+</style>
+<link rel="stylesheet" href="/glass-public.css?v=3">
+</head>
+<body>
+<div class="wrap">
+  <header class="gp-top"><i class="gp-lock" style="--mark:url(/mise-punch.svg)" role="img" aria-label="MISE Punch"></i><span class="gp-chip">The Black Hole Group · Careers</span></header>
+  <div id="form-view">
+    <h1>Work with us</h1>
+    <p class="lede">Tipo, Éla, Small Batch, The Mad Sailors and Granary are hiring. Tell us a bit about yourself and we’ll be in touch, usually within a week.</p>
+    <form id="f" novalidate>
+      <div class="card">
+        <div class="lab">About you</div>
+        <div class="fg"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required maxlength="100"></div>
+        <div class="row">
+          <div class="fg"><label for="mobile">Mobile number</label><input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required placeholder="e.g. 9123 4567" maxlength="20"></div>
+          <div class="fg"><label for="email">Email (optional)</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120"></div>
+        </div>
+        <div class="fg"><label for="work_status">Right to work in Singapore</label><select id="work_status" name="work_status"><option value="">Choose…</option></select></div>
+      </div>
+      <div class="card">
+        <div class="lab">The job</div>
+        <div class="fg"><label for="position">Job you’re applying for</label><select id="position" name="position" required><option value="">Choose…</option></select></div>
+        <div class="fg" id="other-wrap" hidden><label for="position_other">Which job?</label><input id="position_other" name="position_other" maxlength="80"></div>
+        <div class="fg"><span class="l">Full-time or part-time</span>
+          <div class="chips" role="radiogroup" aria-label="Full-time or part-time">
+            <label class="chip"><input type="radio" name="emp_type" value="Full-time"><span>Full-time</span></label>
+            <label class="chip"><input type="radio" name="emp_type" value="Part-time"><span>Part-time</span></label>
+            <label class="chip"><input type="radio" name="emp_type" value="Either" checked><span>Either</span></label>
+          </div>
+        </div>
+        <div class="fg"><span class="l">Where would you like to work? Pick any</span><div class="chips" id="outlets"></div></div>
+        <div class="row">
+          <div class="fg"><label for="start_date">Earliest start date</label><input id="start_date" name="start_date" type="date"></div>
+          <div class="fg"><label for="availability">When can you work?</label><input id="availability" name="availability" placeholder="e.g. weekends and evenings" maxlength="400"></div>
+        </div>
+        <div class="fg"><label for="experience">Your experience</label><textarea id="experience" name="experience" maxlength="2000" placeholder="Where you’ve worked, what you did, anything you’d like us to know."></textarea></div>
+        <div class="fg"><span class="l">CV (optional)</span>
+          <label class="file" for="cv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span><b id="cv-name">Attach your CV</b><small>PDF, Word or a photo, up to 5 MB</small></span></label>
+          <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx,image/*" hidden>
+        </div>
+      </div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="card">
+        <label class="consent"><input type="checkbox" name="consent" value="1" required><span>I agree to The Black Hole Group collecting and using these details, and my CV, to consider me for a job. They’re kept only for hiring and deleted on request.</span></label>
+      </div>
+      <button class="btn" id="go" type="submit">Send application</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+  </div>
+  <div id="done-view" class="done" hidden>
+    <div class="tick" aria-hidden="true">✓</div>
+    <h1>Thanks, we’ve got it</h1>
+    <p class="lede">We’ll WhatsApp or call you if your application fits. Good luck!</p>
+  </div>
+  <div class="foot">Powered by MISE</div>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  fetch('/api/careers/info').then(function(r){return r.json()}).then(function(d){
+    $('position').innerHTML='<option value="">Choose…</option>'+(d.positions||[]).map(function(p){return '<option>'+esc(p)+'</option>'}).join('');
+    $('work_status').innerHTML='<option value="">Choose…</option>'+(d.work||[]).map(function(p){return '<option>'+esc(p)+'</option>'}).join('');
+    $('outlets').innerHTML=(d.outlets||[]).map(function(o){return '<label class="chip"><input type="checkbox" name="outlets" value="'+esc(o)+'"><span>'+esc(o)+'</span></label>'}).join('')+'<label class="chip"><input type="checkbox" name="outlets" value="Anywhere"><span>Anywhere</span></label>';
+  }).catch(function(){});
+  $('position').addEventListener('change',function(){ $('other-wrap').hidden=this.value!=='Other'; });
+  $('cv').addEventListener('change',function(){ var f=this.files[0]; $('cv-name').textContent=f?f.name:'Attach your CV'; if(f&&f.size>5*1024*1024){ $('err').textContent='Your CV is over 5 MB. Send a smaller file, or leave it out.'; this.value=''; $('cv-name').textContent='Attach your CV'; } });
+  $('f').addEventListener('submit',function(e){
+    e.preventDefault(); $('err').textContent='';
+    var f=$('f');
+    if(!f.name.value.trim()){ $('err').textContent='Add your full name.'; f.name.focus(); return; }
+    if(f.mobile.value.replace(/\D/g,'').length<8){ $('err').textContent='Add a mobile number we can reach you on.'; f.mobile.focus(); return; }
+    if(!f.position.value){ $('err').textContent='Pick the job you’re applying for.'; f.position.focus(); return; }
+    if(!f.consent.checked){ $('err').textContent='Tick the box to let us use your details for your application.'; return; }
+    $('go').disabled=true; $('go').textContent='Sending…';
+    fetch('/api/careers',{method:'POST',body:new FormData(f)}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(x){
+      if(!x.ok) throw new Error(x.j.error||'Something went wrong. Please try again.');
+      $('form-view').hidden=true; $('done-view').hidden=false; window.scrollTo(0,0);
+    }).catch(function(err){ $('err').textContent=err.message||'Something went wrong. Please try again.'; $('go').disabled=false; $('go').textContent='Send application'; });
+  });
+})();
+</script>
+</body>
+</html>

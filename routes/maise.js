@@ -249,6 +249,7 @@ GUIDELINES:
 
     if (!response.ok) {
       const err = await response.text();
+      if (response.status === 402 || /credit balance is too low|purchase credits|billing_error/i.test(err)) return res.status(502).json({ error: 'MAIse is paused: the AI credit has run out. Tell the owner.' });
       return res.status(500).json({ error: 'AI error: ' + err });
     }
 

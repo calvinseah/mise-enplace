@@ -75,7 +75,7 @@ router.get('/status', (req, res) => {
 // ── User management (admin only) ──────────────────────────────────────────────
 router.get('/users', (req, res) => {
   try {
-    const users = db.all(`SELECT id, username, email, plain_password, role, name, staff_id, is_active, created_at FROM users ORDER BY role, username`);
+    const users = db.all(`SELECT id, username, email, role, name, staff_id, is_active, created_at FROM users ORDER BY role, username`);
     const withOutlets = users.map(u => {
       const outlets = db.all(
         `SELECT o.id, o.name FROM user_outlets uo JOIN outlets o ON uo.outlet_id=o.id WHERE uo.user_id=?`,
@@ -102,7 +102,7 @@ router.post('/users', async (req, res) => {
     const hashed = await bcrypt.hash(password, 10);
     db.run(
       `INSERT INTO users (username, email, password, plain_password, role, name, staff_id, is_active, created_at) VALUES (?,?,?,?,?,?,?,1,?)`,
-      [username.trim().toLowerCase(), email, hashed, password, role, name || username, staff_id || null, new Date().toISOString()]
+      [username.trim().toLowerCase(), email, hashed, null, role, name || username, staff_id || null, new Date().toISOString()]
     );
     const newUser = db.get(`SELECT id FROM users WHERE username=?`, [username.trim().toLowerCase()]);
 
@@ -138,7 +138,7 @@ router.put('/users/:id', async (req, res) => {
     if (staff_id !== undefined)  db.run(`UPDATE users SET staff_id=? WHERE id=?`, [staff_id || null, req.params.id]);
     if (password) {
       const hashed = await bcrypt.hash(password, 10);
-      db.run(`UPDATE users SET password=?, plain_password=? WHERE id=?`, [hashed, password, req.params.id]);
+      db.run(`UPDATE users SET password=?, plain_password=NULL WHERE id=?`, [hashed, req.params.id]);
     }
 
     if (outlet_ids !== undefined) {

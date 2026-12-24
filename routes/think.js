@@ -96,4 +96,24 @@ router.get('/summary', (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// Wages per outlet for any run of trading days (from, to as YYYY-MM-DD), for COL vs sales in Think.
+// Finished shifts only, counted on the trading day they started (turns at 5 am, like Order). Wages as Punch
+// costs them: no CPF or levies.
+router.get('/costs', (req, res) => {
+  try {
+    const ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
+    const { from, to } = req.query;
+    if (!ok(from) || !ok(to) || from > to) return res.status(400).json({ error: 'Give from and to as YYYY-MM-DD.' });
+    if ((new Date(to) - new Date(from)) / 864e5 > 400) return res.status(400).json({ error: 'Pick a shorter period.' });
+    const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+    const rows = db.all(
+      `SELECT o.name AS outlet, COALESCE(SUM(a.total_hours),0) AS hours, COALESCE(SUM(a.total_cost),0) AS cost, COUNT(*) AS shifts
+         FROM attendance a JOIN outlets o ON o.id = a.outlet_id
+        WHERE a.clock_out IS NOT NULL AND ${BIZDAY} BETWEEN ? AND ? GROUP BY o.id, o.name ORDER BY o.name`, [from, to]);
+    const open = db.get(`SELECT COUNT(*) AS n FROM attendance a WHERE a.clock_out IS NULL AND ${BIZDAY} BETWEEN ? AND ?`, [from, to]).n;
+    res.json({ from, to, byOutlet: rows.map((r) => ({ outlet: r.outlet, hours: r2(r.hours), cost: r2(r.cost), shifts: r.shifts })),
+      cost: r2(rows.reduce((n, r) => n + r.cost, 0)), hours: r2(rows.reduce((n, r) => n + r.hours, 0)), stillOpen: open });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 module.exports = router;
