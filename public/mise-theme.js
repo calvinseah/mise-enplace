@@ -85,7 +85,8 @@
     var light = L >= 0.6;
     var warmH = (S < 0.08) ? 32 : H;
     if (role === 'text') {
-      if (neutral) return light ? out(28, 0.22, 0.09, a) : out(warmH, Math.min(S, 0.32), 0.97 - 0.8 * L, a);
+      // faint text is lifted so it still reads on dark glass (at least about 4.5:1)
+      if (neutral) return light ? out(28, 0.22, 0.09, a) : out(warmH, Math.min(S, 0.32), Math.max(0.74, 0.985 - 0.7 * L), a >= 0.9 ? a : 0.6 + 0.4 * a);
       return L < 0.55 ? out(H, Math.min(S, 0.75), Math.max(0.66, L + 0.3), a) : c;
     }
     if (role === 'bg') {
@@ -131,7 +132,7 @@
   }
   // Root colour names with a clear job, set by hand rather than worked out.
   var VARS = {
-    '--ink': '#F3EBE0', '--ink2': 'rgba(243,235,224,.66)', '--ink3': 'rgba(243,235,224,.46)', '--mute': 'rgba(243,235,224,.46)', '--muted': 'rgba(243,235,224,.46)',
+    '--ink': '#F3EBE0', '--ink2': 'rgba(243,235,224,.80)', '--ink3': 'rgba(243,235,224,.64)', '--mute': 'rgba(243,235,224,.64)', '--muted': 'rgba(243,235,224,.64)',
     '--cream': '#1A140F', '--paper': '#15110D', '--line': 'rgba(255,232,205,.11)', '--kopi': '#F3EBE0',
     '--green': '#7FC29B', '--red': '#E07A6A', '--amber': '#E3A857', '--pandan': '#7FC29B', '--chilli': '#F08467',
     '--chilli-soft': 'rgba(224,122,106,.16)', '--pandan-soft': 'rgba(127,194,155,.14)',
@@ -172,6 +173,43 @@
     var grad = /gradient/i.test(val);
     var r = val.replace(COLOUR, function (c) { return mapColour(c, role, grad); });
     return r === val ? null : r;
+  }
+
+  // ---- light mode: faint text made darker ------------------------------------------------------
+  // Mid-brown and see-through text (labels, hints, small print) is darkened so it reads on cream glass
+  // at about 4.5:1 or better. Coloured text (red, green, amber) and light text on dark buttons stay.
+  function lightText(c) {
+    var p = parse(c); if (!p || p[3] === 0) return c;
+    var t = hsl(p[0], p[1], p[2]), S = t[1], L = t[2], a = p[3];
+    if (S >= 0.42 || L >= 0.6) return c;
+    var nl = L > 0.34 ? 0.34 + (L - 0.34) * 0.3 : L, na = a < 0.86 ? Math.min(1, 0.42 + 0.55 * a) : a;
+    if (Math.abs(nl - L) < 0.005 && Math.abs(na - a) < 0.005) return c;
+    return out(S < 0.08 ? 32 : t[0], S, nl, na);
+  }
+  var LPRE = 'html:not([data-theme="dark"])', W_LPRE = ':where(' + LPRE + ')';
+  function lscope(sel) {
+    return sel.split(',').map(function (s) { s = s.trim(); if (/^:root\b/.test(s)) return LPRE + s.slice(5); if (/^html\b/.test(s)) return LPRE + s.slice(4); return W_LPRE + ' ' + s; }).join(',');
+  }
+  function lightRules(rules) {
+    var css = '';
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      if (r.type === 1 && r.style && !KEEP.test(r.selectorText) && !/data-theme="?dark/.test(r.selectorText)) {
+        var decl = '';
+        for (var j = 0; j < r.style.length; j++) {
+          var prop = r.style[j];
+          if (!(prop === 'color' || prop === '-webkit-text-fill-color' || (prop.slice(0, 2) === '--' && roleOf(prop) === 'text'))) continue;
+          var val = r.style.getPropertyValue(prop); if (/var\(|gradient|url\(/.test(val)) continue;
+          var nv = val.replace(COLOUR, lightText); COLOUR.lastIndex = 0;
+          if (nv !== val) decl += prop + ':' + nv + (r.style.getPropertyPriority(prop) ? ' !important' : '') + ';';
+        }
+        if (decl) css += lscope(r.selectorText) + '{' + decl + '}\n';
+      } else if (r.cssRules && (r.type === 4 || r.type === 12)) {
+        var inner = lightRules(r.cssRules);
+        if (inner) css += '@' + (r.type === 4 ? 'media ' + r.media.mediaText : 'supports ' + r.conditionText) + '{' + inner + '}\n';
+      }
+    }
+    return css;
   }
 
   // ---- turning each app's styles dark -----------------------------------------------------------
@@ -231,7 +269,7 @@
       if (sh.ownerNode === gen || sh.ownerNode === base || done.has(sh)) continue;
       var rules; try { rules = sh.cssRules; } catch (e) { continue; } // fonts from other sites
       if (!rules) { waiting++; continue; }
-      done.add(sh); css += darkRules(rules);
+      done.add(sh); css += darkRules(rules) + lightRules(rules);
     }
     if (css) gen.appendChild(document.createTextNode(css));
     return waiting;
@@ -312,14 +350,14 @@
       'linear-gradient(158deg,transparent 60%,rgba(255,196,140,.045) 67%,rgba(255,196,140,.11) 68.6%,rgba(255,196,140,.035) 70.2%,transparent 77%)}',
     PRE + ' img[src*="bg.jpg"]{opacity:0}',
     PRE + ' ::selection{background:rgba(214,168,119,.35)}',
-    PRE + ' input::placeholder,' + PRE + ' textarea::placeholder{color:rgba(243,235,224,.38)}',
+    PRE + ' input::placeholder,' + PRE + ' textarea::placeholder{color:rgba(243,235,224,.52)}',
     PRE + ' input,' + PRE + ' select,' + PRE + ' textarea{color-scheme:dark}',
     PRE + ' :focus-visible{outline-color:#D6A877}',
     // logos are drawn in one warm white (the image becomes a mask filled with that colour)
     PRE + ' img.mise-logo-dark{background:' + LOGO + '!important;object-position:-99999px 0;filter:none!important}',
     // sign-in pages: every word in the logo's colour (smaller lines a little softer)
     PRE + ' .gl-on,' + PRE + ' .gl-card,' + PRE + ' .gl-side,' + PRE + ' .gl-card h1,' + PRE + ' .gl-side h2,' + PRE + ' .gl-tile b,' + PRE + ' .gl-field span,' + PRE + ' .gl-chip,' + PRE + ' .gl-note a,' + PRE + ' .gl-who b,' + PRE + ' .gl-app b{color:' + LOGO + '!important}',
-    PRE + ' .gl-side p,' + PRE + ' .gl-tile span,' + PRE + ' .gl-card .gl-sub,' + PRE + ' .gl-note,' + PRE + ' .gl-foot,' + PRE + ' .gl-who,' + PRE + ' .gl-app span{color:rgba(243,235,224,.72)!important}',
+    PRE + ' .gl-side p,' + PRE + ' .gl-tile span,' + PRE + ' .gl-card .gl-sub,' + PRE + ' .gl-note,' + PRE + ' .gl-foot,' + PRE + ' .gl-who,' + PRE + ' .gl-app span{color:rgba(243,235,224,.82)!important}',
     PRE + ' .gl-field input{color:' + LOGO + '!important}',
     PRE + ' .gl-lock{background:' + LOGO + '!important}',
     // the switch
@@ -340,6 +378,9 @@
     PRE + ' .mise-railtip{color:#F3EBE0;background:rgba(28,22,17,.94);border:1px solid rgba(255,232,205,.14);box-shadow:inset 0 1px 0 rgba(255,240,222,.08),0 12px 30px rgba(0,0,0,.55)}',
     '@media (prefers-reduced-motion:reduce){.mise-railtip{transition:opacity .1s;clip-path:none;transform:translate(0,-50%)}}',
     '@media print{' + PRE + '{color-scheme:light}}',
+    // headlines: lines of even length, long words (outlet names, emails) break instead of spilling out
+    'h1,h2,h3,h4,.h1,.h2,.title,.stitle{text-wrap:balance;overflow-wrap:break-word;word-break:normal;hyphens:manual;min-width:0}',
+    'p,li,.sub,.note,figcaption{text-wrap:pretty;overflow-wrap:break-word}',
   ].join('\n');
   var base = document.createElement('style'); base.id = 'mise-dark-base'; base.textContent = BASE;
   (document.head || DOC).appendChild(base);
@@ -430,9 +471,70 @@
 
   DOC.setAttribute('data-theme', mode());
   if (mode() === 'dark') DOC.classList.add('mise-loading');
+
+  // ---- matching corners -------------------------------------------------------------------------
+  // A rounded box inside a rounded box should follow the same curve: inner radius = outer radius
+  // minus the gap between them. This runs after each redraw and fixes any inner corner that is off
+  // by more than 2px, so every card, button and tile in every MISE app nests cleanly.
+  // Put data-mise-corners="off" on anything that should keep its own corners.
+  var CORNERS = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'];
+  function eff(r, w, h) { return Math.min(parseFloat(r) || 0, w / 2, h / 2); }
+  function fixCorners(root) {
+    var all = (root || document.body).querySelectorAll('*'), n = all.length;
+    if (n > 6000) return; // very long pages: leave as written
+    for (var i = 0; i < n; i++) {
+      var par = all[i];
+      if (!par.firstElementChild || par.closest('[data-mise-corners="off"],.mise-keep,svg')) continue;
+      var ps = getComputedStyle(par); if (ps.display === 'none' || ps.display === 'contents') continue;
+      var prad = CORNERS.map(function (c) { return parseFloat(ps['border' + c + 'Radius']) || 0; });
+      if (prad[0] + prad[1] + prad[2] + prad[3] < 8) continue;
+      if (ps.overflow === 'hidden' && ps.paddingTop === '0px' && ps.paddingLeft === '0px') continue; // a clipped box with no gap already trims its children
+      var pb = par.getBoundingClientRect(); if (pb.width < 24 || pb.height < 24) continue;
+      var bw = parseFloat(ps.borderLeftWidth) || 0;
+      // children that sit in one of the parent's corners get radius = outer radius minus the gap;
+      // their look-alike siblings (same tag and class) take the same radius so a row of cards stays even
+      var targets = {}, kids = [], needOuter = 0;
+      for (var ch = par.firstElementChild; ch; ch = ch.nextElementSibling) {
+        if (ch.getAttribute('data-mise-corners') === 'off') continue;
+        var cs = getComputedStyle(ch);
+        if (cs.position === 'absolute' || cs.position === 'fixed' || cs.display === 'none' || cs.display === 'contents') continue;
+        var cb = ch.getBoundingClientRect(); if (cb.width < 16 || cb.height < 16) continue;
+        var cur = Math.max.apply(null, CORNERS.map(function (c) { return parseFloat(cs['border' + c + 'Radius']) || 0; }));
+        if (!cur) continue;                                        // square children (rows, dividers) stay square
+        if (cur >= Math.min(cb.width, cb.height) / 2 - 1) continue; // pills stay pills (chips, tabs, round buttons)
+        var key = ch.tagName + '.' + (typeof ch.className === 'string' ? ch.className.trim().split(/\s+/).sort().join('.') : '');
+        kids.push([ch, key, cur]);
+        var gaps = [[cb.left - pb.left, cb.top - pb.top], [pb.right - cb.right, cb.top - pb.top], [pb.right - cb.right, pb.bottom - cb.bottom], [cb.left - pb.left, pb.bottom - cb.bottom]];
+        for (var k = 0; k < 4; k++) {
+          var gx = gaps[k][0] - bw, gy = gaps[k][1] - bw, outer = eff(prad[k], pb.width, pb.height);
+          if (outer < 6 || gx < -1 || gy < -1 || gx > outer || gy > outer) continue; // not in this corner
+          var g = Math.max(gx, gy), want = Math.round(outer - g);
+          // a wide gap would make the inner corners too sharp: round the outer box more instead
+          if (want < Math.max(8, cur * 0.6)) { needOuter = Math.max(needOuter, Math.round(cur + g)); continue; }
+          targets[key] = targets[key] == null ? want : Math.min(targets[key], want);
+        }
+      }
+      var pmax = Math.max.apply(null, prad);
+      if (needOuter > pmax + 2 && pmax < Math.min(pb.width, pb.height) / 2 - 1) { par.style.setProperty('border-radius', Math.min(needOuter, 48) + 'px'); continue; }
+      for (var q = 0; q < kids.length; q++) {
+        var t = targets[kids[q][1]];
+        if (t != null && Math.abs(kids[q][2] - t) > 2) kids[q][0].style.setProperty('border-radius', t + 'px');
+      }
+    }
+  }
+  var cornerTimer = null;
+  function cornersSoon() { if (cornerTimer) return; cornerTimer = setTimeout(function () { cornerTimer = null; try { fixCorners(); fixCorners(); } catch (e) {} }, 120); }
+  function watchCorners() {
+    cornersSoon();
+    window.addEventListener('resize', cornersSoon);
+    if (window.MutationObserver) new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) { var t = list[i].target; if (t.nodeType === 1 && t.id !== 'mise-dark-gen' && !(t.closest && t.closest('.mise-railtip'))) { cornersSoon(); return; } }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
   function ready() {
     if (!document.querySelector('.mise-sky')) { var sky = document.createElement('div'); sky.className = 'mise-sky'; sky.setAttribute('aria-hidden', 'true'); document.body.insertBefore(sky, document.body.firstChild); }
     apply(); placeButtons();
+    watchCorners();
     // stylesheets still loading: finish when they arrive, and never keep the page hidden for long
     var links = document.querySelectorAll('link[rel="stylesheet"]');
     for (var i = 0; i < links.length; i++) links[i].addEventListener('load', function () { if (mode() === 'dark') processSheets(); }, { once: true });
