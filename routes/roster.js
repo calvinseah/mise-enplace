@@ -280,4 +280,162 @@ router.get('/col', (req, res) => {
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
+// ── Uploaded schedules (for outlets that don't build the roster in Punch) ─────
+const multer = require('multer');
+const fsx    = require('fs');
+const pathx  = require('path');
+const SCHED_DIR = pathx.join(pathx.dirname(pathx.resolve(process.env.DB_PATH || './attendance.db')), 'punch-files', 'schedules');
+const schedUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 8 } });
+const SCHED_EXT = { 'application/pdf':'.pdf','image/jpeg':'.jpg','image/jpg':'.jpg','image/png':'.png','image/webp':'.webp','image/heic':'.heic' };
+const isAdminReq = (req) => req.session?.user?.role === 'admin';
+
+// Average hourly rate by role (FOH/BOH), at a date, for staff who work this outlet.
+// Part-timers use their hourly rate; full-timers their hourly-equivalent (salary/26/8).
+// Uses the rate in effect on the period's start; falls back to the group average.
+function outletRoleRates(outletId, dateStr) {
+  const rate = (s) => {
+    const r = db.effectiveRate ? db.effectiveRate(s, dateStr) : s;
+    return (r.staff_type === 'parttime') ? (r.hourly_rate || 0) : ((r.monthly_salary || 0) / 26 / 8);
+  };
+  let staff = [];
+  if (outletId) {
+    staff = db.all(
+      `SELECT DISTINCT s.* FROM staff s JOIN attendance a ON a.staff_id = s.id
+        WHERE s.is_active = 1 AND a.outlet_id = ? AND date(a.clock_in,'+8 hours') >= date('now','-120 days')`,
+      [outletId]
+    );
+  }
+  if (!staff.length) staff = db.all(`SELECT * FROM staff WHERE is_active = 1`);
+  const acc = { FOH: [0, 0], BOH: [0, 0] };
+  for (const s of staff) {
+    const role = s.role === 'BOH' ? 'BOH' : 'FOH';
+    const r = rate(s);
+    if (r > 0) { acc[role][0] += r; acc[role][1] += 1; }
+  }
+  const avg = (x) => (x[1] ? x[0] / x[1] : 0);
+  let foh = avg(acc.FOH), boh = avg(acc.BOH);
+  if (!foh) foh = boh; if (!boh) boh = foh;
+  return { foh: Math.round(foh * 100) / 100, boh: Math.round(boh * 100) / 100 };
+}
+
+// Sales for the period: MISE Order first (if configured), else Punch's own revenue entries.
+async function periodSales(outletId, from, to) {
+  const base = (process.env.ORDER_URL || '').replace(/\/$/, '');
+  const key  = process.env.ORDER_KEY || '';
+  let orderId = outletId;
+  try { const m = JSON.parse(process.env.ORDER_OUTLET_MAP || '{}'); if (m[outletId] != null) orderId = m[outletId]; } catch (e) {}
+  if (base && key && typeof fetch === 'function') {
+    try {
+      const opts = { headers: { Authorization: 'Bearer ' + key } };
+      try { opts.signal = AbortSignal.timeout(6000); } catch (e) {}
+      const r = await fetch(`${base}/api/sales?outlet_id=${encodeURIComponent(orderId)}&from=${from}&to=${to}`, opts);
+      if (r.ok) { const d = await r.json(); const n = Number(d.net_sales); if (isFinite(n) && n >= 0) return { sales: n, source: 'order' }; }
+    } catch (e) { /* fall through to manual */ }
+  }
+  const row = db.get(
+    `SELECT COALESCE(SUM(revenue),0) AS s FROM revenue_entries WHERE week_start >= ? AND week_start <= ? ${outletId ? 'AND outlet_id = ?' : ''}`,
+    outletId ? [from, to, outletId] : [from, to]
+  );
+  const s = row?.s || 0;
+  return { sales: s, source: s > 0 ? 'manual' : ((base && key) ? 'order-empty' : 'none') };
+}
+
+function schedRange(u) {
+  const d = u.period_start;
+  if (u.period_type === 'month') {
+    const [y, m] = d.split('-').map(Number);
+    const last = new Date(Date.UTC(y, m, 0));
+    return { from: `${d.slice(0, 7)}-01`, to: last.toISOString().slice(0, 10) };
+  }
+  const start = new Date(d + 'T00:00:00Z');
+  const end = new Date(start.getTime() + 6 * 86400000);
+  return { from: d, to: end.toISOString().slice(0, 10) };
+}
+
+async function decorateUpload(u) {
+  const files = db.all(`SELECT id, name, mime, size FROM schedule_upload_files WHERE upload_id = ?`, [u.id]);
+  const rates = outletRoleRates(u.outlet_id, u.period_start);
+  const est   = Math.round((u.foh_hours * rates.foh + u.boh_hours * rates.boh) * 100) / 100;
+  const { from, to } = schedRange(u);
+  const { sales, source } = await periodSales(u.outlet_id, from, to);
+  const pct = sales > 0 ? Math.round((est / sales) * 1000) / 10 : null;
+  return { ...u, files, hours: Math.round((u.foh_hours + u.boh_hours) * 100) / 100,
+    est_cost: est, rates, sales, sales_source: source, labour_pct: pct, from, to };
+}
+
+// Blended FOH/BOH rates for an outlet (for the upload form's live estimate)
+router.get('/rates', (req, res) => {
+  try {
+    const outletId = req.query.outlet_id || req.query.outletId;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(req.query.date || '') ? req.query.date : new Date(Date.now() + 8*3600000).toISOString().slice(0,10);
+    res.json(outletRoleRates(outletId, date));
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+router.get('/uploads', async (req, res) => {
+  try {
+    const outletId = req.query.outlet_id || req.query.outletId;
+    if (outletId && !canAccessOutlet(req, outletId)) return res.status(403).json({ error: 'No access to this outlet' });
+    let sql = `SELECT * FROM schedule_uploads`; const p = [];
+    if (outletId) { sql += ` WHERE outlet_id = ?`; p.push(outletId); }
+    sql += ` ORDER BY period_start DESC, id DESC`;
+    const rows = db.all(sql, p);
+    const out = [];
+    for (const r of rows) out.push(await decorateUpload(r));
+    res.json(out);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+router.post('/uploads', (req, res) => {
+  schedUpload.array('files', 8)(req, res, (err) => {
+    if (err) return res.status(400).json({ error: err.message });
+    try {
+      const { outlet_id, period_type, period_start, foh_hours, boh_hours, note } = req.body;
+      if (!outlet_id || !canAccessOutlet(req, outlet_id)) return res.status(403).json({ error: 'No access to this outlet' });
+      if (!['week', 'month'].includes(period_type)) return res.status(400).json({ error: 'period_type must be week or month' });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(period_start || '')) return res.status(400).json({ error: 'A valid period start (YYYY-MM-DD) is required' });
+      const who = req.session?.user?.username || req.session?.user?.name || null;
+      db.run(`INSERT INTO schedule_uploads (outlet_id, period_type, period_start, foh_hours, boh_hours, note, created_at, created_by)
+              VALUES (?,?,?,?,?,?,?,?)`,
+        [outlet_id, period_type, period_start, parseFloat(foh_hours) || 0, parseFloat(boh_hours) || 0, note || null, new Date().toISOString(), who]);
+      const upId = db.get(`SELECT last_insert_rowid() AS id`).id;
+      if (!fsx.existsSync(SCHED_DIR)) fsx.mkdirSync(SCHED_DIR, { recursive: true });
+      for (const f of (req.files || [])) {
+        const ext = SCHED_EXT[f.mimetype] || '';
+        const fname = `${upId}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext}`;
+        fsx.writeFileSync(pathx.join(SCHED_DIR, fname), f.buffer);
+        db.run(`INSERT INTO schedule_upload_files (upload_id, file, name, mime, size) VALUES (?,?,?,?,?)`,
+          [upId, fname, (f.originalname || 'schedule').slice(0, 120), f.mimetype, f.size]);
+      }
+      db.saveDB();
+      res.json({ success: true, id: upId });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+});
+
+router.get('/uploads/:id/files/:fileId', (req, res) => {
+  try {
+    const f = db.get(`SELECT f.*, u.outlet_id FROM schedule_upload_files f JOIN schedule_uploads u ON u.id = f.upload_id WHERE f.id = ? AND f.upload_id = ?`, [req.params.fileId, req.params.id]);
+    if (!f) return res.status(404).send('Not found');
+    if (!canAccessOutlet(req, f.outlet_id)) return res.status(403).send('No access');
+    const p = pathx.join(SCHED_DIR, pathx.basename(f.file));
+    if (!fsx.existsSync(p)) return res.status(404).send('File missing');
+    res.setHeader('Content-Type', f.mime || 'application/octet-stream');
+    res.setHeader('Content-Disposition', (req.query.download === '1' ? 'attachment' : 'inline') + '; filename="' + String(f.name || 'schedule').replace(/[^\w .()-]/g, '') + '"');
+    fsx.createReadStream(p).pipe(res);
+  } catch (e) { res.status(500).send(e.message); }
+});
+
+router.delete('/uploads/:id', (req, res) => {
+  if (!isAdminReq(req)) return res.status(403).json({ error: 'Admin only' });
+  try {
+    const files = db.all(`SELECT file FROM schedule_upload_files WHERE upload_id = ?`, [req.params.id]);
+    for (const f of files) { try { fsx.unlinkSync(pathx.join(SCHED_DIR, pathx.basename(f.file))); } catch (e) {} }
+    db.run(`DELETE FROM schedule_upload_files WHERE upload_id = ?`, [req.params.id]);
+    db.run(`DELETE FROM schedule_uploads WHERE id = ?`, [req.params.id]);
+    db.saveDB();
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 module.exports = router;

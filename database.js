@@ -108,6 +108,33 @@ function createSchema() {
   )`);
   db.run(`CREATE INDEX IF NOT EXISTS idx_pay_rates_staff_date ON staff_pay_rates (staff_id, effective_date)`);
 
+  // Uploaded schedules: for outlets that don't build the roster in Punch, a manager
+  // uploads a photo/PDF of their schedule for a week or month and the scheduled hours.
+  // Punch estimates the labour cost from the outlet's rates and shows it against sales.
+  db.run(`CREATE TABLE IF NOT EXISTS schedule_uploads (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    outlet_id     INTEGER,
+    period_type   TEXT NOT NULL CHECK(period_type IN ('week','month')),
+    period_start  TEXT NOT NULL,
+    foh_hours     REAL NOT NULL DEFAULT 0,
+    boh_hours     REAL NOT NULL DEFAULT 0,
+    note          TEXT,
+    created_at    TEXT,
+    created_by    TEXT
+  )`);
+  db.run(`CREATE INDEX IF NOT EXISTS idx_sched_up_outlet ON schedule_uploads (outlet_id, period_start)`);
+  // Files for an uploaded schedule (bytes on disk next to the DB, like CVs — only the
+  // reference is kept here so the database file stays small).
+  db.run(`CREATE TABLE IF NOT EXISTS schedule_upload_files (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    upload_id  INTEGER NOT NULL,
+    file       TEXT NOT NULL,
+    name       TEXT,
+    mime       TEXT,
+    size       INTEGER,
+    FOREIGN KEY(upload_id) REFERENCES schedule_uploads(id)
+  )`);
+
   db.run(`CREATE TABLE IF NOT EXISTS attendance (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     staff_id         INTEGER NOT NULL,
